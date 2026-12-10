@@ -136,11 +136,15 @@ h1, h2, h3 { line-height: 1.25; }
 .htitle p { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; -webkit-overflow-scrolling: touch; scroll-behavior: auto; }
 .app-body.has-sticky { padding-bottom: 0; }
-.tabbar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--white); border-top: 1px solid var(--line); height: 66px; padding-bottom: 6px; }
-.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray); text-decoration: none; font-size: 11px; font-weight: 600; }
-.tab .ic { width: 23px; height: 23px; }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--white); border-top: 1px solid var(--line); height: 66px; padding-bottom: 6px; }
+.tabbar.tabbar-3 { grid-template-columns: repeat(3, 1fr); }
+.tabbar.tabbar-4 { grid-template-columns: repeat(4, 1fr); }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray); text-decoration: none; font-size: 10.5px; font-weight: 600; min-width: 0; }
+.tab .ic { width: 22px; height: 22px; }
+.tab-ic { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.tab-badge { position: absolute; top: -4px; right: -8px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--red); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .tab.on { color: var(--teal-d); }
-.tab-main .tab-ic { display: flex; align-items: center; justify-content: center; width: 46px; height: 32px; border-radius: 12px; background: var(--teal); color: #fff; }
+.tab-main .tab-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; border-radius: 12px; background: var(--teal); color: #fff; }
 .tab-main.on .tab-ic { background: var(--teal-d); }
 .toast-area { position: absolute; left: 14px; right: 14px; bottom: 78px; z-index: 30; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .wide-toast { position: fixed; left: auto; right: 24px; bottom: calc(var(--foot) + 16px); width: 360px; }
@@ -367,6 +371,199 @@ h1, h2, h3 { line-height: 1.25; }
 }
 .sticky-save b { display: block; font-size: 15px; }
 .sticky-save small { display: block; font-size: 12px; color: var(--muted); }
+
+/* ---------- presença (chamada) ---------- */
+.pres-banner {
+  display: flex; align-items: center; gap: 11px; padding: 11px 13px; margin-bottom: 12px;
+  border-radius: var(--r); border: 1px solid var(--line); background: var(--white); color: var(--navy);
+  text-decoration: none; box-shadow: var(--shadow); transition: border-color .15s;
+}
+.pres-banner:hover { border-color: #C6CEDA; }
+.pres-banner.pend { background: #FFF9F2; border-color: #F4D2B0; }
+.pres-banner.ok { background: #F4FAF9; border-color: #C6E3E1; }
+.pb-ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex: none; }
+.pres-banner.pend .pb-ic { background: var(--amber-l); color: var(--amber-d); }
+.pres-banner.ok .pb-ic { background: var(--teal-l); color: var(--teal-d); }
+.pb-txt { flex: 1; min-width: 0; }
+.pb-txt small { display: block; font-size: 11.5px; color: var(--muted); }
+.pb-txt span { display: block; font-size: 13.5px; line-height: 1.3; margin-top: 1px; }
+.pres-banner .chev { color: var(--neutral); flex: none; }
+.pres-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; flex: none; }
+.pres-pill.st-F { background: var(--red-l); color: var(--red-d); }
+.pres-pill.st-A { background: var(--amber-l); color: var(--amber-d); }
+.pres-pill.st-J { background: var(--indigo-l); color: var(--navy-2); }
+
+.pres-dates { margin: -2px 0 8px; }
+.pday {
+  position: relative; flex: none; min-width: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--white);
+  color: var(--navy); cursor: pointer; text-align: center;
+}
+.pday small { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: lowercase; line-height: 1.1; }
+.pday b { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.pday-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; background: var(--amber); }
+.pday.saved .pday-dot { background: var(--teal); }
+.pday.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pday.on small { color: #C3CDDD; }
+.pday-pick { min-width: 60px; color: var(--muted); border-style: dashed; overflow: hidden; }
+.pday-pick input[type="date"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+.pres-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.pk { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; }
+.pk b { font-size: 16px; line-height: 1.15; }
+.pk.st-P { background: var(--teal-l); color: var(--teal-d); }
+.pk.st-F { background: var(--red-l); color: var(--red-d); }
+.pk.st-A { background: var(--amber-l); color: var(--amber-d); }
+.pk.st-J { background: var(--indigo-l); color: var(--navy-2); }
+
+.pres-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 10px; }
+.pres-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.pres-item { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; transition: border-color .15s, background .15s; }
+.pres-item.st-F { border-color: #EFAEB7; background: #FFF8F9; }
+.pres-item.st-A { border-color: #F4C89B; background: #FFF9F2; }
+.pres-item.st-J { border-color: #C3CCE0; background: #F7F9FD; }
+.pres-row { display: flex; align-items: center; gap: 8px; }
+.pres-al { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
+.pres-txt { flex: 1; min-width: 0; }
+.pres-txt b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pres-txt small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pres-warn { display: inline-block; font-size: 11px; font-weight: 700; color: var(--red-d); }
+.pres-btns { display: flex; gap: 4px; flex: none; }
+.pbtn {
+  width: 30px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--white);
+  font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform .05s, background .12s, border-color .12s, color .12s;
+}
+.pbtn:hover { border-color: #BFC8D6; color: var(--navy); }
+.pbtn:active { transform: scale(.93); }
+.pbtn-P.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pbtn-F.on { background: var(--red); border-color: var(--red); color: #fff; }
+.pbtn-A.on { background: var(--amber); border-color: var(--amber); color: #fff; }
+.pbtn-J.on { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+
+.pres-obs { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; }
+.fchip.sm { padding: 4px 10px; font-size: 12px; }
+.pres-obs-inp { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; font-size: 13px; background: var(--white); }
+.pres-leg { font-size: 11.5px; color: var(--muted); text-align: center; margin: 12px 0 4px; }
+
+.pres-al-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.pres-al-top b { font-size: 22px; line-height: 1; }
+.pres-hist { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+  font-size: 12px; text-decoration: none; border: 1px solid transparent;
+}
+.ph-chip b { font-size: 11.5px; }
+.ph-chip.st-P { background: var(--teal-l); color: var(--teal-d); }
+.ph-chip.st-F { background: var(--red-l); color: var(--red-d); border-color: #F2CDD3; }
+.ph-chip.st-A { background: var(--amber-l); color: var(--amber-d); border-color: #F4D2B0; }
+.ph-chip.st-J { background: var(--indigo-l); color: var(--navy-2); border-color: #CDD5E6; }
+
+/* ---------- sessão Aluno (acesso via responsáveis) ---------- */
+.portal-hero { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(180deg, #F3FAF9 0%, #FFFFFF 100%); border-color: #CBE4E2; }
+.ph-ic { width: 42px; height: 42px; border-radius: 12px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.portal-hero h2 { margin: 0 0 4px; font-size: 18px; }
+.portal-hero p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+.resp-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.resp-card {
+  width: 100%; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 11px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow);
+  transition: border-color .15s, transform .05s;
+}
+.resp-card:hover { border-color: #BFC8D6; }
+.resp-card:active { transform: scale(.99); }
+.resp-card.is-multi { border-color: #B4DBD8; background: #F8FCFC; }
+.rc-head { display: flex; align-items: center; gap: 10px; }
+.rc-txt { flex: 1; min-width: 0; }
+.rc-txt b { display: block; font-size: 14.5px; color: var(--navy); }
+.rc-txt small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-links { gap: 5px; }
+
+.portal-id { padding: 14px; border-color: #C9DFDD; background: linear-gradient(180deg, #F6FBFA 0%, #FFFFFF 45%); }
+.pid-top { display: flex; align-items: center; gap: 12px; }
+.pid-al { flex: 1; min-width: 0; }
+.pid-al h2 { margin: 1px 0 2px; font-size: 18px; }
+.pid-al p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pid-resp {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 11px; padding: 9px 11px; border-radius: 11px; background: var(--navy); color: #fff;
+}
+.pid-resp-info { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.pid-resp-info .ic { color: #7EE0DC; margin-top: 2px; }
+.pid-resp-info small { display: block; font-size: 10.5px; color: #BAC6DA; line-height: 1.2; }
+.pid-resp-info b { display: block; font-size: 13.5px; line-height: 1.3; }
+.pid-code { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #9BDAD7; margin-top: 1px; }
+.pid-resp .btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; border: 0; }
+.pid-resp .btn.ghost:hover { background: rgba(255, 255, 255, .24); }
+.pid-switch { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.pid-switch small { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+.pid-outros { display: flex; align-items: flex-start; gap: 6px; margin-top: 9px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.pid-outros .ic { color: var(--teal); margin-top: 1px; }
+
+.chat-feed { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+.chat-item { border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; background: var(--white); }
+.chat-item.from-esc { border-left: 4px solid var(--navy-2); }
+.chat-item.from-fam { border-left: 4px solid var(--teal); background: #F5FBF9; border-color: #CCE5E3; }
+.chat-item.from-fam.mine { background: #ECF7F6; }
+.chat-item.is-just { border-left-color: var(--amber); background: #FFF9F2; border-color: #F4D2B0; }
+.chat-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.chat-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.chat-item.from-fam .chat-type { color: var(--teal-d); }
+.chat-item.is-just .chat-type { color: var(--amber-d); }
+.chat-meta time { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.chat-title { margin: 0 0 4px; font-size: 14.5px; font-weight: 700; }
+.chat-txt { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--navy); }
+.chat-sig {
+  display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; padding-top: 7px;
+  border-top: 1px dashed rgba(20, 33, 61, .12); font-size: 11.5px; color: var(--teal-d); line-height: 1.35;
+}
+.chat-sig.esc { color: var(--muted); }
+.sig-id {
+  display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px; background: rgba(20, 33, 61, .07); color: var(--navy-2); padding: 1px 5px; border-radius: 5px;
+}
+.chat-read { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.read-ok { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--teal-d); }
+.read-list { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+.quick-compose { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.inp-ta {
+  width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px;
+  font-size: 14px; line-height: 1.45; resize: vertical; background: var(--white);
+}
+.sig-preview {
+  display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 6px; padding: 7px 10px;
+  border-radius: 9px; background: var(--teal-l); color: var(--teal-d); font-size: 11.5px; line-height: 1.35;
+}
+.sig-preview .ic { margin-top: 1px; }
+.dev-read { margin-top: 8px; padding: 12px; border-radius: 11px; background: #F4FAF9; border: 1px solid #D3E6E4; font-size: 13.5px; line-height: 1.5; }
+.ph-badge {
+  width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 700; flex: none;
+}
+.ph-badge.st-P { background: var(--teal-l); color: var(--teal-d); }
+.ph-badge.st-F { background: var(--red-l); color: var(--red-d); }
+.ph-badge.st-A { background: var(--amber-l); color: var(--amber-d); }
+.ph-badge.st-J { background: var(--indigo-l); color: var(--navy-2); }
+
+/* auditoria de interações na visão Professora e Gestão */
+.audit-feed { display: flex; flex-direction: column; gap: 8px; }
+.af-item { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: #FAFBFD; }
+.af-item.from-fam { background: #F4FAF9; border-color: #CCE5E3; border-left: 3px solid var(--teal); }
+.af-item.from-esc { border-left: 3px solid var(--navy-2); }
+.af-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.af-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.af-top time { font-size: 11.5px; color: var(--muted); }
+.af-item p { margin: 0 0 5px; font-size: 13.5px; line-height: 1.4; }
+.af-item small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.t-ok-txt { color: var(--teal-d); font-weight: 600; }
+.prof-reply { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.prof-reply .pres-obs-inp { flex: 1; }
+.resp-audit-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.resp-audit-list li { padding-bottom: 8px; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+.resp-audit-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.resp-audit-list small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
 /* ---------- registros e linha do tempo ---------- */
 .reg { background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--neutral); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
@@ -606,15 +803,143 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
 /* tooltip */
 .tip { position: fixed; left: 0; top: 0; z-index: 300; background: var(--navy); color: #fff; font-size: 12.5px; padding: 6px 9px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .1s; max-width: 280px; box-shadow: 0 6px 18px rgba(20, 33, 61, .25); }
 
+/* ---------- mural / feed de postagens ---------- */
+.mural-banner { background: #F0F4FA; border-color: #D2DCEF; color: var(--navy); }
+.mural-banner .pb-ic { background: var(--indigo-l); color: var(--navy-2); }
+.mural-banner:hover { border-color: #B4C4E2; }
+
+.mural-comp .lbl.first { margin-top: 2px; }
+.mural-comp .req { font-weight: 600; color: var(--teal-d); margin-left: 4px; }
+.mural-comp .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.scope-box { margin-bottom: 10px; }
+.mural-sel { font-size: 14px; font-weight: 500; cursor: pointer; }
+.mural-sel-sm { height: 36px; font-size: 13px; padding: 0 10px; margin-top: 8px; }
+.scope-hint { display: flex; gap: 7px; align-items: flex-start; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.4; margin-top: 8px; }
+.scope-hint .ic { margin-top: 2px; }
+.scope-hint.pub { background: var(--teal-l); color: var(--teal-d); }
+.scope-hint.priv { background: var(--indigo-l); color: var(--navy-2); }
+.mural-lock-box { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 12px; background: var(--indigo-l); color: var(--navy-2); margin-bottom: 10px; }
+.mural-lock-box > .ic { margin-top: 2px; flex: none; }
+.mural-lock-box b { display: block; font-size: 13.5px; color: var(--navy); }
+.mural-lock-box small { display: block; font-size: 12px; line-height: 1.4; margin-top: 2px; color: #36456A; }
+
+.upload-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+.upload-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 8px;
+  border: 1px dashed #B9C4D6; border-radius: 10px; background: #F9FAFC; color: var(--navy-2);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.upload-btn:hover { background: var(--indigo-l); border-color: var(--navy-2); }
+.upload-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.staged-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.staged-item { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: #FAFBFD; }
+.staged-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; border: 1px solid var(--line); }
+.staged-ic { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; font-size: 11px; font-weight: 800; }
+.staged-ic.vid { background: var(--navy); color: #fff; }
+.staged-ic.doc { background: var(--amber-l); color: var(--amber-d); }
+.staged-meta { flex: 1; min-width: 0; }
+.staged-meta b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.staged-meta small { display: block; font-size: 11.5px; color: var(--muted); }
+.staged-rm { width: 28px; height: 28px; border: 0; border-radius: 8px; background: var(--gray-l); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.staged-rm:hover { background: var(--red-l); color: var(--red-d); }
+
+.sig-preview.esc { background: var(--gray-l); color: var(--navy-2); border-color: var(--line); }
+
+.mural-filters { margin-bottom: 12px; }
+.mural-subfilters { margin-top: 6px; }
+.fchip.sm { font-size: 12px; padding: 5px 10px; }
+
+.post-feed { display: flex; flex-direction: column; gap: 12px; }
+.post-card { margin-bottom: 0; padding: 15px; }
+.post-card.is-resp { border-left: 3px solid var(--teal); }
+.post-card.is-priv.is-prof, .post-card.is-priv.is-gestao { border-left: 3px solid var(--navy-2); }
+.post-head { display: flex; align-items: flex-start; gap: 10px; }
+.post-author { flex: 1; min-width: 0; }
+.pa-line { font-size: 13.5px; line-height: 1.35; color: #2D3852; }
+.pa-line b { color: var(--navy); }
+.post-author time { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.post-vis-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 8px; }
+.vis-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.vis-badge.vis-all { background: var(--teal-l); color: var(--teal-d); }
+.vis-badge.vis-priv { background: var(--indigo-l); color: var(--navy-2); }
+.post-aud { font-size: 11.5px; color: var(--muted); }
+
+.post-body { margin: 6px 0 10px; font-size: 14.5px; line-height: 1.5; color: var(--navy); white-space: pre-wrap; word-break: break-word; }
+
+.post-gallery { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.post-gallery.multi { grid-template-columns: 1fr 1fr; }
+.pg-item {
+  position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden; background: var(--gray-l); cursor: pointer; text-align: left;
+}
+.pg-item img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .2s; }
+.pg-item:hover img { transform: scale(1.02); }
+.pg-cap {
+  display: flex; align-items: center; gap: 5px; padding: 6px 9px; background: var(--white);
+  font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line);
+}
+.pg-cap span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.post-video { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0E1729; }
+.post-video video { display: block; width: 100%; max-height: 300px; background: #0E1729; }
+.pv-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 11px; background: var(--white); border-top: 1px solid var(--line); font-size: 12.5px;
+}
+.pv-foot > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pv-foot b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--navy); }
+.pv-foot small { color: var(--muted); flex: none; }
+
+.post-doc {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: #FAFBFD;
+}
+.doc-ext {
+  width: 40px; height: 40px; border-radius: 10px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: .03em;
+}
+.doc-ext.pdf { background: var(--red-l); color: var(--red-d); }
+.doc-ext.doc { background: var(--indigo-l); color: var(--navy-2); }
+.doc-ext.vid { background: var(--navy); color: #fff; }
+.doc-info { flex: 1; min-width: 0; }
+.doc-info b { display: block; font-size: 13.5px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-info small { display: block; font-size: 12px; color: var(--muted); }
+
+/* Gestão mural layout (desktop 2 colunas) */
+.g-mural { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 6px; }
+.gm-side { position: sticky; top: calc(var(--top) + 16px); }
+.g-mural .post-card { padding: 18px 20px; }
+.g-mural .post-gallery.multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Lightbox modal para fotos */
+.lightbox {
+  position: fixed; inset: 0; z-index: 250; background: rgba(14, 23, 41, .78);
+  display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(3px);
+}
+.lb-box {
+  background: var(--white); border-radius: 16px; max-width: min(860px, 94vw); max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, .4);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600;
+}
+.lb-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.lb-box img { display: block; max-width: 100%; max-height: calc(90vh - 70px); object-fit: contain; background: #0E1729; }
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1180px) {
   .tagline { display: none; }
   .g-grid-main { grid-template-columns: 1fr; }
   .g-aluno { grid-template-columns: 320px minmax(0, 1fr); }
+  .g-mural { grid-template-columns: 340px minmax(0, 1fr); }
 }
 @media (max-width: 1023px) {
   .kpis { grid-template-columns: 1fr 1fr; }
-  .g-grid2, .g-aluno { grid-template-columns: 1fr; }
+  .g-grid2, .g-aluno, .g-mural { grid-template-columns: 1fr; }
+  .gm-side { position: static; }
   .tstats { grid-template-columns: 1fr 1fr; }
   .wide-in { padding: 16px 16px 48px; }
 }
@@ -627,13 +952,13 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
   :root { --top: 50px; --foot: 26px; }
   .topbar { grid-template-columns: auto 1fr; padding: 0 12px; gap: 10px; }
   .pswitch { justify-self: end; }
-  .pswitch button { padding: 7px 11px; font-size: 13px; }
+  .pswitch button { padding: 6px 9px; font-size: 12.5px; }
   .top-right { display: none; }
   .logo { font-size: 21px; }
   .footer { font-size: 11px; gap: 10px; }
   .footer > span { max-width: 74vw; }
-  body[data-perfil="prof"] { overflow: hidden; }
-  body[data-perfil="prof"] .stage { padding-bottom: 0; min-height: 0; }
+  body[data-perfil="prof"], body[data-perfil="aluno"] { overflow: hidden; }
+  body[data-perfil="prof"] .stage, body[data-perfil="aluno"] .stage { padding-bottom: 0; min-height: 0; }
   .prof-stage { display: block; padding: 0; }
   .phone { width: 100%; height: calc(100vh - var(--top) - var(--foot)); height: calc(100dvh - var(--top) - var(--foot)); min-height: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
   .screen { border-radius: 0; }
@@ -1155,11 +1480,292 @@ EDUC.SEED = (function () {
     { quando: '2026-11-27T09:31', quem: 'Prof.ª Juliana Prado', perfil: 'Professora', acao: 'Tentou abrir aluno de outra turma — acesso negado', alvo: 'Lucas Ferreira', sensivel: false, negado: true }
   ];
 
+  /* ---------------- Presenças (chamada do 4º B) ----------------
+     Chave = data ISO (YYYY-MM-DD). Alunos omitidos ou com s='P' estão presentes.
+     Status: 'P' presente · 'F' falta · 'A' atraso · 'J' falta justificada */
+  var presencas = {
+    '2026-11-30': {
+      salva: true, hora: '08:04',
+      registros: {
+        valentina: { s: 'F', obs: 'Sem aviso prévio' },
+        arthur: { s: 'A', obs: 'Chegou às 8h15' }
+      }
+    },
+    '2026-12-01': {
+      salva: true, hora: '08:06',
+      registros: {
+        cecilia: { s: 'J', obs: 'Mãe avisou: consulta médica' }
+      }
+    },
+    '2026-12-02': {
+      salva: true, hora: '08:03',
+      registros: {
+        valentina: { s: 'F', obs: 'Falta sem justificativa' },
+        mateus: { s: 'A', obs: 'Chegou atrasado (trânsito)' }
+      }
+    }
+  };
+
+  /* ---------------- Responsáveis (Users / Perfis individuais) ----------------
+     Cada responsável legal possui identidade única (id, email, pin) independente dos alunos. */
+  var responsaveis = [
+    { id: 'resp_claudia', nome: 'Cláudia Ferreira',  email: 'claudia.ferreira@familia.horizontes.edu.br', telefone: '(11) 98412-3011', pin: '1234', ativo: true },
+    { id: 'resp_ricardo', nome: 'Ricardo Ferreira',  email: 'ricardo.ferreira@familia.horizontes.edu.br', telefone: '(11) 98412-3099', pin: '1234', ativo: true },
+    { id: 'resp_sonia',   nome: 'Sônia Ferreira',    email: 'sonia.ferreira@familia.horizontes.edu.br',   telefone: '(11) 99104-1182', pin: '1234', ativo: true },
+    { id: 'resp_vanessa', nome: 'Vanessa Pereira',   email: 'vanessa.pereira@familia.horizontes.edu.br',  telefone: '(11) 97230-4410', pin: '1234', ativo: true },
+    { id: 'resp_claudio', nome: 'Cláudio Pereira',   email: 'claudio.pereira@familia.horizontes.edu.br',  telefone: '(11) 97230-4498', pin: '1234', ativo: true },
+    { id: 'resp_renato',  nome: 'Renato Ramos',      email: 'renato.ramos@familia.horizontes.edu.br',     telefone: '(11) 98821-7704', pin: '1234', ativo: true },
+    { id: 'resp_simone',  nome: 'Simone Tavares',    email: 'simone.tavares@familia.horizontes.edu.br',   telefone: '(11) 99310-6520', pin: '1234', ativo: true },
+    { id: 'resp_paulo',   nome: 'Paulo Lima',        email: 'paulo.lima@familia.horizontes.edu.br',       telefone: '(11) 98115-2240', pin: '1234', ativo: true },
+    { id: 'resp_debora',  nome: 'Débora Pires',      email: 'debora.pires@familia.horizontes.edu.br',     telefone: '(11) 98650-9012', pin: '1234', ativo: true }
+  ];
+
+  /* ---------------- Vínculo N:N Aluno <-> Responsável ----------------
+     Permite múltiplos responsáveis por aluno (ex.: Lucas -> Mãe, Pai, Avó)
+     e múltiplos alunos por responsável (ex.: Cláudia -> Lucas no 4º B e Mariana no 4º A). */
+  var alunoResponsaveis = [
+    { id: 'v1',  aluno_id: 'lucas',     responsavel_id: 'resp_claudia', parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v2',  aluno_id: 'lucas',     responsavel_id: 'resp_ricardo', parentesco: 'Pai',  permissao: 'total',       principal: false },
+    { id: 'v3',  aluno_id: 'lucas',     responsavel_id: 'resp_sonia',   parentesco: 'Avó',  permissao: 'comunicados', principal: false },
+    { id: 'v4',  aluno_id: 'mariana',   responsavel_id: 'resp_claudia', parentesco: 'Tia',  permissao: 'total',       principal: false },
+    { id: 'v5',  aluno_id: 'samuel',    responsavel_id: 'resp_vanessa', parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v6',  aluno_id: 'samuel',    responsavel_id: 'resp_claudio', parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v7',  aluno_id: 'anaclara',  responsavel_id: 'resp_renato',  parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v8',  aluno_id: 'miguel',    responsavel_id: 'resp_simone',  parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v9',  aluno_id: 'beatriz',   responsavel_id: 'resp_paulo',   parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v10', aluno_id: 'valentina', responsavel_id: 'resp_debora',  parentesco: 'Mãe',  permissao: 'total',       principal: true }
+  ];
+
+  /* ---------------- Interações (Chat, Comunicados e Justificativas com Auditoria) ----------------
+     Todo evento originado pela família armazena explicitamente responsavel_id, nome e parentesco. */
+  var interacoes = [
+    {
+      id: 'int1', aluno_id: 'lucas', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Combinado de jogos de frações em casa',
+      texto: 'Olá, família! O Lucas foi ao quadro resolver 3/4 + 1/4 sem medo hoje. Se puderem manter os 15 minutos de jogos de frações 3x por semana, está fazendo muita diferença.',
+      data: '2026-12-02', hora: '17:10',
+      lido_por: [
+        { responsavel_id: 'resp_claudia', nome: 'Cláudia Ferreira', parentesco: 'Mãe', quando: '2026-12-02T18:22' }
+      ]
+    },
+    {
+      id: 'int2', aluno_id: 'lucas', tipo: 'mensagem', origem: 'responsavel',
+      autora_id: null, autora_nome: null,
+      responsavel_id: 'resp_claudia', responsavel_nome: 'Cláudia Ferreira', parentesco: 'Mãe',
+      titulo: null,
+      texto: 'Que alegria ler isso, professora! Fizemos o jogo da pizza ontem à noite e ele mesmo explicou as frações para o irmão.',
+      data: '2026-12-02', hora: '18:30',
+      lido_por: []
+    },
+    {
+      id: 'int3', aluno_id: 'lucas', tipo: 'mensagem', origem: 'responsavel',
+      autora_id: null, autora_nome: null,
+      responsavel_id: 'resp_ricardo', responsavel_nome: 'Ricardo Ferreira', parentesco: 'Pai',
+      titulo: null,
+      texto: 'Confirmo também que na sexta-feira eu farei a busca na saída às 12h15. Obrigado pelo acompanhamento!',
+      data: '2026-12-03', hora: '07:48',
+      lido_por: []
+    },
+    {
+      id: 'int4', aluno_id: 'lucas', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Feira de leitura — sexta-feira (04/12)',
+      texto: 'Lembrando que amanhã teremos a roda de encerramento do clube de leitura às 10h. O Lucas foi convidado para apresentar o livro que leu neste trimestre.',
+      data: '2026-12-03', hora: '08:30',
+      lido_por: []
+    },
+    {
+      id: 'int5', aluno_id: 'mariana', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'patricia', autora_nome: 'Prof.ª Patrícia Nunes',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Exposição de ilustrações do 4º ano A',
+      texto: 'A Mariana fez a capa do livro da turma e leu o próprio texto em voz alta pela primeira vez! Os desenhos ficam expostos no pátio até sexta.',
+      data: '2026-12-02', hora: '15:40',
+      lido_por: []
+    },
+    {
+      id: 'int6', aluno_id: 'samuel', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'patricia', autora_nome: 'Prof.ª Patrícia Nunes',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Agenda compartilhada da semana',
+      texto: 'Comunicado enviado aos dois responsáveis conforme combinado: entrega do trabalho de leitura na sexta-feira (04/12).',
+      data: '2026-12-01', hora: '16:05',
+      lido_por: [
+        { responsavel_id: 'resp_vanessa', nome: 'Vanessa Pereira', parentesco: 'Mãe', quando: '2026-12-01T17:12' }
+      ]
+    },
+    {
+      id: 'int7', aluno_id: 'valentina', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Aviso de ausências na semana',
+      texto: 'Olá, Débora. Notamos que a Valentina faltou na segunda (30/11) e na quarta (02/12). Está tudo bem com ela? Caso haja atestado ou justificativa, pode enviar por aqui.',
+      data: '2026-12-02', hora: '14:20',
+      lido_por: []
+    }
+  ];
+
+  /* ---------------- Mural / Feed de Postagens (Posts + PostAttachments) ----------------
+     visibility_scope: 'ALL' (público para turma/escola) | 'STUDENT_SPECIFIC' (privado ao aluno)
+     Regras: posts de responsáveis são SEMPRE STUDENT_SPECIFIC e vinculados ao aluno ativo. */
+  function svgFoto(titulo, sub, bg1, bg2, detalhe) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+      '<rect width="640" height="400" fill="url(#g)"/>' +
+      detalhe +
+      '<rect x="28" y="294" width="584" height="78" rx="16" fill="rgba(20,33,61,0.78)"/>' +
+      '<text x="48" y="328" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">' + titulo + '</text>' +
+      '<text x="48" y="354" font-family="Inter,Arial,sans-serif" font-size="14" fill="#DCE3EE">' + sub + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function docDataUri(conteudo) {
+    return 'data:text/plain;charset=utf-8,' + encodeURIComponent(conteudo);
+  }
+
+  var posts = [
+    {
+      id: 'post_1',
+      author_id: 'helena',
+      author_name: 'Prof.ª Helena Duarte',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'ALL',
+      target_student_id: null,
+      turma_id: '4B',
+      texto: 'Hoje fizemos a oficina de frações com tiras coloridas e a roda de leitura da semana! Toda a turma participou em duplas. Compartilho duas fotos da atividade e o roteiro de revisão do 3º trimestre para quem quiser acompanhar em casa.',
+      criado_em: '2026-12-03T10:20'
+    },
+    {
+      id: 'post_2',
+      author_id: 'marta',
+      author_name: 'Marta Azevedo',
+      author_role: 'gestao',
+      author_parentesco: null,
+      visibility_scope: 'ALL',
+      target_student_id: null,
+      turma_id: 'escola',
+      texto: 'Famílias, confira uma prévia em vídeo da nossa Mostra Cultural e de Matemática de encerramento do ano! A exposição estará aberta nesta sexta-feira (04/12), das 9h às 11h30, no pátio principal do Colégio Horizonte.',
+      criado_em: '2026-12-03T09:05'
+    },
+    {
+      id: 'post_3',
+      author_id: 'helena',
+      author_name: 'Prof.ª Helena Duarte',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'lucas',
+      turma_id: '4B',
+      texto: 'Compartilho com os responsáveis do Lucas o registro da resolução que ele fez ontem no quadro (3/4 + 1/4 desenhando as partes) e a ficha de fluência de leitura (112 ppm). Evolução linda neste trimestre!',
+      criado_em: '2026-12-02T17:35'
+    },
+    {
+      id: 'post_4',
+      author_id: 'resp_ricardo',
+      author_name: 'Ricardo Ferreira',
+      author_role: 'responsavel',
+      author_parentesco: 'Pai',
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'lucas',
+      turma_id: '4B',
+      texto: 'Professora Helena, segue foto do jogo de frações que montamos aqui em casa ontem à noite. O Lucas ficou super empolgado e quis ensinar as metades e quartos para o irmão!',
+      criado_em: '2026-12-02T20:15'
+    },
+    {
+      id: 'post_5',
+      author_id: 'patricia',
+      author_name: 'Prof.ª Patrícia Nunes',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'mariana',
+      turma_id: '4A',
+      texto: 'Compartilho a foto da capa ilustrada pela Mariana para o livro do 4º ano A e o roteiro visual de escrita que funcionou muito bem nas últimas semanas.',
+      criado_em: '2026-12-02T16:10'
+    },
+    {
+      id: 'post_6',
+      author_id: 'resp_debora',
+      author_name: 'Débora Pires',
+      author_role: 'responsavel',
+      author_parentesco: 'Mãe',
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'valentina',
+      turma_id: '4B',
+      texto: 'Olá, professora Helena e gestão. Encaminho em anexo o atestado médico referente às ausências da Valentina nesta semana. Ela já está bem e retorna amanhã.',
+      criado_em: '2026-12-02T18:45'
+    }
+  ];
+
+  var postAttachments = [
+    {
+      id: 'att_1', post_id: 'post_1', media_type: 'image',
+      file_name: 'oficina_fracoes_4B.svg', mime_type: 'image/svg+xml', file_size: 48200,
+      caption: 'Tiras de frações em dupla · 4º ano B',
+      url: svgFoto('Oficina de Frações · 4º ano B', 'Atividade prática em duplas com tiras concretas', '#0E7C7B', '#14213D',
+        '<circle cx="170" cy="145" r="82" fill="#F4A261" opacity="0.9"/><path d="M170 145 L170 63 A82 82 0 0 1 252 145 Z" fill="#FFFFFF" opacity="0.92"/><rect x="300" y="95" width="270" height="32" rx="8" fill="#E2F1F0"/><rect x="300" y="142" width="130" height="32" rx="8" fill="#F4A261"/><rect x="440" y="142" width="130" height="32" rx="8" fill="#F4A261" opacity="0.65"/><rect x="300" y="189" width="84" height="32" rx="8" fill="#7EE0DC"/><rect x="393" y="189" width="84" height="32" rx="8" fill="#7EE0DC"/><rect x="486" y="189" width="84" height="32" rx="8" fill="#7EE0DC" opacity="0.6"/>')
+    },
+    {
+      id: 'att_2', post_id: 'post_1', media_type: 'image',
+      file_name: 'roda_leitura_4B.svg', mime_type: 'image/svg+xml', file_size: 42100,
+      caption: 'Roda de leitura compartilhada',
+      url: svgFoto('Roda de Leitura · 4º ano B', 'Indicações de livros e leitura em voz alta', '#2B3A67', '#0E7C7B',
+        '<rect x="110" y="75" width="190" height="170" rx="14" fill="#FFFFFF" opacity="0.92"/><rect x="340" y="75" width="190" height="170" rx="14" fill="#FDEFE2" opacity="0.92"/><line x1="140" y1="120" x2="270" y2="120" stroke="#14213D" stroke-width="8" stroke-linecap="round"/><line x1="140" y1="150" x2="250" y2="150" stroke="#0E7C7B" stroke-width="8" stroke-linecap="round"/><line x1="140" y1="180" x2="265" y2="180" stroke="#8A94A6" stroke-width="8" stroke-linecap="round"/><circle cx="435" cy="145" r="40" fill="#F4A261"/><path d="M415 145 l14 14 l26 -28" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')
+    },
+    {
+      id: 'att_3', post_id: 'post_1', media_type: 'document',
+      file_name: 'Roteiro_Estudos_3Tri_4B.pdf', mime_type: 'application/pdf', file_size: 284000,
+      caption: 'Guia de revisão de frações e leitura',
+      url: docDataUri('COLEGIO HORIZONTE - 4o ANO B (Prof. Helena Duarte)\nRoteiro de Estudos - 3o Trimestre 2026\n\n1. Matematica: comparacao e soma de fracoes com material concreto.\n2. Leitura: leitura compartilhada 15 min/dia.\n3. Proxima atividade: Feira de Leitura em 04/12/2026.\n')
+    },
+    {
+      id: 'att_4', post_id: 'post_2', media_type: 'video',
+      file_name: 'previa_mostra_cultural_2026.mp4', mime_type: 'video/mp4', file_size: 4320,
+      caption: 'Prévia da Mostra Cultural e de Matemática (0:04)',
+      url: 'media/oficina_fracoes_4b.mp4'
+    },
+    {
+      id: 'att_5', post_id: 'post_3', media_type: 'document',
+      file_name: 'Ficha_Leitura_Lucas_112ppm.pdf', mime_type: 'application/pdf', file_size: 162000,
+      caption: 'Registro individual de fluência de leitura',
+      url: docDataUri('e-DUC - Ficha Individual de Fluencia de Leitura\nAluno: Lucas Ferreira (4o ano B)\nProfessora: Helena Duarte\nResultado (Out/2026): 112 palavras por minuto - Compreensao excelente.\nIndicado para o Clube de Leitura.\n')
+    },
+    {
+      id: 'att_6', post_id: 'post_4', media_type: 'image',
+      file_name: 'jogo_fracoes_casa_lucas.svg', mime_type: 'image/svg+xml', file_size: 51400,
+      caption: 'Jogo da pizza de frações em casa',
+      url: svgFoto('Jogo de Frações em Casa', 'Enviado por Ricardo Ferreira (Pai de Lucas)', '#9A5310', '#F4A261',
+        '<circle cx="320" cy="155" r="95" fill="#FFF7EE" stroke="#FFFFFF" stroke-width="6"/><line x1="320" y1="60" x2="320" y2="250" stroke="#9A5310" stroke-width="5"/><line x1="225" y1="155" x2="415" y2="155" stroke="#9A5310" stroke-width="5"/><path d="M320 155 L320 60 A95 95 0 0 1 415 155 Z" fill="#0E7C7B" opacity="0.85"/><text x="355" y="128" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">1/4</text>')
+    },
+    {
+      id: 'att_7', post_id: 'post_5', media_type: 'document',
+      file_name: 'Roteiro_Visual_Escrita_Mariana.docx', mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', file_size: 94500,
+      caption: 'Modelo de roteiro visual (começo, meio e fim)',
+      url: docDataUri('e-DUC - Roteiro Visual de Producao Textual\nAluna: Mariana Alves (4o ano A)\nProfessora: Patricia Nunes\nEtapas: 1. Desenhar o cenario | 2. Listar 5 palavras-chave | 3. Escrever comeco, meio e fim.\n')
+    },
+    {
+      id: 'att_8', post_id: 'post_6', media_type: 'document',
+      file_name: 'Atestado_Medico_Valentina_02dez.pdf', mime_type: 'application/pdf', file_size: 118000,
+      caption: 'Documento privado — visível apenas à família da Valentina, Professora e Gestão',
+      url: docDataUri('DOCUMENTO FICTICIO DE DEMONSTRACAO (e-DUC)\nAtestado medico - Valentina Pires (4o ano B)\nDatas: 30/11/2026 e 02/12/2026.\nEnviado por: Debora Pires (Mae - resp_debora).\n')
+    }
+  ];
+
   return {
     HOJE: HOJE, escola: escola, professoras: professoras, turmas: turmas,
     serieSemanas: serieSemanas, serieDimensoes: serieDimensoes,
     alunos: alunos, registros: registros, fechamentos: fechamentos,
-    dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos
+    dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos,
+    presencas: presencas,
+    responsaveis: responsaveis,
+    alunoResponsaveis: alunoResponsaveis,
+    interacoes: interacoes,
+    posts: posts,
+    postAttachments: postAttachments
   };
 })();
 
@@ -1235,6 +1841,12 @@ EDUC.SEED = (function () {
   U.agoraHora = function () { var d = new Date(); return U.pad(d.getHours()) + ':' + U.pad(d.getMinutes()); };
   U.seg = function (ms) { return (ms / 1000).toFixed(1).replace('.', ','); };
   U.num = function (n, casas) { return (casas ? n.toFixed(casas) : String(Math.round(n))).replace('.', ','); };
+  U.bytes = function (b) {
+    b = Number(b) || 0;
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  };
 
   var AV_CORES = ['#DCEBEA', '#E3E7F1', '#F6E7DA', '#E9E3F1', '#E0ECDF', '#F1E1E4', '#E4EEF3'];
   var AV_TXT = ['#0B5F5E', '#2B3A67', '#8A4B17', '#4E3A73', '#2F5E2B', '#8A2F3F', '#255468'];
@@ -1278,7 +1890,16 @@ EDUC.SEED = (function () {
     copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     timeline: '<path d="M6 3v18"/><circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><path d="M11 7h9M11 17h9M11 12h6"/>',
-    inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>'
+    inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 15l2.2 2.2L15.5 13"/>',
+    msg: '<path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    logout: '<path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20.5 16l-4.5-4.5L7 20"/>',
+    video: '<rect x="3" y="6" width="13.5" height="12" rx="2.2"/><path d="M16.5 10.5l4.5-2.8v8.6l-4.5-2.8z"/>',
+    paperclip: '<path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>'
   };
   U.icon = function (n, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -1297,6 +1918,11 @@ EDUC.SEED = (function () {
       dossiesPrep: U.clone(S.dossiesPrep),
       lidos2027: {},
       acessos: U.clone(S.acessos),
+      presencas: U.clone(S.presencas),
+      interacoes: U.clone(S.interacoes),
+      posts: U.clone(S.posts),
+      postAttachments: U.clone(S.postAttachments),
+      sessaoAluno: { responsavel_id: null, aluno_id: null, autenticado_em: null },
       testLog: [],
       participante: '',
       seq: 0
@@ -1306,7 +1932,18 @@ EDUC.SEED = (function () {
     var raw = null;
     try { raw = window.localStorage.getItem(KEY); } catch (e) { store.persistente = false; raw = memoria; }
     if (raw) {
-      try { var s = JSON.parse(raw); if (s && s.v === VER) { store.state = s; return; } } catch (e) { /* ignora */ }
+      try {
+        var s = JSON.parse(raw);
+        if (s && s.v === VER) {
+          if (!s.presencas) s.presencas = U.clone(S.presencas);
+          if (!s.interacoes) s.interacoes = U.clone(S.interacoes);
+          if (!s.posts) s.posts = U.clone(S.posts);
+          if (!s.postAttachments) s.postAttachments = U.clone(S.postAttachments);
+          if (!s.sessaoAluno) s.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
+          store.state = s;
+          return;
+        }
+      } catch (e) { /* ignora */ }
     }
     store.state = novoEstado();
     store.save();
@@ -1317,10 +1954,21 @@ EDUC.SEED = (function () {
   };
   store.reset = function () { store.state = novoEstado(); store.save(); };
   store.novoId = function () { store.state.seq += 1; return 'n' + store.state.seq + '_' + Date.now().toString(36); };
-  store.logAcesso = function (acao, alvo, sensivel, quem, perfil) {
+  store.logAcesso = function (acao, alvo, sensivel, quem, perfil, extra) {
+    extra = extra || {};
     var d = new Date();
     var iso = S.HOJE + 'T' + U.pad(d.getHours()) + ':' + U.pad(d.getMinutes());
-    store.state.acessos.unshift({ quando: iso, quem: quem || 'Marta Azevedo', perfil: perfil || 'Direção', acao: acao, alvo: alvo, sensivel: !!sensivel, novo: true });
+    store.state.acessos.unshift({
+      quando: iso,
+      quem: quem || 'Marta Azevedo',
+      perfil: perfil || 'Direção',
+      acao: acao,
+      alvo: alvo,
+      sensivel: !!sensivel,
+      responsavel_id: extra.responsavel_id || null,
+      negado: !!extra.negado,
+      novo: true
+    });
     store.save();
   };
 
@@ -1387,6 +2035,469 @@ EDUC.SEED = (function () {
   };
   Q.fechamento = function (id) { return store.state.fechamentos[id] || { status: 'pendente' }; };
   Q.dossiePrep = function (id) { return store.state.dossiesPrep[id] || { status: 'rascunho' }; };
+
+  /* ---------- Consultas de presença (chamada) ---------- */
+  E.PRES_STATUS = {
+    P: { k: 'P', nome: 'Presente', curto: 'P' },
+    F: { k: 'F', nome: 'Falta', curto: 'F' },
+    A: { k: 'A', nome: 'Atraso', curto: 'A' },
+    J: { k: 'J', nome: 'Justificada', curto: 'J' }
+  };
+  Q.diasPresenca = function () {
+    var base = ['2026-11-30', '2026-12-01', '2026-12-02', S.HOJE];
+    var extras = Object.keys(store.state.presencas || {}).filter(function (d) { return base.indexOf(d) < 0; });
+    return base.concat(extras).sort();
+  };
+  Q.presencaDia = function (iso) {
+    var p = (store.state.presencas || {})[iso];
+    return p || { salva: false, hora: '', registros: {} };
+  };
+  Q.statusPresenca = function (iso, alunoId) {
+    var d = Q.presencaDia(iso);
+    var r = d.registros && d.registros[alunoId];
+    return r ? { s: r.s || 'P', obs: r.obs || '' } : { s: 'P', obs: '' };
+  };
+  Q.resumoPresencaDia = function (iso, turma) {
+    var al = Q.alunosTurma(turma || '4B');
+    var d = Q.presencaDia(iso);
+    var p = 0, f = 0, a = 0, j = 0;
+    al.forEach(function (x) {
+      var s = Q.statusPresenca(iso, x.id).s;
+      if (s === 'F') f++;
+      else if (s === 'A') a++;
+      else if (s === 'J') j++;
+      else p++;
+    });
+    return {
+      total: al.length, presentes: p, faltas: f, atrasos: a, justificadas: j,
+      salva: !!d.salva, hora: d.hora || '',
+      taxa: al.length ? (p + a) / al.length : 1
+    };
+  };
+  Q.resumoPresencaAluno = function (alunoId) {
+    var pres = store.state.presencas || {};
+    var datas = Object.keys(pres).filter(function (k) { return pres[k] && pres[k].salva; }).sort();
+    var p = 0, f = 0, a = 0, j = 0, hist = [];
+    datas.forEach(function (iso) {
+      var st = Q.statusPresenca(iso, alunoId);
+      if (st.s === 'F') f++;
+      else if (st.s === 'A') a++;
+      else if (st.s === 'J') j++;
+      else p++;
+      hist.push({ data: iso, s: st.s, obs: st.obs });
+    });
+    var dias = datas.length;
+    return { dias: dias, presentes: p, faltas: f, atrasos: a, justificadas: j, taxa: dias ? (p + a) / dias : 1, hist: hist.reverse() };
+  };
+  Q.taxaPresencaTurma = function (turma) {
+    var pres = store.state.presencas || {};
+    var datas = Object.keys(pres).filter(function (k) { return pres[k] && pres[k].salva; });
+    if (!datas.length) return { dias: 0, taxa: null };
+    var soma = 0;
+    datas.forEach(function (iso) { soma += Q.resumoPresencaDia(iso, turma || '4B').taxa; });
+    return { dias: datas.length, taxa: soma / datas.length };
+  };
+
+  /* ---------- Consultas N:N (Responsáveis <-> Alunos) e Interações ---------- */
+  var RESP_MAP = {};
+  (S.responsaveis || []).forEach(function (r) { RESP_MAP[r.id] = r; });
+
+  Q.responsaveis = function () { return (S.responsaveis || []).filter(function (r) { return r.ativo; }); };
+  Q.responsavel = function (id) { return RESP_MAP[id] || null; };
+  Q.responsavelPorEmail = function (email) {
+    var e = String(email || '').trim().toLowerCase();
+    for (var i = 0; i < S.responsaveis.length; i++) {
+      if (S.responsaveis[i].email.toLowerCase() === e || S.responsaveis[i].id.toLowerCase() === e) return S.responsaveis[i];
+    }
+    return null;
+  };
+  Q.vinculosDoResponsavel = function (respId) {
+    return (S.alunoResponsaveis || []).filter(function (v) { return v.responsavel_id === respId; });
+  };
+  Q.alunosDoResponsavel = function (respId) {
+    return Q.vinculosDoResponsavel(respId).map(function (v) {
+      return { aluno: Q.aluno(v.aluno_id), vinculo: v };
+    }).filter(function (x) { return !!x.aluno; });
+  };
+  Q.responsaveisDoAluno = function (alunoId) {
+    return (S.alunoResponsaveis || []).filter(function (v) { return v.aluno_id === alunoId; }).map(function (v) {
+      return { responsavel: Q.responsavel(v.responsavel_id), vinculo: v };
+    }).filter(function (x) { return !!x.responsavel; });
+  };
+  Q.vinculo = function (respId, alunoId) {
+    var list = S.alunoResponsaveis || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].responsavel_id === respId && list[i].aluno_id === alunoId) return list[i];
+    }
+    return null;
+  };
+  Q.interacoesAluno = function (alunoId) {
+    return (store.state.interacoes || []).filter(function (x) { return x.aluno_id === alunoId; }).sort(function (a, b) {
+      var ka = a.data + 'T' + (a.hora || '00:00'), kb = b.data + 'T' + (b.hora || '00:00');
+      if (ka !== kb) return ka < kb ? -1 : 1;
+      return a.id < b.id ? -1 : 1;
+    });
+  };
+  Q.naoLidosComunicados = function (alunoId, respId) {
+    return Q.interacoesAluno(alunoId).filter(function (x) {
+      if (x.origem !== 'escola' || x.tipo !== 'comunicado') return false;
+      return !(x.lido_por || []).some(function (l) { return l.responsavel_id === respId; });
+    }).length;
+  };
+
+  /* ---------- Controle de Acesso e Sessão do Perfil "Aluno" (via Responsável) ---------- */
+  var auth = E.auth = {};
+  auth.assinatura = function (resp, vinculo, aluno) {
+    return resp.nome + ' — ' + vinculo.parentesco + ' de ' + aluno.nome;
+  };
+  auth.atual = function () {
+    var ses = store.state && store.state.sessaoAluno;
+    if (!ses || !ses.responsavel_id) return null;
+    var resp = Q.responsavel(ses.responsavel_id);
+    if (!resp) return null;
+    var vinculados = Q.alunosDoResponsavel(resp.id);
+    if (!vinculados.length) return null;
+    var escolhido = null;
+    for (var i = 0; i < vinculados.length; i++) {
+      if (vinculados[i].aluno.id === ses.aluno_id) { escolhido = vinculados[i]; break; }
+    }
+    if (!escolhido) {
+      escolhido = vinculados[0];
+      ses.aluno_id = escolhido.aluno.id;
+      store.save();
+    }
+    return {
+      responsavel: resp,
+      aluno: escolhido.aluno,
+      vinculo: escolhido.vinculo,
+      alunosVinculados: vinculados,
+      assinatura: auth.assinatura(resp, escolhido.vinculo, escolhido.aluno)
+    };
+  };
+  auth.login = function (identificador, pin, alunoPreferido) {
+    var resp = Q.responsavel(identificador) || Q.responsavelPorEmail(identificador);
+    if (!resp) return { ok: false, erro: 'Responsável não encontrado. Confira o e-mail ou escolha um perfil abaixo.' };
+    if (pin != null && String(pin).trim() !== '' && String(pin).trim() !== resp.pin) {
+      store.logAcesso('Tentativa de login com PIN inválido', resp.email, false, resp.nome, 'Responsável', { responsavel_id: resp.id, negado: true });
+      return { ok: false, erro: 'PIN incorreto. No protótipo, o PIN de demonstração é 1234.' };
+    }
+    var vinculados = Q.alunosDoResponsavel(resp.id);
+    if (!vinculados.length) return { ok: false, erro: 'Nenhum aluno vinculado a este responsável.' };
+    var alvo = vinculados[0];
+    if (alunoPreferido) {
+      for (var i = 0; i < vinculados.length; i++) {
+        if (vinculados[i].aluno.id === alunoPreferido) { alvo = vinculados[i]; break; }
+      }
+    }
+    store.state.sessaoAluno = {
+      responsavel_id: resp.id,
+      aluno_id: alvo.aluno.id,
+      autenticado_em: S.HOJE + 'T' + U.agoraHora()
+    };
+    store.save();
+    store.logAcesso(
+      'Acessou sessão Aluno (login autenticado)',
+      alvo.aluno.nome + ' (' + Q.turma(alvo.aluno.turma).nome + ')',
+      false,
+      resp.nome,
+      'Responsável · ' + alvo.vinculo.parentesco,
+      { responsavel_id: resp.id }
+    );
+    return { ok: true, sessao: auth.atual() };
+  };
+  auth.logout = function () {
+    var cur = auth.atual();
+    if (cur) {
+      store.logAcesso('Encerrou sessão Aluno', cur.aluno.nome, false, cur.responsavel.nome, 'Responsável · ' + cur.vinculo.parentesco, { responsavel_id: cur.responsavel.id });
+    }
+    store.state.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
+    store.save();
+  };
+  auth.selecionarAluno = function (alunoId) {
+    var cur = auth.atual();
+    if (!cur) return { ok: false, erro: 'Sessão não autenticada.' };
+    var v = Q.vinculo(cur.responsavel.id, alunoId);
+    var al = Q.aluno(alunoId);
+    if (!v || !al) {
+      store.logAcesso('Tentativa de acesso a aluno não vinculado — negado', alunoId, false, cur.responsavel.nome, 'Responsável', { responsavel_id: cur.responsavel.id, negado: true });
+      return { ok: false, erro: 'Acesso negado: este aluno não está vinculado ao seu perfil de responsável.' };
+    }
+    store.state.sessaoAluno.aluno_id = alunoId;
+    store.save();
+    store.logAcesso(
+      'Alternou visualização para aluno vinculado',
+      al.nome + ' (' + Q.turma(al.turma).nome + ')',
+      false,
+      cur.responsavel.nome,
+      'Responsável · ' + v.parentesco,
+      { responsavel_id: cur.responsavel.id }
+    );
+    return { ok: true, sessao: auth.atual() };
+  };
+  auth.enviarInteracao = function (tipo, texto, extra) {
+    extra = extra || {};
+    var cur = auth.atual();
+    if (!cur) return { ok: false, erro: 'Faça login como responsável para enviar.' };
+    var limpo = String(texto || '').trim();
+    if (!limpo) return { ok: false, erro: 'Escreva uma mensagem antes de enviar.' };
+    var t = tipo === 'justificativa' ? 'justificativa' : 'mensagem';
+    var hora = U.agoraHora();
+    var item = {
+      id: store.novoId(),
+      aluno_id: cur.aluno.id,
+      tipo: t,
+      origem: 'responsavel',
+      autora_id: null,
+      autora_nome: null,
+      responsavel_id: cur.responsavel.id,
+      responsavel_nome: cur.responsavel.nome,
+      parentesco: cur.vinculo.parentesco,
+      titulo: t === 'justificativa' ? ('Justificativa de ausência · ' + U.dataBR(extra.data_ref || S.HOJE)) : null,
+      texto: limpo,
+      data_ref: t === 'justificativa' ? (extra.data_ref || S.HOJE) : null,
+      data: S.HOJE,
+      hora: hora,
+      lido_por: []
+    };
+    store.state.interacoes = store.state.interacoes || [];
+    store.state.interacoes.push(item);
+
+    // Se for justificativa de falta de aluno do 4º B, atualiza automaticamente a chamada do dia
+    if (t === 'justificativa' && cur.aluno.turma === '4B' && item.data_ref) {
+      store.state.presencas = store.state.presencas || {};
+      var dia = store.state.presencas[item.data_ref] || { salva: true, hora: hora, registros: {} };
+      dia.registros = dia.registros || {};
+      dia.registros[cur.aluno.id] = {
+        s: 'J',
+        obs: cur.responsavel.nome + ' (' + cur.vinculo.parentesco + '): ' + limpo.slice(0, 90)
+      };
+      store.state.presencas[item.data_ref] = dia;
+    }
+
+    store.save();
+    store.logAcesso(
+      t === 'justificativa' ? ('Enviou justificativa de falta (' + U.dataCurta(item.data_ref) + ')') : 'Enviou mensagem à escola',
+      cur.aluno.nome + ' (' + Q.turma(cur.aluno.turma).nome + ')',
+      false,
+      cur.responsavel.nome,
+      'Responsável · ' + cur.vinculo.parentesco,
+      { responsavel_id: cur.responsavel.id }
+    );
+    return { ok: true, item: item };
+  };
+  auth.confirmarLeitura = function (interacaoId) {
+    var cur = auth.atual();
+    if (!cur) return { ok: false };
+    var list = store.state.interacoes || [];
+    var item = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === interacaoId && list[i].aluno_id === cur.aluno.id) { item = list[i]; break; }
+    }
+    if (!item) return { ok: false };
+    item.lido_por = item.lido_por || [];
+    var ja = item.lido_por.some(function (l) { return l.responsavel_id === cur.responsavel.id; });
+    if (!ja) {
+      var quando = S.HOJE + 'T' + U.agoraHora();
+      item.lido_por.push({
+        responsavel_id: cur.responsavel.id,
+        nome: cur.responsavel.nome,
+        parentesco: cur.vinculo.parentesco,
+        quando: quando
+      });
+      store.save();
+      store.logAcesso(
+        'Confirmou leitura de comunicado ("' + (item.titulo || 'Aviso').slice(0, 36) + '")',
+        cur.aluno.nome + ' (' + Q.turma(cur.aluno.turma).nome + ')',
+        false,
+        cur.responsavel.nome,
+        'Responsável · ' + cur.vinculo.parentesco,
+        { responsavel_id: cur.responsavel.id }
+      );
+    }
+    return { ok: true, item: item };
+  };
+  auth.enviarDaEscola = function (alunoId, tipo, titulo, texto, autoraId) {
+    var al = Q.aluno(alunoId);
+    var limpo = String(texto || '').trim();
+    if (!al || !limpo) return { ok: false };
+    var prof = Q.prof(autoraId || 'helena');
+    var item = {
+      id: store.novoId(),
+      aluno_id: alunoId,
+      tipo: tipo === 'comunicado' ? 'comunicado' : 'mensagem',
+      origem: 'escola',
+      autora_id: autoraId || 'helena',
+      autora_nome: prof.nome,
+      responsavel_id: null,
+      responsavel_nome: null,
+      parentesco: null,
+      titulo: titulo ? String(titulo).trim() : null,
+      texto: limpo,
+      data: S.HOJE,
+      hora: U.agoraHora(),
+      lido_por: []
+    };
+    store.state.interacoes = store.state.interacoes || [];
+    store.state.interacoes.push(item);
+    store.save();
+    store.logAcesso(
+      tipo === 'comunicado' ? 'Enviou comunicado à família' : 'Respondeu mensagem da família',
+      al.nome + ' (' + Q.turma(al.turma).nome + ')',
+      false,
+      prof.nome,
+      'Professora'
+    );
+    return { ok: true, item: item };
+  };
+
+  /* ---------- Mural / Feed de Postagens: Consultas RBAC e Publicação ---------- */
+  E.mediaCache = {}; // Blob URLs em memória para anexos grandes (vídeos/fotos) sem estourar cota do localStorage
+
+  Q.anexosDoPost = function (postId) {
+    return (store.state.postAttachments || []).filter(function (a) { return a.post_id === postId; }).map(function (a) {
+      var url = E.mediaCache[a.id] || a.url || '';
+      return {
+        id: a.id, post_id: a.post_id, media_type: a.media_type,
+        file_name: a.file_name, mime_type: a.mime_type, file_size: a.file_size,
+        caption: a.caption || '', url: url, ephemeral: !!(E.mediaCache[a.id] && !a.url)
+      };
+    });
+  };
+
+  /* Filtragem estrita de visibilidade por perfil (garante isolamento entre famílias):
+     - responsavel: exige vínculo N:N válido; vê apenas ALL ou STUDENT_SPECIFIC do aluno ativo.
+     - professora / gestao: vê ALL e STUDENT_SPECIFIC (filtros opcionais por escopo/aluno/mídia). */
+  Q.postsVisiveis = function (viewer, filtros) {
+    viewer = viewer || {};
+    filtros = filtros || {};
+    var lista = (store.state.posts || []).slice();
+
+    if (viewer.role === 'responsavel') {
+      if (!viewer.responsavel_id || !viewer.aluno_id || !Q.vinculo(viewer.responsavel_id, viewer.aluno_id)) {
+        return [];
+      }
+      lista = lista.filter(function (p) {
+        if (p.visibility_scope === 'ALL') return true;
+        return p.visibility_scope === 'STUDENT_SPECIFIC' && p.target_student_id === viewer.aluno_id;
+      });
+    } else if (viewer.role !== 'professora' && viewer.role !== 'gestao') {
+      return [];
+    }
+
+    if (filtros.scope && filtros.scope !== 'todos') {
+      lista = lista.filter(function (p) { return p.visibility_scope === filtros.scope; });
+    }
+    if (filtros.studentId && filtros.studentId !== 'todos') {
+      lista = lista.filter(function (p) { return p.target_student_id === filtros.studentId; });
+    }
+    if (filtros.media && filtros.media !== 'todos') {
+      lista = lista.filter(function (p) {
+        return Q.anexosDoPost(p.id).some(function (a) { return a.media_type === filtros.media; });
+      });
+    }
+
+    return lista.sort(function (a, b) {
+      if (a.criado_em !== b.criado_em) return a.criado_em < b.criado_em ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+  };
+
+  var postsSvc = E.posts = {};
+  postsSvc.criar = function (opts) {
+    opts = opts || {};
+    var texto = String(opts.texto || '').trim();
+    var anexos = Array.isArray(opts.anexos) ? opts.anexos : [];
+    if (!texto && !anexos.length) {
+      return { ok: false, erro: 'Escreva um texto ou adicione ao menos um anexo antes de publicar.' };
+    }
+
+    var role = opts.role;
+    var authorId, authorName, authorParentesco = null, scope, targetStudentId = null, turmaId = '4B';
+
+    if (role === 'responsavel') {
+      var ses = auth.atual();
+      if (!ses) return { ok: false, erro: 'Faça login como responsável para publicar no mural.' };
+      if (!Q.vinculo(ses.responsavel.id, ses.aluno.id)) {
+        store.logAcesso('Tentativa de postagem sem vínculo N:N — negado', ses.aluno.id, false, ses.responsavel.nome, 'Responsável', { responsavel_id: ses.responsavel.id, negado: true });
+        return { ok: false, erro: 'Acesso negado: vínculo com o aluno inválido.' };
+      }
+      // Regra de negócio 4: responsável nunca define escopo público; força STUDENT_SPECIFIC para o aluno ativo
+      authorId = ses.responsavel.id;
+      authorName = ses.responsavel.nome;
+      authorParentesco = ses.vinculo.parentesco;
+      scope = 'STUDENT_SPECIFIC';
+      targetStudentId = ses.aluno.id;
+      turmaId = ses.aluno.turma;
+    } else if (role === 'professora' || role === 'gestao') {
+      scope = opts.visibility_scope === 'STUDENT_SPECIFIC' ? 'STUDENT_SPECIFIC' : 'ALL';
+      if (scope === 'STUDENT_SPECIFIC') {
+        var al = Q.aluno(opts.target_student_id);
+        if (!al) return { ok: false, erro: 'Selecione um aluno específico para este post privado.' };
+        targetStudentId = al.id;
+        turmaId = al.turma;
+      } else {
+        targetStudentId = null;
+        turmaId = role === 'gestao' ? 'escola' : '4B';
+      }
+      authorId = role === 'gestao' ? 'marta' : 'helena';
+      authorName = role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte';
+    } else {
+      return { ok: false, erro: 'Perfil sem permissão para publicar.' };
+    }
+
+    var postId = store.novoId();
+    var post = {
+      id: postId,
+      author_id: authorId,
+      author_name: authorName,
+      author_role: role,
+      author_parentesco: authorParentesco,
+      visibility_scope: scope,
+      target_student_id: targetStudentId,
+      turma_id: turmaId,
+      texto: texto,
+      criado_em: S.HOJE + 'T' + U.agoraHora()
+    };
+
+    store.state.posts = store.state.posts || [];
+    store.state.postAttachments = store.state.postAttachments || [];
+    store.state.posts.unshift(post);
+
+    anexos.forEach(function (a) {
+      var attId = store.novoId();
+      var persistUrl = '';
+      if (a.dataUrl && a.dataUrl.length <= 260000) {
+        persistUrl = a.dataUrl;
+      }
+      if (a.blobUrl) {
+        E.mediaCache[attId] = a.blobUrl;
+      } else if (a.dataUrl && !persistUrl) {
+        E.mediaCache[attId] = a.dataUrl;
+      }
+      store.state.postAttachments.push({
+        id: attId,
+        post_id: postId,
+        media_type: a.media_type,
+        file_name: a.file_name,
+        mime_type: a.mime_type || 'application/octet-stream',
+        file_size: a.file_size || 0,
+        caption: a.caption || '',
+        url: persistUrl
+      });
+    });
+
+    store.save();
+
+    var alvoAl = targetStudentId ? Q.aluno(targetStudentId) : null;
+    var alvoTxt = scope === 'ALL'
+      ? (turmaId === 'escola' ? 'Mural · Toda a escola' : 'Mural · Turma 4º ano B')
+      : (alvoAl ? alvoAl.nome + ' (' + Q.turma(alvoAl.turma).nome + ')' : targetStudentId);
+    var acaoTxt = 'Publicou no mural (' + (scope === 'ALL' ? 'Público' : 'Privado do aluno') + (anexos.length ? ' · ' + U.plural(anexos.length, 'anexo', 'anexos') : '') + ')';
+    var perfilLog = role === 'responsavel' ? ('Responsável · ' + authorParentesco) : (role === 'gestao' ? 'Direção' : 'Professora');
+    store.logAcesso(acaoTxt, alvoTxt, false, authorName, perfilLog, role === 'responsavel' ? { responsavel_id: authorId } : null);
+
+    return { ok: true, post: post };
+  };
 })();
 
 </script>
@@ -1877,6 +2988,20 @@ EDUC.SEED = (function () {
       b += E.charts.barra(nCom / alunos.length, 'teal');
       if (sem) b += '<button type="button" class="alert-line" data-act="soSem">' + U.icon('alert') + '<span><b>' + U.plural(sem, 'aluno ainda sem registro', 'alunos ainda sem registro') + '</b> esta semana</span>' + U.icon('chev') + '</button>';
       b += '</section>';
+      var ph = Q.resumoPresencaDia(S.HOJE, TURMA);
+      var phTxt = ph.salva
+        ? '<b>' + ph.presentes + '/' + ph.total + ' presentes</b>' + (ph.faltas ? ' · ' + U.plural(ph.faltas, 'falta', 'faltas') : '') + (ph.atrasos ? ' · ' + U.plural(ph.atrasos, 'atraso', 'atrasos') : '') + (ph.justificadas ? ' · ' + U.plural(ph.justificadas, 'justificada', 'justificadas') : '')
+        : '<b>Chamada pendente</b> · toque para registrar em segundos';
+      b += '<a class="pres-banner ' + (ph.salva ? 'ok' : 'pend') + '" href="#/presenca">' +
+        '<span class="pb-ic">' + U.icon('calendar') + '</span>' +
+        '<span class="pb-txt"><small>Presença de hoje (' + U.dataDia(S.HOJE) + ')</small><span>' + phTxt + '</span></span>' +
+        U.icon('chev', 'chev') + '</a>';
+      var postsProf = Q.postsVisiveis({ role: 'professora', id: 'helena' });
+      var postsFam = postsProf.filter(function (p) { return p.author_role === 'responsavel'; }).length;
+      b += '<a class="pres-banner ok mural-banner" href="#/mural">' +
+        '<span class="pb-ic">' + U.icon('feed') + '</span>' +
+        '<span class="pb-txt"><small>Mural da turma (fotos, vídeos e documentos)</small><span><b>' + U.plural(postsProf.length, 'postagem', 'postagens') + '</b>' + (postsFam ? ' · ' + U.plural(postsFam, 'enviada por responsável', 'enviadas por responsáveis') : '') + '</span></span>' +
+        U.icon('chev', 'chev') + '</a>';
       b += '<div class="qa"><a class="btn primary" href="#/registrar">' + U.icon('plus') + 'Registro rápido</a><a class="btn" href="#/lote">' + U.icon('layers') + 'Registro em lote</a></div>';
       b += '<div class="search">' + U.icon('search') + '<input type="search" data-in="busca" placeholder="Buscar aluno" aria-label="Buscar aluno" value="' + U.esc(turmaUI.busca) + '"></div>';
       b += '<div class="seg" role="group" aria-label="Filtro"><button type="button" data-act="filtroTurma" data-f="todos" class="' + (turmaUI.filtro === 'todos' ? 'on' : '') + '">Todos (' + alunos.length + ')</button>' +
@@ -1888,7 +3013,11 @@ EDUC.SEED = (function () {
         var dot = semReg ? '<i class="dot-att" title="Sem registro esta semana"></i>' : '';
         var sub = semReg ? '<span class="t-att-txt">Sem registro esta semana</span>' + (ult ? ' · último ' + U.dataCurta(ult.data) : '') :
           'Último: ' + U.dataCurta(ult.data) + ' · ' + E.DIM[ult.dim].nome;
-        var badges = (a.atencoes.length ? '<span class="mini-badge sens" title="Atenção de saúde">' + U.icon('cross', 'ic-xs') + '</span>' : '') +
+        var stHoje = ph.salva ? Q.statusPresenca(S.HOJE, a.id).s : 'P';
+        var pTag = stHoje === 'F' ? '<span class="pres-pill st-F" title="Falta hoje">Falta</span>'
+          : (stHoje === 'A' ? '<span class="pres-pill st-A" title="Atraso hoje">Atraso</span>'
+          : (stHoje === 'J' ? '<span class="pres-pill st-J" title="Falta justificada hoje">Justif.</span>' : ''));
+        var badges = pTag + (a.atencoes.length ? '<span class="mini-badge sens" title="Atenção de saúde">' + U.icon('cross', 'ic-xs') + '</span>' : '') +
           (Q.sinais(a.id).length ? '<span class="mini-badge att" title="Sinais de atenção">' + U.icon('alert', 'ic-xs') + '</span>' : '');
         b += '<li class="arow" data-nome="' + U.esc(a.nome.toLowerCase()) + '" data-sem="' + (semReg ? 1 : 0) + '">' +
           '<a class="arow-main" href="#/aluno/' + a.id + '">' + U.avatar(a, '', dot) + '<span class="arow-txt"><b>' + U.esc(a.nome) + '</b><small>' + sub + '</small></span>' + badges + '</a>' +
@@ -2089,7 +3218,17 @@ EDUC.SEED = (function () {
 
   /* ================= 3. Registro em lote ================= */
   var LS = null;
-  function novoLote() { return { atividade: 'Atividade em grupo', dim: 'com', marc: 'colaborou', exc: {}, excMarc: 'desatenção', t0: performance.now(), taps: 0, feito: null }; }
+  function novoLote() {
+    var exc = {};
+    var pHoje = Q.presencaDia(S.HOJE);
+    if (pHoje && pHoje.salva && pHoje.registros) {
+      Object.keys(pHoje.registros).forEach(function (id) {
+        var s = pHoje.registros[id] && pHoje.registros[id].s;
+        if (s === 'F' || s === 'J') exc[id] = 'aus';
+      });
+    }
+    return { atividade: 'Atividade em grupo', dim: 'com', marc: 'colaborou', exc: exc, excMarc: 'desatenção', t0: performance.now(), taps: 0, feito: null };
+  }
   var EXC_PADRAO = { apr: 'dificuldade', com: 'desatenção', soc: 'ansioso' };
   V.lote = {
     perfil: 'prof', tab: 'registrar',
@@ -2166,30 +3305,70 @@ EDUC.SEED = (function () {
   };
 
   /* ================= 4. Aluno · linha do tempo ================= */
-  var tlFiltro = { id: null, f: 'todas' };
+  var tlFiltro = { id: null, f: 'todas', respTexto: '' };
   V.aluno = {
     perfil: 'prof', tab: 'turma',
     render: function (id) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno não encontrado', back: '#/turma', body: '<p class="empty">Aluno não encontrado.</p>' };
-      if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas' };
+      if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas', respTexto: '' };
       var regs = Q.regsAluno(id);
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var minha = a.turma === TURMA;
       var b = '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
         '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>' + (a.hist.length > 1 ? 'anos' : 'ano') + '</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
-      if (minha) b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
-      else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+      if (minha) {
+        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
+        b += '<a class="btn ghost block" style="margin-top:0;margin-bottom:12px" href="#/mural/' + a.id + '">' + U.icon('feed') + 'Abrir mural privado de ' + U.esc(U.primeiro(a.nome)) + '</a>';
+      } else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
       b += ui.atencoesCard(a);
+      if (minha) {
+        var pa = Q.resumoPresencaAluno(a.id);
+        if (pa.dias) {
+          var pct = Math.round(pa.taxa * 100);
+          b += '<section class="card pres-al-card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência</h3><a class="link sm" href="#/presenca">Abrir chamada</a></div>' +
+            '<div class="pres-al-top"><div><b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b><span class="muted sm"> em ' + U.plural(pa.dias, 'dia registrado', 'dias registrados') + '</span></div>' +
+            '<span class="muted sm">' + pa.presentes + ' P · ' + pa.faltas + ' F · ' + pa.atrasos + ' A' + (pa.justificadas ? ' · ' + pa.justificadas + ' J' : '') + '</span></div>' +
+            '<div class="pres-hist">' + pa.hist.slice(0, 6).map(function (h) {
+              return '<a class="ph-chip st-' + h.s + '" href="#/presenca/' + h.data + '" title="' + U.esc(E.PRES_STATUS[h.s].nome + (h.obs ? ' — ' + h.obs : '')) + '"><span>' + U.dataCurta(h.data) + '</span><b>' + h.s + '</b></a>';
+            }).join('') + '</div></section>';
+        }
+      }
       b += ui.funcionaCard(a);
+      var respsAl = Q.responsaveisDoAluno(a.id);
+      var intsAl = Q.interacoesAluno(a.id);
+      if (respsAl.length || intsAl.length) {
+        b += '<section class="card fam-audit"><div class="card-h"><h3>' + U.icon('msg') + 'Interações da família</h3><span class="muted sm">' + U.plural(respsAl.length, 'responsável', 'responsáveis') + '</span></div>';
+        if (respsAl.length) {
+          b += '<div class="chips wrap" style="margin-bottom:10px">' + respsAl.map(function (x) {
+            return '<span class="mini-chip">' + U.icon('user', 'ic-xs') + '<b>' + U.esc(x.responsavel.nome) + '</b> · ' + U.esc(x.vinculo.parentesco) + ' <code class="sig-id">' + U.esc(x.responsavel.id) + '</code></span>';
+          }).join('') + '</div>';
+        }
+        if (intsAl.length) {
+          b += '<div class="audit-feed">' + intsAl.slice().reverse().slice(0, 5).map(function (it) {
+            var isFam = it.origem === 'responsavel';
+            var autor = isFam
+              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> (' + U.esc(it.parentesco) + ') <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · <span class="t-ok-txt">lido por ' + it.lido_por.map(function (l) { return U.esc(l.nome) + ' (' + U.esc(l.parentesco) + ')'; }).join(', ') + '</span>' : (it.tipo === 'comunicado' ? ' · <span class="muted">ainda não lido</span>' : ''));
+            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+          }).join('') + '</div>';
+        }
+        if (minha) {
+          b += '<div class="prof-reply"><input type="text" class="pres-obs-inp" data-in="profRespTxt" maxlength="280" placeholder="Responder à família pelo canal auditado..." value="' + U.esc(tlFiltro.respTexto) + '">' +
+            '<button type="button" class="btn sm primary" data-act="profRespEnviar">' + U.icon('send', 'ic-xs') + 'Enviar</button></div>';
+        }
+        b += '</section>';
+      }
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3><span class="muted sm">por trimestre</span></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
       b += '<h3 class="sec-title">Linha do tempo</h3>';
       b += '<div id="tlFiltros">' + ui.filtros(regs, tlFiltro.f) + '</div>';
       b += '<div id="tlList">' + ui.timelineLista(a, regs, tlFiltro.f) + '</div>';
       return {
         titulo: U.esc(a.nome), sub: 'Linha do tempo · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
-        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A ficha de atenções (como a alergia do Lucas) é digital e acompanha o aluno — antes ficava numa pasta física.' }
+        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A seção <b>Interações da família</b> mostra exatamente qual responsável (nome, parentesco e ID) enviou cada mensagem ou leu cada comunicado.' }
       };
     },
     on: {
@@ -2199,7 +3378,17 @@ EDUC.SEED = (function () {
         document.getElementById('tlFiltros').innerHTML = ui.filtros(regs, tlFiltro.f);
         document.getElementById('tlList').innerHTML = ui.timelineLista(a, regs, tlFiltro.f);
       },
-      startFlow: function (el) { E.reg.start(el.getAttribute('data-id')); }
+      startFlow: function (el) { E.reg.start(el.getAttribute('data-id')); },
+      profRespEnviar: function () {
+        var r = E.auth.enviarDaEscola(tlFiltro.id, 'mensagem', null, tlFiltro.respTexto, 'helena');
+        if (!r.ok) { E.app.toast(U.icon('alert') + ' Escreva uma mensagem para enviar.'); return; }
+        tlFiltro.respTexto = '';
+        E.app.toast(U.icon('check') + ' Mensagem enviada aos responsáveis vinculados.');
+        E.app.render({ keepScroll: true });
+      }
+    },
+    input: {
+      profRespTxt: function (el) { tlFiltro.respTexto = el.value; }
     }
   };
 
@@ -2442,6 +3631,236 @@ EDUC.SEED = (function () {
       }
     }
   };
+
+  /* ================= 7. Registro de presença (chamada) ================= */
+  var presUI = { data: S.HOJE, filtro: 'todos', busca: '', drafts: {}, dirty: {}, expand: {} };
+  E.pres = {
+    limpar: function () { presUI = { data: S.HOJE, filtro: 'todos', busca: '', drafts: {}, dirty: {}, expand: {} }; }
+  };
+  var PRES_SUG = {
+    F: ['Sem aviso', 'Família avisou'],
+    A: ['Chegou após 8h15', 'Trânsito'],
+    J: ['Atestado / médico', 'Compromisso familiar']
+  };
+  function presDraft(iso) {
+    if (!presUI.drafts[iso]) {
+      var d = Q.presencaDia(iso);
+      presUI.drafts[iso] = U.clone(d.registros || {});
+    }
+    return presUI.drafts[iso];
+  }
+  function presItem(iso, id) {
+    var r = presDraft(iso)[id];
+    return r ? { s: r.s || 'P', obs: r.obs || '' } : { s: 'P', obs: '' };
+  }
+  function presCounts(iso, alunos) {
+    var p = 0, f = 0, a = 0, j = 0;
+    alunos.forEach(function (x) {
+      var s = presItem(iso, x.id).s;
+      if (s === 'F') f++;
+      else if (s === 'A') a++;
+      else if (s === 'J') j++;
+      else p++;
+    });
+    return { total: alunos.length, p: p, f: f, a: a, j: j, exc: f + a + j, taxa: alunos.length ? (p + a) / alunos.length : 1 };
+  }
+  function aplicarFiltroPresenca() {
+    var q = presUI.busca.trim().toLowerCase(), n = 0;
+    document.querySelectorAll('#presList .pres-item').forEach(function (li) {
+      var ok = (!q || li.getAttribute('data-nome').indexOf(q) >= 0) && (presUI.filtro === 'todos' || li.getAttribute('data-exc') === '1');
+      li.classList.toggle('hidden', !ok);
+      if (ok) n++;
+    });
+    var e = document.getElementById('presEmpty');
+    if (e) e.classList.toggle('hidden', n > 0);
+  }
+
+  V.presenca = {
+    perfil: 'prof', tab: 'presenca',
+    render: function (dataParam) {
+      if (dataParam) presUI.data = dataParam;
+      var iso = presUI.data || S.HOJE;
+      var alunos = Q.alunosTurma(TURMA);
+      var diaSalvo = Q.presencaDia(iso);
+      var cnt = presCounts(iso, alunos);
+      var dirty = !!presUI.dirty[iso];
+      var dias = Q.diasPresenca();
+      if (dias.indexOf(iso) < 0) dias = dias.concat([iso]).sort();
+
+      var b = '';
+      // Seletor de data (chips da semana + seletor livre)
+      b += '<div class="pres-dates"><div class="chips scroll-x" role="group" aria-label="Escolher data da chamada">';
+      dias.forEach(function (d) {
+        var info = Q.presencaDia(d);
+        var isHoje = d === S.HOJE;
+        var dt = U.parse(d);
+        var ds = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dt.getDay()];
+        b += '<button type="button" class="pday' + (d === iso ? ' on' : '') + (info.salva ? ' saved' : '') + '" data-act="presDia" data-d="' + d + '" aria-pressed="' + (d === iso) + '">' +
+          '<small>' + (isHoje ? 'hoje' : ds) + '</small><b>' + U.dataCurta(d) + '</b>' +
+          '<i class="pday-dot" title="' + (info.salva ? 'Chamada salva' : 'Chamada pendente') + '"></i></button>';
+      });
+      b += '<label class="pday pday-pick" title="Escolher outra data">' + U.icon('calendar', 'ic-xs') + '<small>outra</small><input type="date" value="' + iso + '" data-chg="presPick" aria-label="Escolher outra data"></label>';
+      b += '</div></div>';
+
+      // Cartão resumo do dia
+      var pct = Math.round(cnt.taxa * 100);
+      var stBadge = dirty
+        ? '<span class="status s-rev">Alterado</span>'
+        : (diaSalvo.salva ? '<span class="status s-ok">Salva' + (diaSalvo.hora ? ' · ' + diaSalvo.hora : '') + '</span>' : '<span class="status s-pend">Pendente</span>');
+      b += '<section class="card sum pres-sum">';
+      b += '<div class="sum-row"><div><div class="kpi">' + cnt.p + '<span class="kpi-of">/' + cnt.total + '</span></div><div class="kpi-lbl">presentes · ' + U.dataDia(iso) + '</div></div>' +
+        '<div class="sum-side">' + stBadge + '<div class="muted sm" style="margin-top:4px">' + pct + '% de frequência</div></div></div>';
+      b += E.charts.barra(cnt.taxa, cnt.taxa < 0.85 ? 'amber' : 'teal');
+      b += '<div class="pres-kpis">' +
+        '<span class="pk st-P"><b>' + cnt.p + '</b> presentes</span>' +
+        '<span class="pk st-F"><b>' + cnt.f + '</b> ' + (cnt.f === 1 ? 'falta' : 'faltas') + '</span>' +
+        '<span class="pk st-A"><b>' + cnt.a + '</b> ' + (cnt.a === 1 ? 'atraso' : 'atrasos') + '</span>' +
+        '<span class="pk st-J"><b>' + cnt.j + '</b> ' + (cnt.j === 1 ? 'justif.' : 'justif.') + '</span>' +
+        '</div></section>';
+
+      // Busca, filtro e ação rápida "todos presentes"
+      b += '<div class="search">' + U.icon('search') + '<input type="search" data-in="presBusca" placeholder="Buscar aluno na chamada" aria-label="Buscar aluno na chamada" value="' + U.esc(presUI.busca) + '"></div>';
+      b += '<div class="seg" role="group" aria-label="Filtrar chamada">' +
+        '<button type="button" data-act="presFiltro" data-f="todos" class="' + (presUI.filtro === 'todos' ? 'on' : '') + '">Todos (' + cnt.total + ')</button>' +
+        '<button type="button" data-act="presFiltro" data-f="exc" class="' + (presUI.filtro === 'exc' ? 'on' : '') + '">Faltas e atrasos (' + cnt.exc + ')</button></div>';
+      b += '<div class="pres-tools"><span class="muted sm">Todos começam como <b>P</b> (presente). Toque só nas exceções.</span>' +
+        (cnt.exc ? '<button type="button" class="link sm" data-act="todosP">Todos presentes</button>' : '') + '</div>';
+
+      // Lista de chamada
+      b += '<ul class="pres-list" id="presList">';
+      alunos.forEach(function (a) {
+        var it = presItem(iso, a.id);
+        var isExc = it.s !== 'P';
+        var hist = Q.resumoPresencaAluno(a.id);
+        var avisoFaltas = hist.faltas >= 2 ? '<span class="pres-warn">' + U.plural(hist.faltas, 'falta', 'faltas') + ' na semana</span>' : '';
+        b += '<li class="pres-item st-' + it.s + '" data-nome="' + U.esc(a.nome.toLowerCase()) + '" data-exc="' + (isExc ? 1 : 0) + '">';
+        b += '<div class="pres-row">';
+        b += '<a class="pres-al" href="#/aluno/' + a.id + '">' + U.avatar(a, 'sm') + '<span class="pres-txt"><b>' + U.esc(a.nome) + '</b>' + (avisoFaltas || '<small>' + E.PRES_STATUS[it.s].nome + (it.obs ? ' · ' + U.esc(it.obs) : '') + '</small>') + '</span></a>';
+        b += '<div class="pres-btns" role="group" aria-label="Presença de ' + U.esc(a.nome) + '">';
+        ['P', 'F', 'A', 'J'].forEach(function (k) {
+          var on = it.s === k;
+          b += '<button type="button" class="pbtn pbtn-' + k + (on ? ' on' : '') + '" data-act="setPres" data-id="' + a.id + '" data-s="' + k + '" aria-pressed="' + on + '" title="' + E.PRES_STATUS[k].nome + '">' + k + '</button>';
+        });
+        b += '</div></div>';
+        if (isExc) {
+          var sugs = PRES_SUG[it.s] || [];
+          b += '<div class="pres-obs">';
+          b += '<div class="chips wrap">' + sugs.map(function (t) {
+            return '<button type="button" class="fchip sm' + (it.obs === t ? ' on' : '') + '" data-act="presSug" data-id="' + a.id + '" data-t="' + U.esc(t) + '">' + U.esc(t) + '</button>';
+          }).join('') + '</div>';
+          b += '<input type="text" class="pres-obs-inp" data-in="presObs" data-id="' + a.id + '" maxlength="120" placeholder="Observação opcional (ex.: aviso da família)" value="' + U.esc(it.obs) + '">';
+          b += '</div>';
+        }
+        b += '</li>';
+      });
+      b += '</ul><p class="empty hidden" id="presEmpty">Nenhum aluno neste filtro.</p>';
+
+      // Legenda compacta
+      b += '<p class="pres-leg"><b>P</b> Presente · <b>F</b> Falta · <b>A</b> Atraso · <b>J</b> Falta justificada</p>';
+
+      // Barra fixa de salvamento
+      var resumoBarra = cnt.exc
+        ? (cnt.f ? U.plural(cnt.f, 'falta', 'faltas') : '') +
+          (cnt.f && (cnt.a || cnt.j) ? ' · ' : '') +
+          (cnt.a ? U.plural(cnt.a, 'atraso', 'atrasos') : '') +
+          (cnt.a && cnt.j ? ' · ' : '') +
+          (cnt.j ? U.plural(cnt.j, 'justificada', 'justificadas') : '')
+        : 'Todos os ' + cnt.total + ' alunos presentes';
+      var btnTxt = diaSalvo.salva ? (dirty ? 'Salvar alterações' : 'Chamada salva') : 'Salvar chamada';
+      b += '<div class="sticky-save"><div><b>' + cnt.p + ' de ' + cnt.total + ' presentes</b><small>' + resumoBarra + '</small></div>' +
+        '<button type="button" class="btn primary" data-act="salvarPres">' + U.icon('check') + btnTxt + '</button></div>';
+
+      return {
+        titulo: 'Presença', sub: '4º ano B · ' + U.dataDia(iso), body: b, bodyClass: 'has-sticky',
+        explain: {
+          passo: 'Registrar',
+          hip: ['H1 (crítica)', 'a chamada cabe no início da aula quando todos começam presentes e a professora toca apenas nas exceções.'],
+          titulo: 'Registro de presença (chamada)',
+          texto: 'Todos os 24 alunos começam marcados como <b>Presente (P)</b>. Toque em <b>F</b> (falta), <b>A</b> (atraso) ou <b>J</b> (justificada) só para quem fugiu do padrão. Os ausentes do dia já aparecem marcados no <b>Registro em lote</b> e alimentam o painel da gestão.'
+        }
+      };
+    },
+    mount: function () { aplicarFiltroPresenca(); },
+    on: {
+      presDia: function (el) {
+        presUI.data = el.getAttribute('data-d');
+        E.app.go('#/presenca/' + presUI.data);
+      },
+      presPick: function (el) {
+        if (!el.value) return;
+        presUI.data = el.value;
+        E.app.go('#/presenca/' + presUI.data);
+      },
+      presFiltro: function (el) {
+        presUI.filtro = el.getAttribute('data-f');
+        document.querySelectorAll('.seg button').forEach(function (btn) { btn.classList.toggle('on', btn === el); });
+        aplicarFiltroPresenca();
+      },
+      setPres: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var s = el.getAttribute('data-s');
+        var dr = presDraft(iso);
+        if (s === 'P') {
+          delete dr[id];
+        } else {
+          var prevObs = dr[id] && dr[id].obs ? dr[id].obs : '';
+          dr[id] = { s: s, obs: prevObs };
+        }
+        presUI.dirty[iso] = true;
+        E.app.render({ keepScroll: true });
+      },
+      presSug: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var txt = el.getAttribute('data-t');
+        var dr = presDraft(iso);
+        if (dr[id]) {
+          dr[id].obs = dr[id].obs === txt ? '' : txt;
+          presUI.dirty[iso] = true;
+          E.app.render({ keepScroll: true });
+        }
+      },
+      todosP: function () {
+        var iso = presUI.data || S.HOJE;
+        presUI.drafts[iso] = {};
+        presUI.dirty[iso] = true;
+        E.app.render({ keepScroll: true });
+      },
+      salvarPres: function () {
+        var iso = presUI.data || S.HOJE;
+        var alunos = Q.alunosTurma(TURMA);
+        var dr = presDraft(iso);
+        var limpo = {};
+        Object.keys(dr).forEach(function (id) {
+          if (dr[id] && dr[id].s && dr[id].s !== 'P') {
+            limpo[id] = { s: dr[id].s, obs: (dr[id].obs || '').trim() };
+          }
+        });
+        st().presencas = st().presencas || {};
+        st().presencas[iso] = { salva: true, hora: U.agoraHora(), registros: limpo };
+        presUI.drafts[iso] = U.clone(limpo);
+        presUI.dirty[iso] = false;
+        save();
+        var cnt = presCounts(iso, alunos);
+        var det = cnt.exc ? (cnt.p + ' presentes' + (cnt.f ? ', ' + U.plural(cnt.f, 'falta', 'faltas') : '') + (cnt.a ? ', ' + U.plural(cnt.a, 'atraso', 'atrasos') : '') + (cnt.j ? ', ' + U.plural(cnt.j, 'justificada', 'justificadas') : '')) : 'todos presentes';
+        E.app.toast(U.icon('check') + ' Chamada de ' + U.dataCurta(iso) + ' salva (' + det + ').');
+        E.app.render({ keepScroll: true });
+      }
+    },
+    input: {
+      presBusca: function (el) { presUI.busca = el.value; aplicarFiltroPresenca(); },
+      presObs: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var dr = presDraft(iso);
+        if (dr[id]) {
+          dr[id].obs = el.value;
+          presUI.dirty[iso] = true;
+        }
+      }
+    }
+  };
 })();
 
 </script>
@@ -2455,11 +3874,13 @@ EDUC.SEED = (function () {
 
   function gHead(titulo, sub, ativo, extra) {
     return '<div class="g-head"><div><div class="kicker">Perfil Gestão · Marta Azevedo, diretora</div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' +
-      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
+      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
   }
   function hipStrip(passo, hip, txt) {
     return '<div class="hip-strip"><span class="hs-step">' + passo + '</span>' + (hip ? '<span class="hs-hip">' + U.icon('spark', 'ic-xs') + hip + '</span>' : '') + '<span class="hs-txt">' + txt + '</span></div>';
   }
+  E.gestaoHead = gHead;
+  E.hipStrip = hipStrip;
 
   /* Estatísticas consolidadas por turma (4º A e 4º B ao vivo) */
   function turmasStats() {
@@ -2544,20 +3965,29 @@ EDUC.SEED = (function () {
       if (!t) return { titulo: 'Turma', body: '<p>Turma não encontrada.</p>' };
       var b = '<a class="back-link" href="#/gestao">' + U.icon('back', 'ic-xs') + 'Painel da gestão</a>';
       b += gHead(t.nome, Q.prof(t.prof).nome + ' · ' + t.alunos + ' alunos · 2026', 'painel');
-      b += '<div class="kpis k3"><div class="kpi-card"><div class="kc-lbl">Registros na semana</div><div class="kc-val">' + t.regSemana + '</div><div class="kc-sub">' + t.comRegistro + ' de ' + t.alunos + ' alunos com registro</div></div>' +
+      var is4B = id === '4B';
+      var freqTurma = is4B ? Q.taxaPresencaTurma('4B') : null;
+      b += '<div class="kpis ' + (is4B ? '' : 'k3') + '"><div class="kpi-card"><div class="kc-lbl">Registros na semana</div><div class="kc-val">' + t.regSemana + '</div><div class="kc-sub">' + t.comRegistro + ' de ' + t.alunos + ' alunos com registro</div></div>' +
         '<div class="kpi-card att"><div class="kc-lbl">Sinais de atenção</div><div class="kc-val">' + t.atencao + '</div><div class="kc-sub">alunos</div></div>' +
-        '<div class="kpi-card"><div class="kc-lbl">Fechamento 3º trimestre</div><div class="kc-val">' + t.fech + '<span class="kpi-of">/' + t.alunos + '</span></div>' + E.charts.barra(t.fech / t.alunos, 'navy') + '</div></div>';
+        '<div class="kpi-card"><div class="kc-lbl">Fechamento 3º trimestre</div><div class="kc-val">' + t.fech + '<span class="kpi-of">/' + t.alunos + '</span></div>' + E.charts.barra(t.fech / t.alunos, 'navy') + '</div>' +
+        (is4B && freqTurma && freqTurma.dias ? '<div class="kpi-card"><div class="kc-lbl">' + U.icon('calendar', 'ic-xs') + 'Frequência na semana</div><div class="kc-val">' + Math.round(freqTurma.taxa * 100) + '%</div><div class="kc-sub">' + U.plural(freqTurma.dias, 'chamada salva', 'chamadas salvas') + '</div>' + E.charts.barra(freqTurma.taxa, freqTurma.taxa < 0.85 ? 'amber' : 'teal') + '</div>' : '') + '</div>';
       if (!t.live) {
         b += '<section class="card"><p>' + U.icon('alert', 'ic-xs') + ' Último registro da turma: <b>' + U.dataBR(t.ultimo) + '</b>.</p><p class="muted">Neste protótipo, a lista de alunos com linha do tempo está disponível apenas para o <a href="#/gestao/turma/4B">4º ano B</a> e o <a href="#/gestao/turma/4A">4º ano A</a>. As demais turmas aparecem só com os números consolidados.</p></section>';
         return { titulo: t.nome, body: b };
       }
-      b += '<section class="card"><div class="card-h"><h3>Alunos</h3><span class="muted sm">clique para abrir a linha do tempo (visão gestão)</span></div><div class="tbl-wrap"><table class="tbl hover"><thead><tr><th>Aluno</th><th class="num">Registros<br>2026</th><th>Último registro</th><th>Sinais de atenção</th><th>Saúde</th>' + (id === '4B' ? '<th>Fechamento</th><th>Dossiê</th>' : '') + '</tr></thead><tbody>';
+      b += '<section class="card"><div class="card-h"><h3>Alunos</h3><span class="muted sm">clique para abrir a linha do tempo (visão gestão)</span></div><div class="tbl-wrap"><table class="tbl hover"><thead><tr><th>Aluno</th><th class="num">Registros<br>2026</th><th>Último registro</th><th>Sinais de atenção</th><th>Saúde</th>' + (is4B ? '<th>Frequência</th><th>Fechamento</th><th>Dossiê</th>' : '') + '</tr></thead><tbody>';
       Q.alunosTurma(id).forEach(function (a) {
         var regs = Q.regsAluno(a.id), r26 = regs.filter(function (r) { return r.data >= '2026'; });
         var s = Q.sinais(a.id);
+        var freqCell = '';
+        if (is4B) {
+          var pa = Q.resumoPresencaAluno(a.id);
+          var pct = Math.round(pa.taxa * 100);
+          freqCell = '<td class="nowrap">' + (pa.dias ? '<b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b>' + (pa.faltas ? ' <span class="muted sm">(' + U.plural(pa.faltas, 'falta', 'faltas') + ')</span>' : '') : '<span class="muted">—</span>') + '</td>';
+        }
         b += '<tr data-act="go" data-href="#/gestao/aluno/' + a.id + '" tabindex="0" role="link"><td><span class="cell-al">' + U.avatar(a, 'sm') + '<b>' + U.esc(a.nome) + '</b></span></td><td class="num">' + r26.length + '</td><td class="nowrap">' + (regs[0] ? U.dataCurta(regs[0].data) + ' · ' + E.DIM[regs[0].dim].nome : '—') + '</td>' +
           '<td>' + (s.length ? '<span class="t-att-txt">' + U.esc(s[0]) + '</span>' : '<span class="muted">—</span>') + '</td><td>' + (a.atencoes.length ? '<span class="mini-chip sens">' + U.icon('lock', 'ic-xs') + 'sensível</span>' : '<span class="muted">—</span>') + '</td>' +
-          (id === '4B' ? '<td>' + ui.status(Q.fechamento(a.id).status) + '</td><td>' + ui.status(Q.dossiePrep(a.id).status) + '</td>' : '') + '</tr>';
+          (is4B ? freqCell + '<td>' + ui.status(Q.fechamento(a.id).status) + '</td><td>' + ui.status(Q.dossiePrep(a.id).status) + '</td>' : '') + '</tr>';
       });
       b += '</tbody></table></div></section>';
       return { titulo: t.nome, body: b };
@@ -2584,10 +4014,43 @@ EDUC.SEED = (function () {
       b += '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + Q.turma(a.turma).nome + ' · ' + Q.prof(Q.turma(a.turma).prof).nome + '</p><p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>anos</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (s.length) b += '<div class="card att-signal">' + U.icon('alert') + '<div><b>Sinais de atenção</b>' + s.map(function (x) { return '<p>' + U.esc(x) + '</p>'; }).join('') + '</div></div>';
+      if (a.turma === '4B') {
+        var pa = Q.resumoPresencaAluno(a.id);
+        if (pa.dias) {
+          var pct = Math.round(pa.taxa * 100);
+          b += '<section class="card pres-al-card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência na semana</h3><span class="muted sm">' + U.plural(pa.dias, 'dia', 'dias') + '</span></div>' +
+            '<div class="pres-al-top"><div><b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b></div><span class="muted sm">' + pa.presentes + ' P · ' + pa.faltas + ' F · ' + pa.atrasos + ' A' + (pa.justificadas ? ' · ' + pa.justificadas + ' J' : '') + '</span></div>' +
+            '<div class="pres-hist">' + pa.hist.slice(0, 6).map(function (h) {
+              return '<span class="ph-chip st-' + h.s + '" title="' + U.esc(E.PRES_STATUS[h.s].nome + (h.obs ? ' — ' + h.obs : '')) + '"><span>' + U.dataCurta(h.data) + '</span><b>' + h.s + '</b></span>';
+            }).join('') + '</div></section>';
+        }
+      }
       b += ui.atencoesCard(a, { mascarar: masc });
+      var respsAl = Q.responsaveisDoAluno(a.id);
+      if (respsAl.length) {
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('users') + 'Responsáveis vinculados</h3><span class="muted sm">N:N · ' + respsAl.length + '</span></div>' +
+          '<ul class="resp-audit-list">' + respsAl.map(function (x) {
+            return '<li><b>' + U.esc(x.responsavel.nome) + '</b> <span class="mini-chip">' + U.esc(x.vinculo.parentesco) + '</span>' +
+              '<small><code class="sig-id">' + U.esc(x.responsavel.id) + '</code> · ' + U.esc(x.responsavel.email) + '</small></li>';
+          }).join('') + '</ul></section>';
+      }
       b += ui.funcionaCard(a);
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
-      b += '</div><div class="ga-main"><section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
+      b += '</div><div class="ga-main">';
+      var intsAl = Q.interacoesAluno(a.id);
+      if (intsAl.length) {
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
+          '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
+            var isFam = it.origem === 'responsavel';
+            var autor = isFam
+              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
+            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+          }).join('') + '</div></section>';
+      }
+      b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
       b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section></div></div>';
       return { titulo: a.nome, body: b };
     },
@@ -2643,9 +4106,10 @@ EDUC.SEED = (function () {
         '<li>' + U.icon('users') + '<span><b>Acesso por perfil e por turma</b> — cada pessoa vê só o que precisa para o seu papel.</span></li>' +
         '<li>' + U.icon('file') + '<span><b>Direitos do titular</b> — exportação do histórico para os responsáveis e exclusão quando o aluno deixa a escola (prazo de retenção a definir).</span></li></ul></section>';
       b += '</div>';
-      b += '<section class="card"><div class="card-h"><h3>Registro de acessos recentes</h3><span class="muted sm">inclui as ações desta demonstração</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Perfil</th><th>Ação</th><th>Aluno / turma</th></tr></thead><tbody>' +
-        st().acessos.slice(0, 14).map(function (x) {
-          return '<tr class="' + (x.novo ? 'row-new' : '') + (x.negado ? ' row-warn' : '') + '"><td>' + U.dataCurta(x.quando) + ' ' + x.quando.slice(11, 16) + '</td><td>' + U.esc(x.quem) + '</td><td>' + U.esc(x.perfil) + '</td><td>' + (x.sensivel ? '<span class="sens">' + U.icon('lock', 'ic-xs') + '</span> ' : '') + U.esc(x.acao) + '</td><td>' + U.esc(x.alvo) + '</td></tr>';
+      b += '<section class="card"><div class="card-h"><h3>Registro de acessos recentes</h3><span class="muted sm">inclui as ações desta demonstração (professora, gestão e responsáveis)</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Perfil</th><th>Ação</th><th>Aluno / turma</th></tr></thead><tbody>' +
+        st().acessos.slice(0, 20).map(function (x) {
+          var quemHtml = U.esc(x.quem) + (x.responsavel_id ? ' <code class="sig-id">' + U.esc(x.responsavel_id) + '</code>' : '');
+          return '<tr class="' + (x.novo ? 'row-new' : '') + (x.negado ? ' row-warn' : '') + '"><td>' + U.dataCurta(x.quando) + ' ' + x.quando.slice(11, 16) + '</td><td>' + quemHtml + '</td><td>' + U.esc(x.perfil) + '</td><td>' + (x.sensivel ? '<span class="sens">' + U.icon('lock', 'ic-xs') + '</span> ' : '') + U.esc(x.acao) + '</td><td>' + U.esc(x.alvo) + '</td></tr>';
         }).join('') + '</tbody></table></div></section>';
       return { titulo: 'Privacidade e LGPD', body: b };
     }
@@ -2721,6 +4185,1009 @@ EDUC.SEED = (function () {
 })();
 
 </script>
+  <script>/* js/views-aluno.js */
+/* e-DUC · telas do perfil Aluno (acesso exclusivo via Responsáveis Legais) */
+(function () {
+  'use strict';
+  var E = window.EDUC, U = E.u, Q = E.q, ui = E.ui, S = E.SEED;
+  var V = E.views = E.views || {};
+
+  var portalUI = {
+    email: '',
+    pin: '1234',
+    erroLogin: '',
+    chatFiltro: 'todos',
+    compTipo: 'mensagem',
+    compData: S.HOJE,
+    compTexto: '',
+    homeTexto: ''
+  };
+
+  E.portal = {
+    limpar: function () {
+      portalUI = { email: '', pin: '1234', erroLogin: '', chatFiltro: 'todos', compTipo: 'mensagem', compData: S.HOJE, compTexto: '', homeTexto: '' };
+    }
+  };
+
+  function exigirSessao() {
+    var ses = E.auth.atual();
+    if (!ses) return null;
+    return ses;
+  }
+
+  /* Cabeçalho de identidade ativa: Aluno selecionado + Responsável logado + alternador multi-filhos */
+  function portalBanner(ses) {
+    var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+    var turma = Q.turma(al.turma);
+    var prof = turma ? Q.prof(turma.prof) : { nome: '—' };
+    var outros = Q.responsaveisDoAluno(al.id).filter(function (x) { return x.responsavel.id !== resp.id; });
+
+    var h = '<section class="card portal-id">';
+    h += '<div class="pid-top">' +
+      U.avatar(al, 'lg') +
+      '<div class="pid-al"><span class="kicker">Aluno selecionado</span><h2>' + U.esc(al.nome) + '</h2><p>' + U.esc(turma ? turma.nome : al.turma) + ' · ' + U.esc(prof.nome) + '</p></div>' +
+      '</div>';
+
+    h += '<div class="pid-resp">' +
+      '<div class="pid-resp-info">' + U.icon('shield', 'ic-xs') +
+      '<div><small>Responsável logado na sessão</small><b>' + U.esc(resp.nome) + ' · ' + U.esc(vinc.parentesco) + '</b><span class="pid-code">ID: ' + U.esc(resp.id) + '</span></div></div>' +
+      '<button type="button" class="btn ghost sm" data-act="portalTrocarResp">' + U.icon('logout', 'ic-xs') + 'Trocar</button>' +
+      '</div>';
+
+    if (ses.alunosVinculados.length > 1) {
+      h += '<div class="pid-switch"><small>Alternar aluno vinculado (mantém ' + U.esc(U.primeiro(resp.nome)) + ' logada):</small><div class="chips wrap">';
+      ses.alunosVinculados.forEach(function (x) {
+        var on = x.aluno.id === al.id;
+        var t = Q.turma(x.aluno.turma);
+        h += '<button type="button" class="fchip' + (on ? ' on' : '') + '" data-act="portalSelAluno" data-id="' + x.aluno.id + '" aria-pressed="' + on + '">' +
+          U.esc(U.primeiro(x.aluno.nome)) + ' · ' + U.esc(t ? t.nome : x.aluno.turma) + ' (' + U.esc(x.vinculo.parentesco) + ')</button>';
+      });
+      h += '</div></div>';
+    }
+
+    if (outros.length) {
+      h += '<div class="pid-outros">' + U.icon('users', 'ic-xs') + '<span>Outros responsáveis de ' + U.esc(U.primeiro(al.nome)) + ': ' +
+        outros.map(function (o) { return '<b>' + U.esc(o.responsavel.nome) + '</b> (' + U.esc(o.vinculo.parentesco) + ')'; }).join(', ') + '.</span></div>';
+    }
+    h += '</section>';
+    return h;
+  }
+  E.portal.banner = portalBanner;
+
+  /* Renderização de um item de chat / comunicado com assinatura automática e confirmação de leitura */
+  function renderInteracao(item, ses) {
+    var al = ses.aluno, resp = ses.responsavel;
+    var daFamilia = item.origem === 'responsavel';
+    var minha = daFamilia && item.responsavel_id === resp.id;
+    var lidoPorMim = (item.lido_por || []).some(function (l) { return l.responsavel_id === resp.id; });
+    var tipoLbl = item.tipo === 'comunicado' ? 'Comunicado da escola' : (item.tipo === 'justificativa' ? 'Justificativa de falta' : (daFamilia ? 'Mensagem da família' : 'Mensagem da professora'));
+
+    var h = '<article class="chat-item ' + (daFamilia ? 'from-fam' : 'from-esc') + (minha ? ' mine' : '') + (item.tipo === 'justificativa' ? ' is-just' : '') + '">';
+    h += '<div class="chat-meta"><span class="chat-type">' + U.esc(tipoLbl) + '</span><time>' + U.dataCurta(item.data) + (item.hora ? ' · ' + item.hora : '') + '</time></div>';
+    if (item.titulo) h += '<h4 class="chat-title">' + U.esc(item.titulo) + '</h4>';
+    h += '<p class="chat-txt">' + U.esc(item.texto) + '</p>';
+
+    if (daFamilia) {
+      h += '<div class="chat-sig">' + U.icon('shield', 'ic-xs') + '<span>Enviado por: <b>' + U.esc(item.responsavel_nome) + '</b> — ' + U.esc(item.parentesco) + ' de ' + U.esc(al.nome) + ' <code class="sig-id">' + U.esc(item.responsavel_id) + '</code></span></div>';
+    } else {
+      h += '<div class="chat-sig esc">' + U.icon('user', 'ic-xs') + '<span>' + U.esc(item.autora_nome || 'Escola') + '</span></div>';
+      if (item.tipo === 'comunicado') {
+        h += '<div class="chat-read">';
+        if (!lidoPorMim) {
+          h += '<button type="button" class="btn sm primary" data-act="confirmarLeitura" data-id="' + item.id + '">' + U.icon('check', 'ic-xs') + 'Confirmar leitura como ' + U.esc(U.primeiro(resp.nome)) + '</button>';
+        } else {
+          h += '<span class="read-ok">' + U.icon('check', 'ic-xs') + 'Leitura confirmada por você</span>';
+        }
+        if (item.lido_por && item.lido_por.length) {
+          h += '<div class="read-list">Visto por: ' + item.lido_por.map(function (l) {
+            return '<span><b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.dataCurta(l.quando) + ' ' + l.quando.slice(11, 16) + ')</span>';
+          }).join(' · ') + '</div>';
+        }
+        h += '</div>';
+      }
+    }
+    h += '</article>';
+    return h;
+  }
+
+  /* ================= 1. Login do Responsável ================= */
+  V.portalLogin = {
+    perfil: 'aluno', tab: 'inicio', semTabbar: true,
+    render: function () {
+      var resps = Q.responsaveis();
+      var b = '';
+      b += '<section class="card portal-hero">' +
+        '<div class="ph-ic">' + U.icon('shield') + '</div>' +
+        '<div><h2>Acesso dos Responsáveis</h2><p>Cada responsável legal entra com seu próprio login. Todas as interações ficam registradas com nome, vínculo e ID para auditoria.</p></div></section>';
+
+      if (portalUI.erroLogin) {
+        b += '<div class="banner sens">' + U.icon('alert') + '<span>' + U.esc(portalUI.erroLogin) + '</span></div>';
+      }
+
+      b += '<section class="card"><div class="card-h"><h3>Entrar com e-mail e PIN</h3></div>' +
+        '<label class="lbl" for="plEmail">E-mail ou ID do responsável</label>' +
+        '<input id="plEmail" class="inp" type="text" data-in="plEmail" placeholder="Ex.: claudia.ferreira@familia.horizontes.edu.br" value="' + U.esc(portalUI.email) + '">' +
+        '<label class="lbl" for="plPin">PIN de acesso <span class="muted">(demo: 1234)</span></label>' +
+        '<input id="plPin" class="inp" type="password" inputmode="numeric" maxlength="8" data-in="plPin" value="' + U.esc(portalUI.pin) + '">' +
+        '<button type="button" class="btn primary block" data-act="portalEntrarForm">' + U.icon('check') + 'Entrar na sessão Aluno</button></section>';
+
+      b += '<div class="row-between"><h3 class="sec-title">Acesso rápido (demonstração N:N)</h3><span class="muted sm">' + resps.length + ' perfis</span></div>';
+      b += '<p class="lead sm">Teste <b>múltiplos alunos por responsável</b> (Cláudia → Lucas e Mariana) ou <b>múltiplos responsáveis pelo mesmo aluno</b> (Lucas → Cláudia, Ricardo e Sônia).</p>';
+      b += '<ul class="resp-list">';
+      resps.forEach(function (r) {
+        var alList = Q.alunosDoResponsavel(r.id);
+        var multi = alList.length > 1;
+        b += '<li><button type="button" class="resp-card' + (multi ? ' is-multi' : '') + '" data-act="portalEntrarRapido" data-id="' + r.id + '">' +
+          '<div class="rc-head">' + U.avatar(r, 'sm') + '<div class="rc-txt"><b>' + U.esc(r.nome) + '</b><small>' + U.esc(r.email) + ' · <code>' + U.esc(r.id) + '</code></small></div>' +
+          (multi ? '<span class="status s-ok">' + alList.length + ' alunos</span>' : U.icon('chev', 'chev')) + '</div>' +
+          '<div class="chips wrap rc-links">' + alList.map(function (x) {
+            var t = Q.turma(x.aluno.turma);
+            return '<span class="mini-chip">' + U.esc(x.vinculo.parentesco) + ' · <b>' + U.esc(x.aluno.nome) + '</b> (' + U.esc(t ? t.nome : x.aluno.turma) + ')</span>';
+          }).join('') + '</div></button></li>';
+      });
+      b += '</ul>';
+
+      return {
+        titulo: 'Sessão Aluno', sub: 'Acesso exclusivo para responsáveis', body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['RBAC + Auditoria', 'o relacionamento N:N separa a identidade do responsável da ficha do aluno.'],
+          titulo: 'Login individual por responsável',
+          texto: 'Não existe senha compartilhada da família: <b>Mãe, Pai e Avó</b> possuem perfis próprios (<code>resp_claudia</code>, <code>resp_ricardo</code>, <code>resp_sonia</code>). Se um responsável tiver mais de um aluno vinculado (como <b>Cláudia Ferreira</b>), alterna entre eles sem perder sua identidade na sessão.'
+        }
+      };
+    },
+    on: {
+      portalEntrarForm: function () {
+        var res = E.auth.login(portalUI.email, portalUI.pin);
+        if (!res.ok) { portalUI.erroLogin = res.erro; E.app.render({ keepScroll: true }); return; }
+        portalUI.erroLogin = '';
+        E.app.toast(U.icon('shield') + ' Conectado como ' + res.sessao.responsavel.nome + '.');
+        E.app.go('#/portal');
+      },
+      portalEntrarRapido: function (el) {
+        var id = el.getAttribute('data-id');
+        var res = E.auth.login(id, '1234');
+        if (!res.ok) { portalUI.erroLogin = res.erro; E.app.render(); return; }
+        portalUI.erroLogin = '';
+        E.app.toast(U.icon('shield') + ' Conectado como ' + res.sessao.responsavel.nome + ' (' + res.sessao.vinculo.parentesco + ').');
+        E.app.go('#/portal');
+      }
+    },
+    input: {
+      plEmail: function (el) { portalUI.email = el.value; portalUI.erroLogin = ''; },
+      plPin: function (el) { portalUI.pin = el.value; portalUI.erroLogin = ''; }
+    }
+  };
+
+  /* ================= 2. Início da Sessão Aluno ================= */
+  V.portalHome = {
+    perfil: 'aluno', tab: 'inicio',
+    render: function () {
+      var ses = exigirSessao();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+      var ints = Q.interacoesAluno(al.id);
+      var naoLidos = Q.naoLidosComunicados(al.id, resp.id);
+      var pa = al.turma === '4B' ? Q.resumoPresencaAluno(al.id) : null;
+      var fech = al.turma === '4B' ? Q.fechamento(al.id) : null;
+
+      var b = portalBanner(ses);
+
+      // Resumo rápido do aluno
+      b += '<div class="stat-row portal-stats">' +
+        '<div><b>' + ints.length + '</b><span>interações</span></div>' +
+        '<div><b class="' + (naoLidos ? 't-att-txt' : '') + '">' + naoLidos + '</b><span>avisos novos</span></div>' +
+        '<div><b>' + (pa && pa.dias ? Math.round(pa.taxa * 100) + '%' : '—') + '</b><span>frequência</span></div>' +
+        '</div>';
+
+      // Alerta de comunicados não lidos
+      if (naoLidos) {
+        b += '<a class="pres-banner pend" href="#/portal/chat">' +
+          '<span class="pb-ic">' + U.icon('msg') + '</span>' +
+          '<span class="pb-txt"><small>Ação pendente</small><span><b>' + U.plural(naoLidos, 'comunicado aguardando leitura', 'comunicados aguardando leitura') + '</b></span></span>' +
+          U.icon('chev', 'chev') + '</a>';
+      }
+
+      // Acesso rápido ao Mural / Feed do aluno
+      var postsVis = Q.postsVisiveis({ role: 'responsavel', responsavel_id: resp.id, aluno_id: al.id });
+      var privAl = postsVis.filter(function (p) { return p.visibility_scope === 'STUDENT_SPECIFIC'; }).length;
+      b += '<a class="pres-banner ok mural-banner" href="#/portal/mural">' +
+        '<span class="pb-ic">' + U.icon('feed') + '</span>' +
+        '<span class="pb-txt"><small>Mural de postagens (fotos, vídeos e docs)</small><span><b>' + U.plural(postsVis.length, 'postagem visível', 'postagens visíveis') + '</b>' + (privAl ? ' · ' + U.plural(privAl, 'privada de ' + U.primeiro(al.nome), 'privadas de ' + U.primeiro(al.nome)) : '') + '</span></span>' +
+        U.icon('chev', 'chev') + '</a>';
+
+      // Resumo de frequência (para 4º B)
+      if (pa && pa.dias) {
+        var faltasPend = pa.hist.filter(function (h) { return h.s === 'F'; });
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência na semana</h3><a class="link sm" href="#/portal/frequencia">Ver detalhes</a></div>' +
+          '<div class="pres-hist">' + pa.hist.slice(0, 6).map(function (h) {
+            return '<span class="ph-chip st-' + h.s + '"><span>' + U.dataCurta(h.data) + '</span><b>' + h.s + '</b></span>';
+          }).join('') + '</div>';
+        if (faltasPend.length) {
+          b += '<button type="button" class="alert-line" data-act="irJustificar" data-d="' + faltasPend[0].data + '">' + U.icon('alert') +
+            '<span><b>Falta em ' + U.dataCurta(faltasPend[0].data) + '</b> — enviar justificativa assinada</span>' + U.icon('chev') + '</button>';
+        }
+        b += '</section>';
+      }
+
+      // Chat / Comunicados recentes + envio rápido com assinatura automática
+      b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Chat e comunicados</h3><a class="link sm" href="#/portal/chat">Ver tudo (' + ints.length + ')</a></div>';
+      if (!ints.length) {
+        b += '<p class="empty">Nenhuma interação registrada ainda.</p>';
+      } else {
+        b += '<div class="chat-feed">' + ints.slice(-3).map(function (it) { return renderInteracao(it, ses); }).join('') + '</div>';
+      }
+      b += '<div class="quick-compose">' +
+        '<label class="lbl" for="homeMsg">Enviar mensagem rápida à escola</label>' +
+        '<textarea id="homeMsg" class="inp-ta" rows="2" maxlength="320" data-in="homeMsg" placeholder="Escreva um recado ou dúvida para a professora...">' + U.esc(portalUI.homeTexto) + '</textarea>' +
+        '<div class="sig-preview">' + U.icon('shield', 'ic-xs') + '<span>Assinatura automática: <b>Enviado por: ' + U.esc(ses.assinatura) + '</b></span></div>' +
+        '<div class="row2"><button type="button" class="btn primary" data-act="enviarHome">' + U.icon('send') + 'Enviar</button><a class="btn ghost" href="#/portal/chat">' + U.icon('msg') + 'Abrir chat</a></div>' +
+        '</div></section>';
+
+      // Devolutiva do trimestre (quando concluída pela professora)
+      if (fech && fech.status === 'concluido') {
+        var textoDev = fech.devolutiva || E.sintese.devolutiva(al.id);
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('clip') + 'Devolutiva do 3º trimestre</h3><span class="status s-ok">Disponível</span></div>' +
+          '<p class="muted sm">Enviada por Prof.ª Helena Duarte em ' + U.dataBR(fech.data) + '. Dados sensíveis de saúde não são expostos em relatórios.</p>' +
+          '<details class="used"><summary>Ler devolutiva completa</summary><div class="dev-read">' + U.esc(textoDev).replace(/\n/g, '<br>') + '</div></details></section>';
+      }
+
+      return {
+        titulo: U.esc(al.nome),
+        sub: U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        acao: '<button type="button" class="hbtn" data-act="portalTrocarResp" aria-label="Trocar responsável" title="Trocar responsável">' + U.icon('logout') + '</button>',
+        body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['Rastreabilidade', 'toda interação da família carrega automaticamente o ID e o vínculo do responsável logado.'],
+          titulo: 'Sessão Aluno (visão do responsável)',
+          texto: 'O cabeçalho mostra sempre <b>qual aluno</b> está selecionado e <b>qual responsável</b> está logado. Se o responsável tiver mais de um filho na escola, pode alternar entre eles mantendo sua própria identidade ativa na sessão.'
+        }
+      };
+    },
+    on: {
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) {
+        var r = E.auth.selecionarAluno(el.getAttribute('data-id'));
+        if (!r.ok) { E.app.toast(U.icon('alert') + ' ' + r.erro); return; }
+        E.app.toast(U.icon('users') + ' Visualizando ' + r.sessao.aluno.nome + ' como ' + r.sessao.responsavel.nome + '.');
+        E.app.render();
+      },
+      confirmarLeitura: function (el) {
+        var r = E.auth.confirmarLeitura(el.getAttribute('data-id'));
+        if (r.ok) {
+          var ses = E.auth.atual();
+          E.app.toast(U.icon('check') + ' Leitura registrada em nome de ' + ses.responsavel.nome + '.');
+          E.app.render({ keepScroll: true });
+        }
+      },
+      enviarHome: function () {
+        var r = E.auth.enviarInteracao('mensagem', portalUI.homeTexto);
+        if (!r.ok) { E.app.toast(U.icon('alert') + ' ' + r.erro); return; }
+        portalUI.homeTexto = '';
+        E.app.toast(U.icon('check') + ' Enviado com assinatura de ' + r.item.responsavel_nome + '.');
+        E.app.render({ keepScroll: true });
+      },
+      irJustificar: function (el) {
+        portalUI.compTipo = 'justificativa';
+        portalUI.compData = el.getAttribute('data-d') || S.HOJE;
+        E.app.go('#/portal/chat');
+      },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    },
+    input: {
+      homeMsg: function (el) { portalUI.homeTexto = el.value; },
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+
+  /* ================= 3. Chat, Comunicados e Justificativas ================= */
+  V.portalChat = {
+    perfil: 'aluno', tab: 'chat',
+    render: function () {
+      var ses = exigirSessao();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+      var todas = Q.interacoesAluno(al.id);
+      var filtradas = portalUI.chatFiltro === 'todos' ? todas : todas.filter(function (x) { return x.tipo === portalUI.chatFiltro; });
+
+      var b = portalBanner(ses);
+
+      b += '<div class="chips scroll-x" role="group" aria-label="Filtrar interações">' +
+        [['todos', 'Todos', todas.length],
+         ['comunicado', 'Comunicados', todas.filter(function (x) { return x.tipo === 'comunicado'; }).length],
+         ['mensagem', 'Mensagens', todas.filter(function (x) { return x.tipo === 'mensagem'; }).length],
+         ['justificativa', 'Justificativas', todas.filter(function (x) { return x.tipo === 'justificativa'; }).length]
+        ].map(function (f) {
+          return '<button type="button" class="fchip' + (portalUI.chatFiltro === f[0] ? ' on' : '') + '" data-act="chatFiltro" data-f="' + f[0] + '">' + f[1] + ' <b>' + f[2] + '</b></button>';
+        }).join('') + '</div>';
+
+      b += '<div class="chat-feed">';
+      if (!filtradas.length) {
+        b += '<p class="empty">Nenhuma interação neste filtro.</p>';
+      } else {
+        b += filtradas.map(function (it) { return renderInteracao(it, ses); }).join('');
+      }
+      b += '</div>';
+
+      // Compositor de nova mensagem ou justificativa
+      var isJust = portalUI.compTipo === 'justificativa';
+      b += '<section class="card chat-composer" id="chatComposer">' +
+        '<div class="seg tight" role="group" aria-label="Tipo de envio">' +
+        '<button type="button" data-act="compTipo" data-t="mensagem" class="' + (!isJust ? 'on' : '') + '">Mensagem à escola</button>' +
+        '<button type="button" data-act="compTipo" data-t="justificativa" class="' + (isJust ? 'on' : '') + '">Justificativa de falta</button></div>';
+      if (isJust) {
+        b += '<label class="lbl" for="compData">Data da ausência</label>' +
+          '<input id="compData" type="date" class="inp" value="' + U.esc(portalUI.compData) + '" data-chg="compData">';
+      }
+      b += '<label class="lbl" for="compTxt">' + (isJust ? 'Motivo / justificativa' : 'Mensagem') + '</label>' +
+        '<textarea id="compTxt" class="inp-ta" rows="3" maxlength="400" data-in="compTxt" placeholder="' + (isJust ? 'Ex.: Consulta médica pela manhã; levaremos o atestado.' : 'Escreva para a professora ou coordenação...') + '">' + U.esc(portalUI.compTexto) + '</textarea>' +
+        '<div class="sig-preview">' + U.icon('shield', 'ic-xs') + '<span>Assinatura automática: <b>Enviado por: ' + U.esc(ses.assinatura) + '</b> <code class="sig-id">' + U.esc(resp.id) + '</code></span></div>' +
+        '<button type="button" class="btn primary block" data-act="enviarChat">' + U.icon('send') + (isJust ? 'Enviar justificativa assinada' : 'Enviar mensagem assinada') + '</button></section>';
+
+      return {
+        titulo: 'Chat e comunicados',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['Auditoria ponta a ponta', 'a professora e a gestão sabem exatamente qual responsável leu cada comunicado ou enviou cada mensagem.'],
+          titulo: 'Chat com assinatura automática',
+          texto: 'Cada mensagem, confirmação de leitura ou justificativa de falta grava o <b>ID do responsável</b> (<code>' + U.esc(resp.id) + '</code>), nome e vínculo. Experimente enviar como <b>Cláudia (Mãe)</b>, trocar para <b>Ricardo (Pai)</b> e conferir o histórico na visão da <b>Professora</b> e em <b>Privacidade e LGPD</b>.'
+        }
+      };
+    },
+    on: {
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      confirmarLeitura: function (el) { V.portalHome.on.confirmarLeitura(el); },
+      chatFiltro: function (el) { portalUI.chatFiltro = el.getAttribute('data-f'); E.app.render({ keepScroll: true }); },
+      compTipo: function (el) { portalUI.compTipo = el.getAttribute('data-t'); E.app.render({ keepScroll: true }); },
+      compData: function (el) { if (el.value) portalUI.compData = el.value; },
+      enviarChat: function () {
+        var r = E.auth.enviarInteracao(portalUI.compTipo, portalUI.compTexto, { data_ref: portalUI.compData });
+        if (!r.ok) { E.app.toast(U.icon('alert') + ' ' + r.erro); return; }
+        portalUI.compTexto = '';
+        var msg = r.item.tipo === 'justificativa'
+          ? 'Justificativa registrada e chamada atualizada (' + r.item.responsavel_nome + ').'
+          : 'Mensagem enviada como ' + r.item.responsavel_nome + ' (' + r.item.parentesco + ').';
+        E.app.toast(U.icon('check') + ' ' + msg);
+        E.app.render({ keepScroll: true });
+      },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    },
+    input: {
+      compTxt: function (el) { portalUI.compTexto = el.value; },
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+
+  /* ================= 4. Frequência (visão do responsável) ================= */
+  V.portalFreq = {
+    perfil: 'aluno', tab: 'freq',
+    render: function () {
+      var ses = exigirSessao();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+      var b = portalBanner(ses);
+
+      if (al.turma !== '4B') {
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência</h3></div>' +
+          '<p class="muted">Neste protótipo, a chamada diária ao vivo está disponível para a turma 4º ano B. Para alunos do 4º ano A, você pode enviar avisos ou justificativas de ausência pelo chat.</p>' +
+          '<button type="button" class="btn primary block" data-act="irJustificar" data-d="' + S.HOJE + '">' + U.icon('send') + 'Enviar justificativa de ausência</button></section>';
+      } else {
+        var pa = Q.resumoPresencaAluno(al.id);
+        var pct = Math.round(pa.taxa * 100);
+        b += '<section class="card sum"><div class="sum-row"><div><div class="kpi">' + pct + '%</div><div class="kpi-lbl">frequência registrada</div></div>' +
+          '<div class="sum-side"><b>' + pa.presentes + '</b> presenças · <b>' + pa.faltas + '</b> faltas<br><span class="muted">' + pa.atrasos + ' atrasos · ' + pa.justificadas + ' justificadas</span></div></div>' +
+          E.charts.barra(pa.taxa, pct < 85 ? 'amber' : 'teal') + '</section>';
+
+        b += '<h3 class="sec-title">Histórico da semana</h3><ul class="alist">';
+        pa.hist.forEach(function (h) {
+          var stInfo = E.PRES_STATUS[h.s];
+          b += '<li class="arow"><div class="arow-main"><span class="ph-badge st-' + h.s + '">' + h.s + '</span>' +
+            '<span class="arow-txt"><b>' + U.dataDia(h.data) + ' · ' + stInfo.nome + '</b><small>' + (h.obs ? U.esc(h.obs) : 'Sem observações') + '</small></span>' +
+            (h.s === 'F' ? '<button type="button" class="btn sm ghost" data-act="irJustificar" data-d="' + h.data + '">Justificar</button>' : '') +
+            '</div></li>';
+        });
+        b += '</ul>';
+      }
+
+      return {
+        titulo: 'Frequência',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['Integração em tempo real', 'justificativas enviadas pelo responsável atualizam a chamada da professora com autoria registrada.'],
+          titulo: 'Frequência e justificativas',
+          texto: 'Ao justificar uma falta, o sistema grava o <b>ID e nome do responsável</b> na justificativa e atualiza automaticamente o status do aluno na chamada do 4º ano B para <b>Justificada (J)</b>.'
+        }
+      };
+    },
+    on: {
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      irJustificar: function (el) { V.portalHome.on.irJustificar(el); },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    },
+    input: {
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+})();
+
+</script>
+  <script>/* js/views-mural.js */
+/* e-DUC · Mural / Feed de Postagens (Professora, Gestão e Sessão Aluno/Responsáveis) */
+(function () {
+  'use strict';
+  var E = window.EDUC, U = E.u, Q = E.q;
+  var V = E.views = E.views || {};
+
+  function novoEstado() {
+    return {
+      drafts: {
+        professora: { texto: '', scope: 'ALL', targetStudentId: 'lucas', anexos: [] },
+        gestao: { texto: '', scope: 'ALL', targetStudentId: 'lucas', anexos: [] },
+        responsavel: { texto: '', anexos: [] }
+      },
+      filtros: {
+        professora: { scope: 'todos', studentId: 'todos', media: 'todos' },
+        gestao: { scope: 'todos', studentId: 'todos', media: 'todos' },
+        responsavel: { scope: 'todos', media: 'todos' }
+      },
+      ultimoParamProf: null,
+      lightbox: null,
+      seqTmp: 1
+    };
+  }
+
+  var muralUI = novoEstado();
+
+  E.mural = {
+    limpar: function () { muralUI = novoEstado(); }
+  };
+
+  /* Valida URL de mídia/anexo para renderização segura */
+  function safeUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (/^(data:(image|video|application|text)\/|blob:|media\/[\w./-]+$)/i.test(s)) return s;
+    return '';
+  }
+
+  function extArquivo(nome) {
+    var m = String(nome || '').match(/\.([a-z0-9]{2,5})$/i);
+    return m ? m[1].toUpperCase() : 'ARQ';
+  }
+
+  function detectarTipoMidia(file, fallbackKind) {
+    var mime = (file.type || '').toLowerCase();
+    var nome = (file.name || '').toLowerCase();
+    if (mime.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|svg)$/i.test(nome)) return 'image';
+    if (mime.indexOf('video/') === 0 || /\.(mp4|webm|ogg|mov)$/i.test(nome)) return 'video';
+    if (fallbackKind === 'image' || fallbackKind === 'video') return fallbackKind;
+    return 'document';
+  }
+
+  function processarUpload(role, inputEl) {
+    var files = inputEl && inputEl.files;
+    if (!files || !files.length) return;
+    var draft = muralUI.drafts[role];
+    var fallback = inputEl.getAttribute('data-kind') || 'document';
+    var pendentes = 0;
+
+    Array.prototype.forEach.call(files, function (file) {
+      var tipo = detectarTipoMidia(file, fallback);
+      var blobUrl = '';
+      try { blobUrl = URL.createObjectURL(file); } catch (e) { blobUrl = ''; }
+
+      var item = {
+        tmpId: 'tmp_' + (muralUI.seqTmp++),
+        media_type: tipo,
+        file_name: file.name || ('anexo_' + muralUI.seqTmp),
+        mime_type: file.type || (tipo === 'image' ? 'image/png' : (tipo === 'video' ? 'video/mp4' : 'application/octet-stream')),
+        file_size: file.size || 0,
+        caption: '',
+        blobUrl: blobUrl,
+        dataUrl: ''
+      };
+      draft.anexos.push(item);
+
+      // Persiste em dataURL quando couber com folga no localStorage (<= 240 KB)
+      if (file.size <= 240000 && typeof FileReader !== 'undefined') {
+        pendentes++;
+        var reader = new FileReader();
+        reader.onload = function () {
+          item.dataUrl = typeof reader.result === 'string' ? reader.result : '';
+          pendentes--;
+          if (pendentes === 0) E.app.render({ keepScroll: true });
+        };
+        reader.onerror = function () {
+          pendentes--;
+          if (pendentes === 0) E.app.render({ keepScroll: true });
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    inputEl.value = '';
+    E.app.render({ keepScroll: true });
+  }
+
+  function removerAnexo(role, tmpId) {
+    var draft = muralUI.drafts[role];
+    draft.anexos = draft.anexos.filter(function (a) { return a.tmpId !== tmpId; });
+    E.app.render({ keepScroll: true });
+  }
+
+  /* Opções de alunos para seletor de visibilidade STUDENT_SPECIFIC */
+  function opcoesAlunos(role, selecionado) {
+    var al4B = Q.alunosTurma('4B');
+    var al4A = Q.alunosTurma('4A');
+    var h = '<optgroup label="4º ano B · Prof.ª Helena Duarte">';
+    al4B.forEach(function (a) {
+      h += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (4º B)</option>';
+    });
+    h += '</optgroup>';
+    if (role === 'gestao') {
+      h += '<optgroup label="4º ano A · Prof.ª Patrícia Moura">';
+      al4A.forEach(function (a) {
+        h += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (4º A)</option>';
+      });
+      h += '</optgroup>';
+    }
+    return h;
+  }
+
+  /* ---------- Componente 1: Formulário Adaptável de Criação de Post ---------- */
+  function renderComposer(role, ctx) {
+    ctx = ctx || {};
+    var draft = muralUI.drafts[role];
+    var isResp = role === 'responsavel';
+    var idPrefix = 'mc_' + role + '_';
+
+    var h = '<section class="card mural-comp" aria-label="Criar nova postagem">';
+    h += '<div class="card-h"><h3>' + U.icon('edit') + (isResp ? 'Compartilhar no mural de ' + U.esc(U.primeiro(ctx.ses.aluno.nome)) : 'Nova postagem no mural') + '</h3>' +
+      (isResp ? '<span class="vis-badge vis-priv">' + U.icon('lock', 'ic-xs') + 'Privado</span>' : '') + '</div>';
+
+    if (!isResp) {
+      // Professora e Gestão: escolha obrigatória do escopo de visibilidade
+      var isPriv = draft.scope === 'STUDENT_SPECIFIC';
+      h += '<div class="scope-box">' +
+        '<span class="lbl first">Escopo de visibilidade <span class="req">*obrigatório</span></span>' +
+        '<div class="seg tight" role="group" aria-label="Escopo de visibilidade">' +
+        '<button type="button" data-act="muralScope" data-scope="ALL" class="' + (!isPriv ? 'on' : '') + '" aria-pressed="' + (!isPriv) + '">' + U.icon('globe', 'ic-xs') + 'Turma / Todos</button>' +
+        '<button type="button" data-act="muralScope" data-scope="STUDENT_SPECIFIC" class="' + (isPriv ? 'on' : '') + '" aria-pressed="' + isPriv + '">' + U.icon('lock', 'ic-xs') + 'Aluno específico</button>' +
+        '</div>';
+
+      if (isPriv) {
+        var alvo = Q.aluno(draft.targetStudentId) || Q.alunosTurma('4B')[0];
+        if (alvo && draft.targetStudentId !== alvo.id) draft.targetStudentId = alvo.id;
+        var respsAlvo = alvo ? Q.responsaveisDoAluno(alvo.id) : [];
+        h += '<label class="lbl" for="' + idPrefix + 'alvo">Selecionar aluno destinatário</label>' +
+          '<select id="' + idPrefix + 'alvo" class="inp mural-sel" data-chg="muralAlvo">' + opcoesAlunos(role, draft.targetStudentId) + '</select>';
+        h += '<div class="scope-hint priv">' + U.icon('lock', 'ic-xs') + '<span>Visível <b>apenas</b> para os responsáveis de <b>' + U.esc(alvo ? alvo.nome : '') + '</b>' +
+          (respsAlvo.length ? ' (' + respsAlvo.map(function (x) { return U.esc(U.primeiro(x.responsavel.nome)) + ' · ' + U.esc(x.vinculo.parentesco); }).join(', ') + ')' : '') +
+          ', Professora e Gestão. Outras famílias nunca visualizam.</span></div>';
+      } else {
+        h += '<div class="scope-hint pub">' + U.icon('globe', 'ic-xs') + '<span>Visível para todos os professores, gestão e <b>todos os responsáveis</b> ' +
+          (role === 'gestao' ? 'da escola.' : 'dos alunos do 4º ano B.') + '</span></div>';
+      }
+      h += '</div>';
+    } else {
+      // Responsável: escopo oculto e forçado para o aluno ativo na sessão
+      var al = ctx.ses.aluno;
+      var resps = Q.responsaveisDoAluno(al.id);
+      h += '<div class="mural-lock-box">' + U.icon('lock') +
+        '<div><b>Postagem privada vinculada a ' + U.esc(al.nome) + '</b>' +
+        '<small>Visível somente para os responsáveis de ' + U.esc(U.primeiro(al.nome)) +
+        (resps.length ? ' (' + resps.map(function (x) { return U.esc(U.primeiro(x.responsavel.nome)) + ' · ' + U.esc(x.vinculo.parentesco); }).join(', ') + ')' : '') +
+        ', Professora e Gestão. Outros alunos e famílias jamais veem este post.</small></div></div>';
+    }
+
+    h += '<label class="lbl" for="' + idPrefix + 'txt">Mensagem / legenda da postagem</label>' +
+      '<textarea id="' + idPrefix + 'txt" class="inp-ta" rows="3" maxlength="800" data-in="muralTexto" placeholder="' +
+      (isResp ? 'Compartilhe uma foto da atividade em casa, dúvida, vídeo ou documento para a professora...' : 'Escreva um relato da aula, comunicado, recado individual ou descrição dos anexos...') + '">' +
+      U.esc(draft.texto) + '</textarea>';
+
+    // Área de upload de fotos, vídeos e documentos
+    h += '<div class="upload-bar" role="group" aria-label="Adicionar anexos">' +
+      '<label class="upload-btn">' + U.icon('image', 'ic-xs') + '<span>Foto</span><input type="file" accept="image/*" multiple data-chg="muralUpload" data-kind="image"></label>' +
+      '<label class="upload-btn">' + U.icon('video', 'ic-xs') + '<span>Vídeo</span><input type="file" accept="video/*" data-chg="muralUpload" data-kind="video"></label>' +
+      '<label class="upload-btn">' + U.icon('paperclip', 'ic-xs') + '<span>Documento</span><input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" multiple data-chg="muralUpload" data-kind="document"></label>' +
+      '</div>';
+
+    // Pré-visualização de anexos em staging
+    if (draft.anexos.length) {
+      h += '<div class="staged-list">';
+      draft.anexos.forEach(function (a) {
+        var previewUrl = safeUrl(a.blobUrl || a.dataUrl);
+        h += '<div class="staged-item">';
+        if (a.media_type === 'image' && previewUrl) {
+          h += '<img class="staged-thumb" src="' + previewUrl + '" alt="' + U.esc(a.file_name) + '">';
+        } else if (a.media_type === 'video') {
+          h += '<span class="staged-ic vid">' + U.icon('video') + '</span>';
+        } else {
+          h += '<span class="staged-ic doc">' + U.esc(extArquivo(a.file_name)) + '</span>';
+        }
+        h += '<div class="staged-meta"><b>' + U.esc(a.file_name) + '</b><small>' +
+          (a.media_type === 'image' ? 'Foto' : (a.media_type === 'video' ? 'Vídeo' : 'Documento')) +
+          (a.file_size ? ' · ' + U.bytes(a.file_size) : '') + '</small></div>' +
+          '<button type="button" class="staged-rm" data-act="muralRmAnexo" data-id="' + a.tmpId + '" aria-label="Remover anexo">' + U.icon('x', 'ic-xs') + '</button></div>';
+      });
+      h += '</div>';
+    }
+
+    // Assinatura automática de autoria
+    if (isResp) {
+      h += '<div class="sig-preview">' + U.icon('shield', 'ic-xs') +
+        '<span>Autoria registrada: <b>Postado por: ' + U.esc(ctx.ses.responsavel.nome) + ' — ' + U.esc(ctx.ses.vinculo.parentesco) + '</b> <code class="sig-id">' + U.esc(ctx.ses.responsavel.id) + '</code></span></div>';
+    } else {
+      var autNome = role === 'gestao' ? 'Marta Azevedo (Direção)' : 'Prof.ª Helena Duarte (Professora)';
+      h += '<div class="sig-preview esc">' + U.icon('user', 'ic-xs') + '<span>Publicando como: <b>' + autNome + '</b></span></div>';
+    }
+
+    h += '<button type="button" class="btn primary block" data-act="muralPublicar">' + U.icon('send') + 'Publicar no mural</button>';
+    h += '</section>';
+    return h;
+  }
+
+  /* ---------- Componente 2: Card de Postagem no Feed ---------- */
+  function renderPostCard(post) {
+    var anexos = Q.anexosDoPost(post.id);
+    var imgs = anexos.filter(function (a) { return a.media_type === 'image'; });
+    var vids = anexos.filter(function (a) { return a.media_type === 'video'; });
+    var docs = anexos.filter(function (a) { return a.media_type === 'document'; });
+
+    var isPriv = post.visibility_scope === 'STUDENT_SPECIFIC';
+    var alvo = isPriv && post.target_student_id ? Q.aluno(post.target_student_id) : null;
+    var alvoNome = alvo ? alvo.nome : (post.target_student_id || 'Aluno');
+
+    var roleCls = post.author_role === 'responsavel' ? 'is-resp' : (post.author_role === 'gestao' ? 'is-gestao' : 'is-prof');
+    var autorHtml;
+    if (post.author_role === 'responsavel') {
+      autorHtml = 'Postado por: <b>' + U.esc(post.author_name) + ' — ' + U.esc(post.author_parentesco || 'Responsável') + '</b> <code class="sig-id">' + U.esc(post.author_id) + '</code>';
+    } else if (post.author_role === 'gestao') {
+      autorHtml = 'Postado por: <b>' + U.esc(post.author_name) + '</b> · Direção';
+    } else {
+      autorHtml = 'Postado por: <b>' + U.esc(post.author_name) + '</b> · Professora';
+    }
+
+    var badgeHtml = isPriv
+      ? '<span class="vis-badge vis-priv">' + U.icon('lock', 'ic-xs') + 'Privado (Aluno: ' + U.esc(alvoNome) + ')</span>'
+      : '<span class="vis-badge vis-all">' + U.icon('globe', 'ic-xs') + 'Público (' + (post.turma_id === 'escola' ? 'Escola / Todos' : 'Turma 4º B') + ')</span>';
+
+    var h = '<article class="card post-card ' + roleCls + (isPriv ? ' is-priv' : ' is-pub') + '">';
+
+    // Cabeçalho com autoria completa + data/hora
+    h += '<header class="post-head">' +
+      U.avatar({ id: post.author_id, nome: post.author_name }, 'sm') +
+      '<div class="post-author"><div class="pa-line">' + autorHtml + '</div>' +
+      '<time>' + U.dataCurta(post.criado_em) + (post.criado_em.length >= 16 ? ' · ' + post.criado_em.slice(11, 16) : '') + '</time></div>' +
+      '</header>';
+
+    // Badge visual de visibilidade
+    h += '<div class="post-vis-row">' + badgeHtml +
+      (isPriv ? '<span class="post-aud">Somente família de ' + U.esc(U.primeiro(alvoNome)) + ', Professora e Gestão</span>' : '') +
+      '</div>';
+
+    // Conteúdo em texto
+    if (post.texto) {
+      h += '<p class="post-body">' + U.esc(post.texto).replace(/\n/g, '<br>') + '</p>';
+    }
+
+    // Galeria de fotos
+    if (imgs.length) {
+      h += '<div class="post-gallery' + (imgs.length > 1 ? ' multi' : '') + '">';
+      imgs.forEach(function (img) {
+        var u = safeUrl(img.url);
+        if (!u) return;
+        h += '<button type="button" class="pg-item" data-act="muralZoom" data-url="' + U.esc(u) + '" data-title="' + U.esc(img.caption || img.file_name) + '" data-file="' + U.esc(img.file_name) + '" aria-label="Ampliar foto ' + U.esc(img.file_name) + '">' +
+          '<img src="' + u + '" alt="' + U.esc(img.caption || img.file_name) + '" loading="lazy">' +
+          '<span class="pg-cap">' + U.icon('image', 'ic-xs') + '<span>' + U.esc(img.caption || img.file_name) + '</span></span></button>';
+      });
+      h += '</div>';
+    }
+
+    // Player de vídeo
+    vids.forEach(function (vid) {
+      var u = safeUrl(vid.url);
+      if (!u) {
+        h += '<div class="post-doc"><span class="doc-ext vid">VID</span><div class="doc-info"><b>' + U.esc(vid.file_name) + '</b><small>Vídeo temporário da sessão anterior — envie novamente para reproduzir.</small></div></div>';
+        return;
+      }
+      h += '<div class="post-video">' +
+        '<video controls playsinline preload="metadata" src="' + u + '"></video>' +
+        '<div class="pv-foot"><span>' + U.icon('video', 'ic-xs') + '<b>' + U.esc(vid.caption || vid.file_name) + '</b>' +
+        (vid.file_size ? ' <small>(' + U.bytes(vid.file_size) + ')</small>' : '') + '</span>' +
+        '<a class="link sm" href="' + u + '" download="' + U.esc(vid.file_name) + '">Baixar</a></div></div>';
+    });
+
+    // Cards de download de documentos
+    docs.forEach(function (doc) {
+      var u = safeUrl(doc.url);
+      var ext = extArquivo(doc.file_name);
+      h += '<div class="post-doc">' +
+        '<span class="doc-ext ' + (ext === 'PDF' ? 'pdf' : 'doc') + '">' + U.esc(ext) + '</span>' +
+        '<div class="doc-info"><b>' + U.esc(doc.file_name) + '</b>' +
+        '<small>' + (doc.caption ? U.esc(doc.caption) + ' · ' : '') + (doc.file_size ? U.bytes(doc.file_size) : 'Documento') + '</small></div>' +
+        (u ? '<a class="btn sm ghost" href="' + u + '" download="' + U.esc(doc.file_name) + '">' + U.icon('download', 'ic-xs') + 'Baixar</a>' : '<span class="muted sm">indisponível</span>') +
+        '</div>';
+    });
+
+    h += '</article>';
+    return h;
+  }
+
+  /* Lightbox para ampliar imagens da galeria */
+  function renderLightbox() {
+    if (!muralUI.lightbox) return '';
+    var lb = muralUI.lightbox;
+    var u = safeUrl(lb.url);
+    if (!u) return '';
+    return '<div class="lightbox" role="dialog" aria-modal="true" aria-label="Visualizar imagem" data-act="muralCloseZoom">' +
+      '<div class="lb-box" data-act="muralStop">' +
+      '<div class="lb-head"><span>' + U.esc(lb.title || lb.fileName) + '</span>' +
+      '<div class="lb-actions"><a class="btn sm ghost" href="' + u + '" download="' + U.esc(lb.fileName || 'imagem.png') + '">' + U.icon('download', 'ic-xs') + 'Baixar</a>' +
+      '<button type="button" class="btn sm" data-act="muralCloseZoom" aria-label="Fechar">' + U.icon('x', 'ic-xs') + '</button></div></div>' +
+      '<img src="' + u + '" alt="' + U.esc(lb.title || lb.fileName) + '">' +
+      '</div></div>';
+  }
+
+  /* Barra de filtros do feed */
+  function renderFiltros(role, viewer, totalVisiveis, ctx) {
+    var f = muralUI.filtros[role];
+    var todosPosts = Q.postsVisiveis(viewer, {});
+    var nPub = todosPosts.filter(function (p) { return p.visibility_scope === 'ALL'; }).length;
+    var nPriv = todosPosts.filter(function (p) { return p.visibility_scope === 'STUDENT_SPECIFIC'; }).length;
+
+    var privLabel = role === 'responsavel' && ctx && ctx.ses
+      ? 'Privado (' + U.esc(U.primeiro(ctx.ses.aluno.nome)) + ')'
+      : 'Privados (aluno)';
+
+    var h = '<div class="mural-filters">';
+    h += '<div class="chips scroll-x" role="group" aria-label="Filtrar por visibilidade">' +
+      '<button type="button" class="fchip' + (f.scope === 'todos' ? ' on' : '') + '" data-act="muralFiltroScope" data-v="todos">Todos <b>' + todosPosts.length + '</b></button>' +
+      '<button type="button" class="fchip' + (f.scope === 'ALL' ? ' on' : '') + '" data-act="muralFiltroScope" data-v="ALL">' + U.icon('globe', 'ic-xs') + 'Público <b>' + nPub + '</b></button>' +
+      '<button type="button" class="fchip' + (f.scope === 'STUDENT_SPECIFIC' ? ' on' : '') + '" data-act="muralFiltroScope" data-v="STUDENT_SPECIFIC">' + U.icon('lock', 'ic-xs') + privLabel + ' <b>' + nPriv + '</b></button>' +
+      '</div>';
+
+    h += '<div class="mural-subfilters">';
+    // Filtro por tipo de mídia
+    h += '<div class="chips scroll-x" role="group" aria-label="Filtrar por mídia">' +
+      [['todos', 'Todas mídias'], ['image', 'Fotos'], ['video', 'Vídeos'], ['document', 'Documentos']].map(function (m) {
+        return '<button type="button" class="fchip sm' + (f.media === m[0] ? ' on' : '') + '" data-act="muralFiltroMedia" data-v="' + m[0] + '">' + m[1] + '</button>';
+      }).join('') + '</div>';
+
+    // Filtro por aluno específico (somente Professora e Gestão)
+    if (role !== 'responsavel') {
+      h += '<select class="inp mural-sel-sm" data-chg="muralFiltroAluno" aria-label="Filtrar por aluno">' +
+        '<option value="todos"' + (f.studentId === 'todos' ? ' selected' : '') + '>Todos os alunos</option>' +
+        opcoesAlunos(role, f.studentId) + '</select>';
+    }
+    h += '</div>';
+    if (totalVisiveis !== todosPosts.length) {
+      h += '<p class="hint">Mostrando ' + U.plural(totalVisiveis, 'postagem', 'postagens') + ' de ' + todosPosts.length + ' visíveis neste perfil.</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* Handlers compartilhados para os 3 perfis */
+  function handlers(role) {
+    return {
+      on: {
+        muralScope: function (el) {
+          muralUI.drafts[role].scope = el.getAttribute('data-scope');
+          E.app.render({ keepScroll: true });
+        },
+        muralAlvo: function (el) {
+          muralUI.drafts[role].targetStudentId = el.value;
+          E.app.render({ keepScroll: true });
+        },
+        muralUpload: function (el) { processarUpload(role, el); },
+        muralRmAnexo: function (el) { removerAnexo(role, el.getAttribute('data-id')); },
+        muralPublicar: function () {
+          var d = muralUI.drafts[role];
+          var res = E.posts.criar({
+            role: role,
+            texto: d.texto,
+            visibility_scope: role === 'responsavel' ? 'STUDENT_SPECIFIC' : d.scope,
+            target_student_id: role === 'responsavel' ? null : d.targetStudentId,
+            anexos: d.anexos
+          });
+          if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+          d.texto = '';
+          d.anexos = [];
+          var alvoAl = res.post.target_student_id ? Q.aluno(res.post.target_student_id) : null;
+          var escopoMsg = res.post.visibility_scope === 'ALL'
+            ? 'Publicado no mural público da turma.'
+            : 'Post privado publicado para ' + (alvoAl ? U.primeiro(alvoAl.nome) : 'o aluno') + '.';
+          E.app.toast(U.icon('check') + ' ' + escopoMsg);
+          E.app.render({ keepScroll: true });
+        },
+        muralFiltroScope: function (el) {
+          muralUI.filtros[role].scope = el.getAttribute('data-v');
+          E.app.render({ keepScroll: true });
+        },
+        muralFiltroMedia: function (el) {
+          muralUI.filtros[role].media = el.getAttribute('data-v');
+          E.app.render({ keepScroll: true });
+        },
+        muralFiltroAluno: function (el) {
+          muralUI.filtros[role].studentId = el.value;
+          if (el.value !== 'todos') muralUI.filtros[role].scope = 'STUDENT_SPECIFIC';
+          E.app.render({ keepScroll: true });
+        },
+        muralZoom: function (el) {
+          muralUI.lightbox = {
+            url: el.getAttribute('data-url'),
+            title: el.getAttribute('data-title'),
+            fileName: el.getAttribute('data-file')
+          };
+          E.app.render({ keepScroll: true });
+        },
+        muralCloseZoom: function () {
+          muralUI.lightbox = null;
+          E.app.render({ keepScroll: true });
+        },
+        muralStop: function (el, ev) { if (ev) ev.stopPropagation(); }
+      },
+      input: {
+        muralTexto: function (el) { muralUI.drafts[role].texto = el.value; }
+      }
+    };
+  }
+
+  /* ================= 1. Mural da Professora (#/mural e #/mural/:alunoId) ================= */
+  var hProf = handlers('professora');
+  V.muralProf = {
+    perfil: 'prof', tab: 'turma',
+    render: function (alunoId) {
+      if (alunoId !== muralUI.ultimoParamProf) {
+        muralUI.ultimoParamProf = alunoId || null;
+        if (alunoId && Q.aluno(alunoId)) {
+          muralUI.drafts.professora.scope = 'STUDENT_SPECIFIC';
+          muralUI.drafts.professora.targetStudentId = alunoId;
+          muralUI.filtros.professora.scope = 'STUDENT_SPECIFIC';
+          muralUI.filtros.professora.studentId = alunoId;
+        } else if (!alunoId) {
+          muralUI.filtros.professora.scope = 'todos';
+          muralUI.filtros.professora.studentId = 'todos';
+        }
+      }
+
+      var viewer = { role: 'professora', id: 'helena' };
+      var posts = Q.postsVisiveis(viewer, muralUI.filtros.professora);
+      var b = renderComposer('professora');
+      b += '<div class="row-between"><h3 class="sec-title">Feed do mural</h3><span class="muted sm">' + U.plural(posts.length, 'postagem', 'postagens') + '</span></div>';
+      b += renderFiltros('professora', viewer, posts.length);
+
+      if (!posts.length) {
+        b += '<p class="empty">Nenhuma postagem encontrada neste filtro.</p>';
+      } else {
+        b += '<div class="post-feed">' + posts.map(renderPostCard).join('') + '</div>';
+      }
+      b += renderLightbox();
+
+      var alFoco = alunoId ? Q.aluno(alunoId) : null;
+      return {
+        titulo: alFoco ? 'Mural · ' + U.esc(U.primeiro(alFoco.nome)) : 'Mural da turma',
+        sub: '4º ano B · Prof.ª Helena Duarte',
+        back: alFoco ? '#/aluno/' + alFoco.id : '#/turma',
+        body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['Visibilidade controlada', 'a professora escolhe entre postar para a Turma toda ou para um Aluno específico — nunca vazando conteúdo individual para outras famílias.'],
+          titulo: 'Mural com fotos, vídeos e documentos',
+          texto: 'Ao criar uma postagem, escolha <b>Turma / Todos</b> (público para todas as famílias) ou <b>Aluno específico</b> (privado apenas para os responsáveis daquele aluno, Professora e Gestão). Posts enviados por responsáveis aparecem aqui com <b>nome, parentesco e ID</b> do autor.'
+        }
+      };
+    },
+    on: hProf.on,
+    input: hProf.input
+  };
+
+  /* ================= 2. Mural do Aluno / Responsável (#/portal/mural) ================= */
+  var hAluno = handlers('responsavel');
+  V.muralAluno = {
+    perfil: 'aluno', tab: 'mural',
+    render: function () {
+      var ses = E.auth.atual();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+      var viewer = { role: 'responsavel', responsavel_id: resp.id, aluno_id: al.id };
+      var posts = Q.postsVisiveis(viewer, muralUI.filtros.responsavel);
+
+      var b = E.portal.banner(ses);
+      b += renderComposer('responsavel', { ses: ses });
+      b += '<div class="row-between"><h3 class="sec-title">Mural de ' + U.esc(U.primeiro(al.nome)) + '</h3><span class="muted sm">' + U.plural(posts.length, 'postagem', 'postagens') + '</span></div>';
+      b += renderFiltros('responsavel', viewer, posts.length, { ses: ses });
+
+      if (!posts.length) {
+        b += '<p class="empty">Nenhuma postagem visível neste filtro.</p>';
+      } else {
+        b += '<div class="post-feed">' + posts.map(renderPostCard).join('') + '</div>';
+      }
+      b += renderLightbox();
+
+      return {
+        titulo: 'Mural',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Agir',
+          hip: ['Isolamento entre famílias', 'posts de responsáveis são sempre privados ao aluno ativo — outras famílias jamais visualizam.'],
+          titulo: 'Mural na Sessão Aluno',
+          texto: 'O responsável vê apenas posts <b>Públicos da turma</b> e posts <b>Privados do aluno selecionado</b> (incluindo os enviados por outros responsáveis do mesmo aluno, como Pai, Mãe ou Avó). Experimente alternar entre <b>Lucas</b> e <b>Mariana</b> (ou trocar para <b>Débora</b>, mãe de Valentina) para comprovar o isolamento.'
+        }
+      };
+    },
+    on: Object.assign({}, hAluno.on, {
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    }),
+    input: Object.assign({}, hAluno.input, {
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    })
+  };
+
+  /* ================= 3. Mural da Gestão (#/gestao/mural) ================= */
+  var hGestao = handlers('gestao');
+  V.muralGestao = {
+    perfil: 'gestao',
+    render: function () {
+      var viewer = { role: 'gestao', id: 'marta' };
+      var todos = Q.postsVisiveis(viewer, {});
+      var posts = Q.postsVisiveis(viewer, muralUI.filtros.gestao);
+      var nPub = todos.filter(function (p) { return p.visibility_scope === 'ALL'; }).length;
+      var nPriv = todos.filter(function (p) { return p.visibility_scope === 'STUDENT_SPECIFIC'; }).length;
+      var nFam = todos.filter(function (p) { return p.author_role === 'responsavel'; }).length;
+
+      var b = E.gestaoHead('Mural e postagens', 'Feed auditado da escola · textos, fotos, vídeos e documentos com controle estrito de visibilidade', 'mural');
+      b += E.hipStrip('Agir', 'Privacidade + Autoria', 'a gestão publica comunicados gerais ou individuais e audita todas as postagens entre professoras e responsáveis.');
+
+      b += '<div class="kpis k3">' +
+        '<div class="kpi-card"><div class="kc-lbl">' + U.icon('globe', 'ic-xs') + 'Posts públicos (turma / escola)</div><div class="kc-val">' + nPub + '</div><div class="kc-sub">visíveis a todos os responsáveis</div></div>' +
+        '<div class="kpi-card"><div class="kc-lbl">' + U.icon('lock', 'ic-xs') + 'Posts privados por aluno</div><div class="kc-val">' + nPriv + '</div><div class="kc-sub">isolados por vínculo familiar N:N</div></div>' +
+        '<div class="kpi-card"><div class="kc-lbl">' + U.icon('shield', 'ic-xs') + 'Postagens de responsáveis</div><div class="kc-val">' + nFam + '</div><div class="kc-sub">com ID e vínculo auditados</div></div>' +
+        '</div>';
+
+      b += '<div class="g-mural">';
+      b += '<div class="gm-side">' + renderComposer('gestao') + '</div>';
+      b += '<div class="gm-main">';
+      b += renderFiltros('gestao', viewer, posts.length);
+      if (!posts.length) {
+        b += '<section class="card"><p class="empty">Nenhuma postagem encontrada neste filtro.</p></section>';
+      } else {
+        b += '<div class="post-feed">' + posts.map(renderPostCard).join('') + '</div>';
+      }
+      b += '</div></div>';
+      b += renderLightbox();
+
+      return { titulo: 'Mural e postagens', body: b };
+    },
+    on: hGestao.on,
+    input: hGestao.input
+  };
+})();
+
+</script>
   <script>/* js/app.js */
 /* e-DUC · roteador por hash, layout (moldura de celular / painel largo) e eventos */
 (function () {
@@ -2729,6 +5196,8 @@ EDUC.SEED = (function () {
 
   var ROTAS = [
     ['turma', /^\/turma$/],
+    ['muralProf', /^\/mural(?:\/([\w-]+))?$/],
+    ['presenca', /^\/presenca(?:\/(\d{4}-\d{2}-\d{2}))?$/],
     ['registrar', /^\/registrar(?:\/([\w-]+))?$/],
     ['lote', /^\/lote$/],
     ['aluno', /^\/aluno\/([\w-]+)$/],
@@ -2740,22 +5209,32 @@ EDUC.SEED = (function () {
     ['turma2027', /^\/passagem\/2027$/],
     ['dossie', /^\/dossie\/([\w-]+)$/],
     ['gestao', /^\/gestao$/],
+    ['muralGestao', /^\/gestao\/mural$/],
     ['gTurma', /^\/gestao\/turma\/([\w-]+)$/],
     ['gAluno', /^\/gestao\/aluno\/([\w-]+)$/],
     ['lgpd', /^\/gestao\/lgpd$/],
+    ['portalLogin', /^\/portal\/login$/],
+    ['muralAluno', /^\/portal\/mural$/],
+    ['portalChat', /^\/portal\/chat$/],
+    ['portalFreq', /^\/portal\/frequencia$/],
+    ['portalHome', /^\/portal$/],
     ['teste', /^\/teste$/]
   ];
 
   var PASSOS = ['Registrar', 'Preservar', 'Interpretar', 'Agir'];
   var ROTEIRO = [
     ['#/turma', 'Minha turma'],
+    ['#/mural', 'Mural da turma (postagens)'],
+    ['#/presenca', 'Registro de presença (chamada)'],
     ['#/registrar', 'Registro rápido (3 toques)'],
     ['#/lote', 'Registro em lote'],
     ['#/aluno/lucas', 'Linha do tempo do Lucas'],
     ['#/fechamento/lucas', 'Fechamento e devolutiva'],
     ['#/passagem/preparar/lucas', 'Preparar dossiê (4º B)'],
     ['#/passagem/2027', 'Minha turma de 2027'],
+    ['#/portal/login', 'Sessão Aluno (responsáveis)'],
     ['#/gestao', 'Painel da gestão'],
+    ['#/gestao/mural', 'Mural da escola (gestão)'],
     ['#/gestao/lgpd', 'Privacidade e LGPD'],
     ['#/teste', 'Modo teste (tempos)']
   ];
@@ -2779,25 +5258,52 @@ EDUC.SEED = (function () {
       '<div class="pswitch" role="group" aria-label="Perfil">' +
       '<button type="button" data-act="perfil" data-p="prof" class="' + (perfil === 'prof' ? 'on' : '') + '" aria-pressed="' + (perfil === 'prof') + '">' + U.icon('users') + '<span>Professora</span></button>' +
       '<button type="button" data-act="perfil" data-p="gestao" class="' + (perfil === 'gestao' ? 'on' : '') + '" aria-pressed="' + (perfil === 'gestao') + '">' + U.icon('chart') + '<span>Gestão</span></button>' +
+      '<button type="button" data-act="perfil" data-p="aluno" class="' + (perfil === 'aluno' ? 'on' : '') + '" aria-pressed="' + (perfil === 'aluno') + '">' + U.icon('home') + '<span>Aluno</span></button>' +
       '</div>' +
       '<div class="top-right"><span class="school">Colégio Horizonte</span><button type="button" class="btn-ghost sm" data-act="restaurar" title="Apagar o que foi feito nesta demonstração e voltar aos dados originais">' + U.icon('reset') + '<span>Restaurar dados</span></button></div>';
   }
 
   function tabbar(ativo) {
-    var t = [['turma', '#/turma', 'users', 'Turma'], ['registrar', '#/registrar', 'plus', 'Registrar'], ['fechamento', '#/fechamento', 'clip', 'Fechamento'], ['passagem', '#/passagem', 'swap', 'Passagem']];
+    var t = [
+      ['turma', '#/turma', 'users', 'Turma'],
+      ['presenca', '#/presenca', 'calendar', 'Presença'],
+      ['registrar', '#/registrar', 'plus', 'Registrar'],
+      ['fechamento', '#/fechamento', 'clip', 'Fechamento'],
+      ['passagem', '#/passagem', 'swap', 'Passagem']
+    ];
     return t.map(function (x) {
       return '<a href="' + x[1] + '" class="tab' + (x[0] === 'registrar' ? ' tab-main' : '') + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
         '<span class="tab-ic">' + U.icon(x[2]) + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
     }).join('');
   }
 
-  function explain(ex) {
+  function tabbarAluno(ativo) {
+    var ses = E.auth && E.auth.atual();
+    var naoLidos = ses ? E.q.naoLidosComunicados(ses.aluno.id, ses.responsavel.id) : 0;
+    var t = [
+      ['inicio', '#/portal', 'home', 'Início'],
+      ['mural', '#/portal/mural', 'feed', 'Mural'],
+      ['chat', '#/portal/chat', 'msg', 'Chat'],
+      ['freq', '#/portal/frequencia', 'calendar', 'Frequência']
+    ];
+    return t.map(function (x) {
+      var badge = x[0] === 'chat' && naoLidos ? '<i class="tab-badge">' + naoLidos + '</i>' : '';
+      return '<a href="' + x[1] + '" class="tab' + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
+        '<span class="tab-ic">' + U.icon(x[2]) + badge + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
+    }).join('');
+  }
+
+  function explain(ex, perfil) {
     if (!ex) return '';
+    var ses = perfil === 'aluno' && E.auth ? E.auth.atual() : null;
+    var kicker = perfil === 'aluno'
+      ? (ses ? 'Perfil Aluno · ' + U.esc(ses.responsavel.nome) + ' (' + U.esc(ses.vinculo.parentesco) + ')' : 'Perfil Aluno · Acesso exclusivo via Responsáveis')
+      : 'Perfil Professora · Prof.ª Helena Duarte, 4º ano B';
     var h = '<div class="ex-card">';
-    h += '<div class="ex-kicker">Perfil Professora · Prof.ª Helena Duarte, 4º ano B</div>';
+    h += '<div class="ex-kicker">' + kicker + '</div>';
     h += '<ol class="steps">' + PASSOS.map(function (p) { return '<li class="' + (p === ex.passo ? 'on' : '') + '">' + p + '</li>'; }).join('') + '</ol>';
     h += '<h2>' + ex.titulo + '</h2><p>' + ex.texto + '</p>';
-    if (ex.hip) h += '<div class="ex-hip">' + U.icon('spark') + '<span><b>Hipótese em teste — ' + ex.hip[0] + ':</b> ' + ex.hip[1] + '</span></div>';
+    if (ex.hip) h += '<div class="ex-hip">' + U.icon('spark') + '<span><b>' + ex.hip[0] + ':</b> ' + ex.hip[1] + '</span></div>';
     h += '</div><div class="ex-card ex-roteiro"><div class="ex-kicker">Roteiro de demonstração</div><ol>' +
       ROTEIRO.map(function (r) { return '<li><a href="' + r[0] + '">' + r[1] + '</a></li>'; }).join('') + '</ol></div>';
     return h;
@@ -2817,13 +5323,13 @@ EDUC.SEED = (function () {
     var out = v.render.apply(v, r.params) || {};
     var stage = document.getElementById('stage');
     var scrollEl;
-    if (perfil === 'prof') {
+    if (perfil === 'prof' || perfil === 'aluno') {
       var prevBody = stage.querySelector('.app-body');
       var prevScroll = prevBody && !mudouRota ? prevBody.scrollTop : 0;
       if (!stage.querySelector('.prof-stage')) {
         stage.innerHTML = '<div class="prof-stage"><aside class="explain" aria-label="Sobre esta tela"></aside>' +
           '<div class="phone"><div class="screen"><div class="statusbar"><span>9:41</span><span class="sb-ic"><i></i><i></i><i></i></span></div>' +
-          '<header class="app-head"></header><main class="app-body" id="main"></main><div class="toast-area"></div><nav class="tabbar" aria-label="Navegação da professora"></nav></div></div></div>';
+          '<header class="app-head"></header><main class="app-body" id="main"></main><div class="toast-area"></div><nav class="tabbar" aria-label="Navegação"></nav></div></div></div>';
       }
       var head = '';
       if (out.back) head += '<a class="hbtn" href="' + out.back + '" aria-label="Voltar">' + U.icon('back') + '</a>';
@@ -2834,8 +5340,11 @@ EDUC.SEED = (function () {
       var body = stage.querySelector('.app-body');
       body.innerHTML = out.body;
       body.className = 'app-body' + (out.bodyClass ? ' ' + out.bodyClass : '');
-      stage.querySelector('.tabbar').innerHTML = tabbar(v.tab);
-      stage.querySelector('.explain').innerHTML = explain(out.explain);
+      var nav = stage.querySelector('.tabbar');
+      var esconderNav = perfil === 'aluno' && (v.semTabbar || !(E.auth && E.auth.atual()));
+      nav.className = 'tabbar' + (perfil === 'aluno' ? ' tabbar-4' : '') + (esconderNav ? ' hidden' : '');
+      nav.innerHTML = esconderNav ? '' : (perfil === 'aluno' ? tabbarAluno(v.tab) : tabbar(v.tab));
+      stage.querySelector('.explain').innerHTML = explain(out.explain, perfil);
       body.scrollTop = opt.keepScroll ? prevScroll : 0;
       scrollEl = body;
     } else {
@@ -2869,12 +5378,16 @@ EDUC.SEED = (function () {
     perfil: function (el) {
       var p = el.getAttribute('data-p');
       if (p === 'gestao') app.go('#/gestao');
+      else if (p === 'aluno') app.go(E.auth && E.auth.atual() ? '#/portal' : '#/portal/login');
       else { var u = app.ultimoProf && app.ultimoProf.indexOf('#/') === 0 ? app.ultimoProf : '#/turma'; app.go(u.indexOf('#/registrar/') === 0 ? '#/registrar' : u); }
     },
     restaurar: function () {
       if (!window.confirm('Restaurar os dados originais do protótipo?\n\nRegistros, fechamentos, dossiês e tempos feitos nesta demonstração serão apagados.')) return;
       E.store.reset();
       if (E.reg) E.reg.limpar();
+      if (E.pres) E.pres.limpar();
+      if (E.portal) E.portal.limpar();
+      if (E.mural) E.mural.limpar();
       app.render();
       app.toast(U.icon('check') + ' Dados originais restaurados.');
     }
@@ -2896,6 +5409,12 @@ EDUC.SEED = (function () {
       var el = e.target.closest('[data-in]');
       if (!el || !app.view || !app.view.input) return;
       var f = app.view.input[el.getAttribute('data-in')];
+      if (f) f.call(app.view, el, e);
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target.closest('[data-chg]');
+      if (!el || !app.view || !app.view.on) return;
+      var f = app.view.on[el.getAttribute('data-chg')];
       if (f) f.call(app.view, el, e);
     });
     document.addEventListener('keydown', function (e) {

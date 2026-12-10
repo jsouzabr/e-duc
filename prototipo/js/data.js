@@ -489,10 +489,291 @@ EDUC.SEED = (function () {
     { quando: '2026-11-27T09:31', quem: 'Prof.ª Juliana Prado', perfil: 'Professora', acao: 'Tentou abrir aluno de outra turma — acesso negado', alvo: 'Lucas Ferreira', sensivel: false, negado: true }
   ];
 
+  /* ---------------- Presenças (chamada do 4º B) ----------------
+     Chave = data ISO (YYYY-MM-DD). Alunos omitidos ou com s='P' estão presentes.
+     Status: 'P' presente · 'F' falta · 'A' atraso · 'J' falta justificada */
+  var presencas = {
+    '2026-11-30': {
+      salva: true, hora: '08:04',
+      registros: {
+        valentina: { s: 'F', obs: 'Sem aviso prévio' },
+        arthur: { s: 'A', obs: 'Chegou às 8h15' }
+      }
+    },
+    '2026-12-01': {
+      salva: true, hora: '08:06',
+      registros: {
+        cecilia: { s: 'J', obs: 'Mãe avisou: consulta médica' }
+      }
+    },
+    '2026-12-02': {
+      salva: true, hora: '08:03',
+      registros: {
+        valentina: { s: 'F', obs: 'Falta sem justificativa' },
+        mateus: { s: 'A', obs: 'Chegou atrasado (trânsito)' }
+      }
+    }
+  };
+
+  /* ---------------- Responsáveis (Users / Perfis individuais) ----------------
+     Cada responsável legal possui identidade única (id, email, pin) independente dos alunos. */
+  var responsaveis = [
+    { id: 'resp_claudia', nome: 'Cláudia Ferreira',  email: 'claudia.ferreira@familia.horizontes.edu.br', telefone: '(11) 98412-3011', pin: '1234', ativo: true },
+    { id: 'resp_ricardo', nome: 'Ricardo Ferreira',  email: 'ricardo.ferreira@familia.horizontes.edu.br', telefone: '(11) 98412-3099', pin: '1234', ativo: true },
+    { id: 'resp_sonia',   nome: 'Sônia Ferreira',    email: 'sonia.ferreira@familia.horizontes.edu.br',   telefone: '(11) 99104-1182', pin: '1234', ativo: true },
+    { id: 'resp_vanessa', nome: 'Vanessa Pereira',   email: 'vanessa.pereira@familia.horizontes.edu.br',  telefone: '(11) 97230-4410', pin: '1234', ativo: true },
+    { id: 'resp_claudio', nome: 'Cláudio Pereira',   email: 'claudio.pereira@familia.horizontes.edu.br',  telefone: '(11) 97230-4498', pin: '1234', ativo: true },
+    { id: 'resp_renato',  nome: 'Renato Ramos',      email: 'renato.ramos@familia.horizontes.edu.br',     telefone: '(11) 98821-7704', pin: '1234', ativo: true },
+    { id: 'resp_simone',  nome: 'Simone Tavares',    email: 'simone.tavares@familia.horizontes.edu.br',   telefone: '(11) 99310-6520', pin: '1234', ativo: true },
+    { id: 'resp_paulo',   nome: 'Paulo Lima',        email: 'paulo.lima@familia.horizontes.edu.br',       telefone: '(11) 98115-2240', pin: '1234', ativo: true },
+    { id: 'resp_debora',  nome: 'Débora Pires',      email: 'debora.pires@familia.horizontes.edu.br',     telefone: '(11) 98650-9012', pin: '1234', ativo: true }
+  ];
+
+  /* ---------------- Vínculo N:N Aluno <-> Responsável ----------------
+     Permite múltiplos responsáveis por aluno (ex.: Lucas -> Mãe, Pai, Avó)
+     e múltiplos alunos por responsável (ex.: Cláudia -> Lucas no 4º B e Mariana no 4º A). */
+  var alunoResponsaveis = [
+    { id: 'v1',  aluno_id: 'lucas',     responsavel_id: 'resp_claudia', parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v2',  aluno_id: 'lucas',     responsavel_id: 'resp_ricardo', parentesco: 'Pai',  permissao: 'total',       principal: false },
+    { id: 'v3',  aluno_id: 'lucas',     responsavel_id: 'resp_sonia',   parentesco: 'Avó',  permissao: 'comunicados', principal: false },
+    { id: 'v4',  aluno_id: 'mariana',   responsavel_id: 'resp_claudia', parentesco: 'Tia',  permissao: 'total',       principal: false },
+    { id: 'v5',  aluno_id: 'samuel',    responsavel_id: 'resp_vanessa', parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v6',  aluno_id: 'samuel',    responsavel_id: 'resp_claudio', parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v7',  aluno_id: 'anaclara',  responsavel_id: 'resp_renato',  parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v8',  aluno_id: 'miguel',    responsavel_id: 'resp_simone',  parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v9',  aluno_id: 'beatriz',   responsavel_id: 'resp_paulo',   parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v10', aluno_id: 'valentina', responsavel_id: 'resp_debora',  parentesco: 'Mãe',  permissao: 'total',       principal: true }
+  ];
+
+  /* ---------------- Interações (Chat, Comunicados e Justificativas com Auditoria) ----------------
+     Todo evento originado pela família armazena explicitamente responsavel_id, nome e parentesco. */
+  var interacoes = [
+    {
+      id: 'int1', aluno_id: 'lucas', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Combinado de jogos de frações em casa',
+      texto: 'Olá, família! O Lucas foi ao quadro resolver 3/4 + 1/4 sem medo hoje. Se puderem manter os 15 minutos de jogos de frações 3x por semana, está fazendo muita diferença.',
+      data: '2026-12-02', hora: '17:10',
+      lido_por: [
+        { responsavel_id: 'resp_claudia', nome: 'Cláudia Ferreira', parentesco: 'Mãe', quando: '2026-12-02T18:22' }
+      ]
+    },
+    {
+      id: 'int2', aluno_id: 'lucas', tipo: 'mensagem', origem: 'responsavel',
+      autora_id: null, autora_nome: null,
+      responsavel_id: 'resp_claudia', responsavel_nome: 'Cláudia Ferreira', parentesco: 'Mãe',
+      titulo: null,
+      texto: 'Que alegria ler isso, professora! Fizemos o jogo da pizza ontem à noite e ele mesmo explicou as frações para o irmão.',
+      data: '2026-12-02', hora: '18:30',
+      lido_por: []
+    },
+    {
+      id: 'int3', aluno_id: 'lucas', tipo: 'mensagem', origem: 'responsavel',
+      autora_id: null, autora_nome: null,
+      responsavel_id: 'resp_ricardo', responsavel_nome: 'Ricardo Ferreira', parentesco: 'Pai',
+      titulo: null,
+      texto: 'Confirmo também que na sexta-feira eu farei a busca na saída às 12h15. Obrigado pelo acompanhamento!',
+      data: '2026-12-03', hora: '07:48',
+      lido_por: []
+    },
+    {
+      id: 'int4', aluno_id: 'lucas', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Feira de leitura — sexta-feira (04/12)',
+      texto: 'Lembrando que amanhã teremos a roda de encerramento do clube de leitura às 10h. O Lucas foi convidado para apresentar o livro que leu neste trimestre.',
+      data: '2026-12-03', hora: '08:30',
+      lido_por: []
+    },
+    {
+      id: 'int5', aluno_id: 'mariana', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'patricia', autora_nome: 'Prof.ª Patrícia Nunes',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Exposição de ilustrações do 4º ano A',
+      texto: 'A Mariana fez a capa do livro da turma e leu o próprio texto em voz alta pela primeira vez! Os desenhos ficam expostos no pátio até sexta.',
+      data: '2026-12-02', hora: '15:40',
+      lido_por: []
+    },
+    {
+      id: 'int6', aluno_id: 'samuel', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'patricia', autora_nome: 'Prof.ª Patrícia Nunes',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Agenda compartilhada da semana',
+      texto: 'Comunicado enviado aos dois responsáveis conforme combinado: entrega do trabalho de leitura na sexta-feira (04/12).',
+      data: '2026-12-01', hora: '16:05',
+      lido_por: [
+        { responsavel_id: 'resp_vanessa', nome: 'Vanessa Pereira', parentesco: 'Mãe', quando: '2026-12-01T17:12' }
+      ]
+    },
+    {
+      id: 'int7', aluno_id: 'valentina', tipo: 'comunicado', origem: 'escola',
+      autora_id: 'helena', autora_nome: 'Prof.ª Helena Duarte',
+      responsavel_id: null, responsavel_nome: null, parentesco: null,
+      titulo: 'Aviso de ausências na semana',
+      texto: 'Olá, Débora. Notamos que a Valentina faltou na segunda (30/11) e na quarta (02/12). Está tudo bem com ela? Caso haja atestado ou justificativa, pode enviar por aqui.',
+      data: '2026-12-02', hora: '14:20',
+      lido_por: []
+    }
+  ];
+
+  /* ---------------- Mural / Feed de Postagens (Posts + PostAttachments) ----------------
+     visibility_scope: 'ALL' (público para turma/escola) | 'STUDENT_SPECIFIC' (privado ao aluno)
+     Regras: posts de responsáveis são SEMPRE STUDENT_SPECIFIC e vinculados ao aluno ativo. */
+  function svgFoto(titulo, sub, bg1, bg2, detalhe) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+      '<rect width="640" height="400" fill="url(#g)"/>' +
+      detalhe +
+      '<rect x="28" y="294" width="584" height="78" rx="16" fill="rgba(20,33,61,0.78)"/>' +
+      '<text x="48" y="328" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">' + titulo + '</text>' +
+      '<text x="48" y="354" font-family="Inter,Arial,sans-serif" font-size="14" fill="#DCE3EE">' + sub + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function docDataUri(conteudo) {
+    return 'data:text/plain;charset=utf-8,' + encodeURIComponent(conteudo);
+  }
+
+  var posts = [
+    {
+      id: 'post_1',
+      author_id: 'helena',
+      author_name: 'Prof.ª Helena Duarte',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'ALL',
+      target_student_id: null,
+      turma_id: '4B',
+      texto: 'Hoje fizemos a oficina de frações com tiras coloridas e a roda de leitura da semana! Toda a turma participou em duplas. Compartilho duas fotos da atividade e o roteiro de revisão do 3º trimestre para quem quiser acompanhar em casa.',
+      criado_em: '2026-12-03T10:20'
+    },
+    {
+      id: 'post_2',
+      author_id: 'marta',
+      author_name: 'Marta Azevedo',
+      author_role: 'gestao',
+      author_parentesco: null,
+      visibility_scope: 'ALL',
+      target_student_id: null,
+      turma_id: 'escola',
+      texto: 'Famílias, confira uma prévia em vídeo da nossa Mostra Cultural e de Matemática de encerramento do ano! A exposição estará aberta nesta sexta-feira (04/12), das 9h às 11h30, no pátio principal do Colégio Horizonte.',
+      criado_em: '2026-12-03T09:05'
+    },
+    {
+      id: 'post_3',
+      author_id: 'helena',
+      author_name: 'Prof.ª Helena Duarte',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'lucas',
+      turma_id: '4B',
+      texto: 'Compartilho com os responsáveis do Lucas o registro da resolução que ele fez ontem no quadro (3/4 + 1/4 desenhando as partes) e a ficha de fluência de leitura (112 ppm). Evolução linda neste trimestre!',
+      criado_em: '2026-12-02T17:35'
+    },
+    {
+      id: 'post_4',
+      author_id: 'resp_ricardo',
+      author_name: 'Ricardo Ferreira',
+      author_role: 'responsavel',
+      author_parentesco: 'Pai',
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'lucas',
+      turma_id: '4B',
+      texto: 'Professora Helena, segue foto do jogo de frações que montamos aqui em casa ontem à noite. O Lucas ficou super empolgado e quis ensinar as metades e quartos para o irmão!',
+      criado_em: '2026-12-02T20:15'
+    },
+    {
+      id: 'post_5',
+      author_id: 'patricia',
+      author_name: 'Prof.ª Patrícia Nunes',
+      author_role: 'professora',
+      author_parentesco: null,
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'mariana',
+      turma_id: '4A',
+      texto: 'Compartilho a foto da capa ilustrada pela Mariana para o livro do 4º ano A e o roteiro visual de escrita que funcionou muito bem nas últimas semanas.',
+      criado_em: '2026-12-02T16:10'
+    },
+    {
+      id: 'post_6',
+      author_id: 'resp_debora',
+      author_name: 'Débora Pires',
+      author_role: 'responsavel',
+      author_parentesco: 'Mãe',
+      visibility_scope: 'STUDENT_SPECIFIC',
+      target_student_id: 'valentina',
+      turma_id: '4B',
+      texto: 'Olá, professora Helena e gestão. Encaminho em anexo o atestado médico referente às ausências da Valentina nesta semana. Ela já está bem e retorna amanhã.',
+      criado_em: '2026-12-02T18:45'
+    }
+  ];
+
+  var postAttachments = [
+    {
+      id: 'att_1', post_id: 'post_1', media_type: 'image',
+      file_name: 'oficina_fracoes_4B.svg', mime_type: 'image/svg+xml', file_size: 48200,
+      caption: 'Tiras de frações em dupla · 4º ano B',
+      url: svgFoto('Oficina de Frações · 4º ano B', 'Atividade prática em duplas com tiras concretas', '#0E7C7B', '#14213D',
+        '<circle cx="170" cy="145" r="82" fill="#F4A261" opacity="0.9"/><path d="M170 145 L170 63 A82 82 0 0 1 252 145 Z" fill="#FFFFFF" opacity="0.92"/><rect x="300" y="95" width="270" height="32" rx="8" fill="#E2F1F0"/><rect x="300" y="142" width="130" height="32" rx="8" fill="#F4A261"/><rect x="440" y="142" width="130" height="32" rx="8" fill="#F4A261" opacity="0.65"/><rect x="300" y="189" width="84" height="32" rx="8" fill="#7EE0DC"/><rect x="393" y="189" width="84" height="32" rx="8" fill="#7EE0DC"/><rect x="486" y="189" width="84" height="32" rx="8" fill="#7EE0DC" opacity="0.6"/>')
+    },
+    {
+      id: 'att_2', post_id: 'post_1', media_type: 'image',
+      file_name: 'roda_leitura_4B.svg', mime_type: 'image/svg+xml', file_size: 42100,
+      caption: 'Roda de leitura compartilhada',
+      url: svgFoto('Roda de Leitura · 4º ano B', 'Indicações de livros e leitura em voz alta', '#2B3A67', '#0E7C7B',
+        '<rect x="110" y="75" width="190" height="170" rx="14" fill="#FFFFFF" opacity="0.92"/><rect x="340" y="75" width="190" height="170" rx="14" fill="#FDEFE2" opacity="0.92"/><line x1="140" y1="120" x2="270" y2="120" stroke="#14213D" stroke-width="8" stroke-linecap="round"/><line x1="140" y1="150" x2="250" y2="150" stroke="#0E7C7B" stroke-width="8" stroke-linecap="round"/><line x1="140" y1="180" x2="265" y2="180" stroke="#8A94A6" stroke-width="8" stroke-linecap="round"/><circle cx="435" cy="145" r="40" fill="#F4A261"/><path d="M415 145 l14 14 l26 -28" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')
+    },
+    {
+      id: 'att_3', post_id: 'post_1', media_type: 'document',
+      file_name: 'Roteiro_Estudos_3Tri_4B.pdf', mime_type: 'application/pdf', file_size: 284000,
+      caption: 'Guia de revisão de frações e leitura',
+      url: docDataUri('COLEGIO HORIZONTE - 4o ANO B (Prof. Helena Duarte)\nRoteiro de Estudos - 3o Trimestre 2026\n\n1. Matematica: comparacao e soma de fracoes com material concreto.\n2. Leitura: leitura compartilhada 15 min/dia.\n3. Proxima atividade: Feira de Leitura em 04/12/2026.\n')
+    },
+    {
+      id: 'att_4', post_id: 'post_2', media_type: 'video',
+      file_name: 'previa_mostra_cultural_2026.mp4', mime_type: 'video/mp4', file_size: 4320,
+      caption: 'Prévia da Mostra Cultural e de Matemática (0:04)',
+      url: 'media/oficina_fracoes_4b.mp4'
+    },
+    {
+      id: 'att_5', post_id: 'post_3', media_type: 'document',
+      file_name: 'Ficha_Leitura_Lucas_112ppm.pdf', mime_type: 'application/pdf', file_size: 162000,
+      caption: 'Registro individual de fluência de leitura',
+      url: docDataUri('e-DUC - Ficha Individual de Fluencia de Leitura\nAluno: Lucas Ferreira (4o ano B)\nProfessora: Helena Duarte\nResultado (Out/2026): 112 palavras por minuto - Compreensao excelente.\nIndicado para o Clube de Leitura.\n')
+    },
+    {
+      id: 'att_6', post_id: 'post_4', media_type: 'image',
+      file_name: 'jogo_fracoes_casa_lucas.svg', mime_type: 'image/svg+xml', file_size: 51400,
+      caption: 'Jogo da pizza de frações em casa',
+      url: svgFoto('Jogo de Frações em Casa', 'Enviado por Ricardo Ferreira (Pai de Lucas)', '#9A5310', '#F4A261',
+        '<circle cx="320" cy="155" r="95" fill="#FFF7EE" stroke="#FFFFFF" stroke-width="6"/><line x1="320" y1="60" x2="320" y2="250" stroke="#9A5310" stroke-width="5"/><line x1="225" y1="155" x2="415" y2="155" stroke="#9A5310" stroke-width="5"/><path d="M320 155 L320 60 A95 95 0 0 1 415 155 Z" fill="#0E7C7B" opacity="0.85"/><text x="355" y="128" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">1/4</text>')
+    },
+    {
+      id: 'att_7', post_id: 'post_5', media_type: 'document',
+      file_name: 'Roteiro_Visual_Escrita_Mariana.docx', mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', file_size: 94500,
+      caption: 'Modelo de roteiro visual (começo, meio e fim)',
+      url: docDataUri('e-DUC - Roteiro Visual de Producao Textual\nAluna: Mariana Alves (4o ano A)\nProfessora: Patricia Nunes\nEtapas: 1. Desenhar o cenario | 2. Listar 5 palavras-chave | 3. Escrever comeco, meio e fim.\n')
+    },
+    {
+      id: 'att_8', post_id: 'post_6', media_type: 'document',
+      file_name: 'Atestado_Medico_Valentina_02dez.pdf', mime_type: 'application/pdf', file_size: 118000,
+      caption: 'Documento privado — visível apenas à família da Valentina, Professora e Gestão',
+      url: docDataUri('DOCUMENTO FICTICIO DE DEMONSTRACAO (e-DUC)\nAtestado medico - Valentina Pires (4o ano B)\nDatas: 30/11/2026 e 02/12/2026.\nEnviado por: Debora Pires (Mae - resp_debora).\n')
+    }
+  ];
+
   return {
     HOJE: HOJE, escola: escola, professoras: professoras, turmas: turmas,
     serieSemanas: serieSemanas, serieDimensoes: serieDimensoes,
     alunos: alunos, registros: registros, fechamentos: fechamentos,
-    dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos
+    dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos,
+    presencas: presencas,
+    responsaveis: responsaveis,
+    alunoResponsaveis: alunoResponsaveis,
+    interacoes: interacoes,
+    posts: posts,
+    postAttachments: postAttachments
   };
 })();

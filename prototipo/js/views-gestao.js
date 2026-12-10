@@ -7,11 +7,13 @@
 
   function gHead(titulo, sub, ativo, extra) {
     return '<div class="g-head"><div><div class="kicker">Perfil Gestão · Marta Azevedo, diretora</div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' +
-      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
+      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
   }
   function hipStrip(passo, hip, txt) {
     return '<div class="hip-strip"><span class="hs-step">' + passo + '</span>' + (hip ? '<span class="hs-hip">' + U.icon('spark', 'ic-xs') + hip + '</span>' : '') + '<span class="hs-txt">' + txt + '</span></div>';
   }
+  E.gestaoHead = gHead;
+  E.hipStrip = hipStrip;
 
   /* Estatísticas consolidadas por turma (4º A e 4º B ao vivo) */
   function turmasStats() {
@@ -96,20 +98,29 @@
       if (!t) return { titulo: 'Turma', body: '<p>Turma não encontrada.</p>' };
       var b = '<a class="back-link" href="#/gestao">' + U.icon('back', 'ic-xs') + 'Painel da gestão</a>';
       b += gHead(t.nome, Q.prof(t.prof).nome + ' · ' + t.alunos + ' alunos · 2026', 'painel');
-      b += '<div class="kpis k3"><div class="kpi-card"><div class="kc-lbl">Registros na semana</div><div class="kc-val">' + t.regSemana + '</div><div class="kc-sub">' + t.comRegistro + ' de ' + t.alunos + ' alunos com registro</div></div>' +
+      var is4B = id === '4B';
+      var freqTurma = is4B ? Q.taxaPresencaTurma('4B') : null;
+      b += '<div class="kpis ' + (is4B ? '' : 'k3') + '"><div class="kpi-card"><div class="kc-lbl">Registros na semana</div><div class="kc-val">' + t.regSemana + '</div><div class="kc-sub">' + t.comRegistro + ' de ' + t.alunos + ' alunos com registro</div></div>' +
         '<div class="kpi-card att"><div class="kc-lbl">Sinais de atenção</div><div class="kc-val">' + t.atencao + '</div><div class="kc-sub">alunos</div></div>' +
-        '<div class="kpi-card"><div class="kc-lbl">Fechamento 3º trimestre</div><div class="kc-val">' + t.fech + '<span class="kpi-of">/' + t.alunos + '</span></div>' + E.charts.barra(t.fech / t.alunos, 'navy') + '</div></div>';
+        '<div class="kpi-card"><div class="kc-lbl">Fechamento 3º trimestre</div><div class="kc-val">' + t.fech + '<span class="kpi-of">/' + t.alunos + '</span></div>' + E.charts.barra(t.fech / t.alunos, 'navy') + '</div>' +
+        (is4B && freqTurma && freqTurma.dias ? '<div class="kpi-card"><div class="kc-lbl">' + U.icon('calendar', 'ic-xs') + 'Frequência na semana</div><div class="kc-val">' + Math.round(freqTurma.taxa * 100) + '%</div><div class="kc-sub">' + U.plural(freqTurma.dias, 'chamada salva', 'chamadas salvas') + '</div>' + E.charts.barra(freqTurma.taxa, freqTurma.taxa < 0.85 ? 'amber' : 'teal') + '</div>' : '') + '</div>';
       if (!t.live) {
         b += '<section class="card"><p>' + U.icon('alert', 'ic-xs') + ' Último registro da turma: <b>' + U.dataBR(t.ultimo) + '</b>.</p><p class="muted">Neste protótipo, a lista de alunos com linha do tempo está disponível apenas para o <a href="#/gestao/turma/4B">4º ano B</a> e o <a href="#/gestao/turma/4A">4º ano A</a>. As demais turmas aparecem só com os números consolidados.</p></section>';
         return { titulo: t.nome, body: b };
       }
-      b += '<section class="card"><div class="card-h"><h3>Alunos</h3><span class="muted sm">clique para abrir a linha do tempo (visão gestão)</span></div><div class="tbl-wrap"><table class="tbl hover"><thead><tr><th>Aluno</th><th class="num">Registros<br>2026</th><th>Último registro</th><th>Sinais de atenção</th><th>Saúde</th>' + (id === '4B' ? '<th>Fechamento</th><th>Dossiê</th>' : '') + '</tr></thead><tbody>';
+      b += '<section class="card"><div class="card-h"><h3>Alunos</h3><span class="muted sm">clique para abrir a linha do tempo (visão gestão)</span></div><div class="tbl-wrap"><table class="tbl hover"><thead><tr><th>Aluno</th><th class="num">Registros<br>2026</th><th>Último registro</th><th>Sinais de atenção</th><th>Saúde</th>' + (is4B ? '<th>Frequência</th><th>Fechamento</th><th>Dossiê</th>' : '') + '</tr></thead><tbody>';
       Q.alunosTurma(id).forEach(function (a) {
         var regs = Q.regsAluno(a.id), r26 = regs.filter(function (r) { return r.data >= '2026'; });
         var s = Q.sinais(a.id);
+        var freqCell = '';
+        if (is4B) {
+          var pa = Q.resumoPresencaAluno(a.id);
+          var pct = Math.round(pa.taxa * 100);
+          freqCell = '<td class="nowrap">' + (pa.dias ? '<b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b>' + (pa.faltas ? ' <span class="muted sm">(' + U.plural(pa.faltas, 'falta', 'faltas') + ')</span>' : '') : '<span class="muted">—</span>') + '</td>';
+        }
         b += '<tr data-act="go" data-href="#/gestao/aluno/' + a.id + '" tabindex="0" role="link"><td><span class="cell-al">' + U.avatar(a, 'sm') + '<b>' + U.esc(a.nome) + '</b></span></td><td class="num">' + r26.length + '</td><td class="nowrap">' + (regs[0] ? U.dataCurta(regs[0].data) + ' · ' + E.DIM[regs[0].dim].nome : '—') + '</td>' +
           '<td>' + (s.length ? '<span class="t-att-txt">' + U.esc(s[0]) + '</span>' : '<span class="muted">—</span>') + '</td><td>' + (a.atencoes.length ? '<span class="mini-chip sens">' + U.icon('lock', 'ic-xs') + 'sensível</span>' : '<span class="muted">—</span>') + '</td>' +
-          (id === '4B' ? '<td>' + ui.status(Q.fechamento(a.id).status) + '</td><td>' + ui.status(Q.dossiePrep(a.id).status) + '</td>' : '') + '</tr>';
+          (is4B ? freqCell + '<td>' + ui.status(Q.fechamento(a.id).status) + '</td><td>' + ui.status(Q.dossiePrep(a.id).status) + '</td>' : '') + '</tr>';
       });
       b += '</tbody></table></div></section>';
       return { titulo: t.nome, body: b };
@@ -136,10 +147,43 @@
       b += '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + Q.turma(a.turma).nome + ' · ' + Q.prof(Q.turma(a.turma).prof).nome + '</p><p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>anos</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (s.length) b += '<div class="card att-signal">' + U.icon('alert') + '<div><b>Sinais de atenção</b>' + s.map(function (x) { return '<p>' + U.esc(x) + '</p>'; }).join('') + '</div></div>';
+      if (a.turma === '4B') {
+        var pa = Q.resumoPresencaAluno(a.id);
+        if (pa.dias) {
+          var pct = Math.round(pa.taxa * 100);
+          b += '<section class="card pres-al-card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência na semana</h3><span class="muted sm">' + U.plural(pa.dias, 'dia', 'dias') + '</span></div>' +
+            '<div class="pres-al-top"><div><b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b></div><span class="muted sm">' + pa.presentes + ' P · ' + pa.faltas + ' F · ' + pa.atrasos + ' A' + (pa.justificadas ? ' · ' + pa.justificadas + ' J' : '') + '</span></div>' +
+            '<div class="pres-hist">' + pa.hist.slice(0, 6).map(function (h) {
+              return '<span class="ph-chip st-' + h.s + '" title="' + U.esc(E.PRES_STATUS[h.s].nome + (h.obs ? ' — ' + h.obs : '')) + '"><span>' + U.dataCurta(h.data) + '</span><b>' + h.s + '</b></span>';
+            }).join('') + '</div></section>';
+        }
+      }
       b += ui.atencoesCard(a, { mascarar: masc });
+      var respsAl = Q.responsaveisDoAluno(a.id);
+      if (respsAl.length) {
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('users') + 'Responsáveis vinculados</h3><span class="muted sm">N:N · ' + respsAl.length + '</span></div>' +
+          '<ul class="resp-audit-list">' + respsAl.map(function (x) {
+            return '<li><b>' + U.esc(x.responsavel.nome) + '</b> <span class="mini-chip">' + U.esc(x.vinculo.parentesco) + '</span>' +
+              '<small><code class="sig-id">' + U.esc(x.responsavel.id) + '</code> · ' + U.esc(x.responsavel.email) + '</small></li>';
+          }).join('') + '</ul></section>';
+      }
       b += ui.funcionaCard(a);
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
-      b += '</div><div class="ga-main"><section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
+      b += '</div><div class="ga-main">';
+      var intsAl = Q.interacoesAluno(a.id);
+      if (intsAl.length) {
+        b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
+          '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
+            var isFam = it.origem === 'responsavel';
+            var autor = isFam
+              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
+            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+          }).join('') + '</div></section>';
+      }
+      b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
       b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section></div></div>';
       return { titulo: a.nome, body: b };
     },
@@ -195,9 +239,10 @@
         '<li>' + U.icon('users') + '<span><b>Acesso por perfil e por turma</b> — cada pessoa vê só o que precisa para o seu papel.</span></li>' +
         '<li>' + U.icon('file') + '<span><b>Direitos do titular</b> — exportação do histórico para os responsáveis e exclusão quando o aluno deixa a escola (prazo de retenção a definir).</span></li></ul></section>';
       b += '</div>';
-      b += '<section class="card"><div class="card-h"><h3>Registro de acessos recentes</h3><span class="muted sm">inclui as ações desta demonstração</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Perfil</th><th>Ação</th><th>Aluno / turma</th></tr></thead><tbody>' +
-        st().acessos.slice(0, 14).map(function (x) {
-          return '<tr class="' + (x.novo ? 'row-new' : '') + (x.negado ? ' row-warn' : '') + '"><td>' + U.dataCurta(x.quando) + ' ' + x.quando.slice(11, 16) + '</td><td>' + U.esc(x.quem) + '</td><td>' + U.esc(x.perfil) + '</td><td>' + (x.sensivel ? '<span class="sens">' + U.icon('lock', 'ic-xs') + '</span> ' : '') + U.esc(x.acao) + '</td><td>' + U.esc(x.alvo) + '</td></tr>';
+      b += '<section class="card"><div class="card-h"><h3>Registro de acessos recentes</h3><span class="muted sm">inclui as ações desta demonstração (professora, gestão e responsáveis)</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Perfil</th><th>Ação</th><th>Aluno / turma</th></tr></thead><tbody>' +
+        st().acessos.slice(0, 20).map(function (x) {
+          var quemHtml = U.esc(x.quem) + (x.responsavel_id ? ' <code class="sig-id">' + U.esc(x.responsavel_id) + '</code>' : '');
+          return '<tr class="' + (x.novo ? 'row-new' : '') + (x.negado ? ' row-warn' : '') + '"><td>' + U.dataCurta(x.quando) + ' ' + x.quando.slice(11, 16) + '</td><td>' + quemHtml + '</td><td>' + U.esc(x.perfil) + '</td><td>' + (x.sensivel ? '<span class="sens">' + U.icon('lock', 'ic-xs') + '</span> ' : '') + U.esc(x.acao) + '</td><td>' + U.esc(x.alvo) + '</td></tr>';
         }).join('') + '</tbody></table></div></section>';
       return { titulo: 'Privacidade e LGPD', body: b };
     }

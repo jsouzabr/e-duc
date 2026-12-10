@@ -5,6 +5,8 @@
 
   var ROTAS = [
     ['turma', /^\/turma$/],
+    ['muralProf', /^\/mural(?:\/([\w-]+))?$/],
+    ['presenca', /^\/presenca(?:\/(\d{4}-\d{2}-\d{2}))?$/],
     ['registrar', /^\/registrar(?:\/([\w-]+))?$/],
     ['lote', /^\/lote$/],
     ['aluno', /^\/aluno\/([\w-]+)$/],
@@ -16,22 +18,32 @@
     ['turma2027', /^\/passagem\/2027$/],
     ['dossie', /^\/dossie\/([\w-]+)$/],
     ['gestao', /^\/gestao$/],
+    ['muralGestao', /^\/gestao\/mural$/],
     ['gTurma', /^\/gestao\/turma\/([\w-]+)$/],
     ['gAluno', /^\/gestao\/aluno\/([\w-]+)$/],
     ['lgpd', /^\/gestao\/lgpd$/],
+    ['portalLogin', /^\/portal\/login$/],
+    ['muralAluno', /^\/portal\/mural$/],
+    ['portalChat', /^\/portal\/chat$/],
+    ['portalFreq', /^\/portal\/frequencia$/],
+    ['portalHome', /^\/portal$/],
     ['teste', /^\/teste$/]
   ];
 
   var PASSOS = ['Registrar', 'Preservar', 'Interpretar', 'Agir'];
   var ROTEIRO = [
     ['#/turma', 'Minha turma'],
+    ['#/mural', 'Mural da turma (postagens)'],
+    ['#/presenca', 'Registro de presença (chamada)'],
     ['#/registrar', 'Registro rápido (3 toques)'],
     ['#/lote', 'Registro em lote'],
     ['#/aluno/lucas', 'Linha do tempo do Lucas'],
     ['#/fechamento/lucas', 'Fechamento e devolutiva'],
     ['#/passagem/preparar/lucas', 'Preparar dossiê (4º B)'],
     ['#/passagem/2027', 'Minha turma de 2027'],
+    ['#/portal/login', 'Sessão Aluno (responsáveis)'],
     ['#/gestao', 'Painel da gestão'],
+    ['#/gestao/mural', 'Mural da escola (gestão)'],
     ['#/gestao/lgpd', 'Privacidade e LGPD'],
     ['#/teste', 'Modo teste (tempos)']
   ];
@@ -55,25 +67,52 @@
       '<div class="pswitch" role="group" aria-label="Perfil">' +
       '<button type="button" data-act="perfil" data-p="prof" class="' + (perfil === 'prof' ? 'on' : '') + '" aria-pressed="' + (perfil === 'prof') + '">' + U.icon('users') + '<span>Professora</span></button>' +
       '<button type="button" data-act="perfil" data-p="gestao" class="' + (perfil === 'gestao' ? 'on' : '') + '" aria-pressed="' + (perfil === 'gestao') + '">' + U.icon('chart') + '<span>Gestão</span></button>' +
+      '<button type="button" data-act="perfil" data-p="aluno" class="' + (perfil === 'aluno' ? 'on' : '') + '" aria-pressed="' + (perfil === 'aluno') + '">' + U.icon('home') + '<span>Aluno</span></button>' +
       '</div>' +
       '<div class="top-right"><span class="school">Colégio Horizonte</span><button type="button" class="btn-ghost sm" data-act="restaurar" title="Apagar o que foi feito nesta demonstração e voltar aos dados originais">' + U.icon('reset') + '<span>Restaurar dados</span></button></div>';
   }
 
   function tabbar(ativo) {
-    var t = [['turma', '#/turma', 'users', 'Turma'], ['registrar', '#/registrar', 'plus', 'Registrar'], ['fechamento', '#/fechamento', 'clip', 'Fechamento'], ['passagem', '#/passagem', 'swap', 'Passagem']];
+    var t = [
+      ['turma', '#/turma', 'users', 'Turma'],
+      ['presenca', '#/presenca', 'calendar', 'Presença'],
+      ['registrar', '#/registrar', 'plus', 'Registrar'],
+      ['fechamento', '#/fechamento', 'clip', 'Fechamento'],
+      ['passagem', '#/passagem', 'swap', 'Passagem']
+    ];
     return t.map(function (x) {
       return '<a href="' + x[1] + '" class="tab' + (x[0] === 'registrar' ? ' tab-main' : '') + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
         '<span class="tab-ic">' + U.icon(x[2]) + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
     }).join('');
   }
 
-  function explain(ex) {
+  function tabbarAluno(ativo) {
+    var ses = E.auth && E.auth.atual();
+    var naoLidos = ses ? E.q.naoLidosComunicados(ses.aluno.id, ses.responsavel.id) : 0;
+    var t = [
+      ['inicio', '#/portal', 'home', 'Início'],
+      ['mural', '#/portal/mural', 'feed', 'Mural'],
+      ['chat', '#/portal/chat', 'msg', 'Chat'],
+      ['freq', '#/portal/frequencia', 'calendar', 'Frequência']
+    ];
+    return t.map(function (x) {
+      var badge = x[0] === 'chat' && naoLidos ? '<i class="tab-badge">' + naoLidos + '</i>' : '';
+      return '<a href="' + x[1] + '" class="tab' + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
+        '<span class="tab-ic">' + U.icon(x[2]) + badge + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
+    }).join('');
+  }
+
+  function explain(ex, perfil) {
     if (!ex) return '';
+    var ses = perfil === 'aluno' && E.auth ? E.auth.atual() : null;
+    var kicker = perfil === 'aluno'
+      ? (ses ? 'Perfil Aluno · ' + U.esc(ses.responsavel.nome) + ' (' + U.esc(ses.vinculo.parentesco) + ')' : 'Perfil Aluno · Acesso exclusivo via Responsáveis')
+      : 'Perfil Professora · Prof.ª Helena Duarte, 4º ano B';
     var h = '<div class="ex-card">';
-    h += '<div class="ex-kicker">Perfil Professora · Prof.ª Helena Duarte, 4º ano B</div>';
+    h += '<div class="ex-kicker">' + kicker + '</div>';
     h += '<ol class="steps">' + PASSOS.map(function (p) { return '<li class="' + (p === ex.passo ? 'on' : '') + '">' + p + '</li>'; }).join('') + '</ol>';
     h += '<h2>' + ex.titulo + '</h2><p>' + ex.texto + '</p>';
-    if (ex.hip) h += '<div class="ex-hip">' + U.icon('spark') + '<span><b>Hipótese em teste — ' + ex.hip[0] + ':</b> ' + ex.hip[1] + '</span></div>';
+    if (ex.hip) h += '<div class="ex-hip">' + U.icon('spark') + '<span><b>' + ex.hip[0] + ':</b> ' + ex.hip[1] + '</span></div>';
     h += '</div><div class="ex-card ex-roteiro"><div class="ex-kicker">Roteiro de demonstração</div><ol>' +
       ROTEIRO.map(function (r) { return '<li><a href="' + r[0] + '">' + r[1] + '</a></li>'; }).join('') + '</ol></div>';
     return h;
@@ -93,13 +132,13 @@
     var out = v.render.apply(v, r.params) || {};
     var stage = document.getElementById('stage');
     var scrollEl;
-    if (perfil === 'prof') {
+    if (perfil === 'prof' || perfil === 'aluno') {
       var prevBody = stage.querySelector('.app-body');
       var prevScroll = prevBody && !mudouRota ? prevBody.scrollTop : 0;
       if (!stage.querySelector('.prof-stage')) {
         stage.innerHTML = '<div class="prof-stage"><aside class="explain" aria-label="Sobre esta tela"></aside>' +
           '<div class="phone"><div class="screen"><div class="statusbar"><span>9:41</span><span class="sb-ic"><i></i><i></i><i></i></span></div>' +
-          '<header class="app-head"></header><main class="app-body" id="main"></main><div class="toast-area"></div><nav class="tabbar" aria-label="Navegação da professora"></nav></div></div></div>';
+          '<header class="app-head"></header><main class="app-body" id="main"></main><div class="toast-area"></div><nav class="tabbar" aria-label="Navegação"></nav></div></div></div>';
       }
       var head = '';
       if (out.back) head += '<a class="hbtn" href="' + out.back + '" aria-label="Voltar">' + U.icon('back') + '</a>';
@@ -110,8 +149,11 @@
       var body = stage.querySelector('.app-body');
       body.innerHTML = out.body;
       body.className = 'app-body' + (out.bodyClass ? ' ' + out.bodyClass : '');
-      stage.querySelector('.tabbar').innerHTML = tabbar(v.tab);
-      stage.querySelector('.explain').innerHTML = explain(out.explain);
+      var nav = stage.querySelector('.tabbar');
+      var esconderNav = perfil === 'aluno' && (v.semTabbar || !(E.auth && E.auth.atual()));
+      nav.className = 'tabbar' + (perfil === 'aluno' ? ' tabbar-4' : '') + (esconderNav ? ' hidden' : '');
+      nav.innerHTML = esconderNav ? '' : (perfil === 'aluno' ? tabbarAluno(v.tab) : tabbar(v.tab));
+      stage.querySelector('.explain').innerHTML = explain(out.explain, perfil);
       body.scrollTop = opt.keepScroll ? prevScroll : 0;
       scrollEl = body;
     } else {
@@ -145,12 +187,16 @@
     perfil: function (el) {
       var p = el.getAttribute('data-p');
       if (p === 'gestao') app.go('#/gestao');
+      else if (p === 'aluno') app.go(E.auth && E.auth.atual() ? '#/portal' : '#/portal/login');
       else { var u = app.ultimoProf && app.ultimoProf.indexOf('#/') === 0 ? app.ultimoProf : '#/turma'; app.go(u.indexOf('#/registrar/') === 0 ? '#/registrar' : u); }
     },
     restaurar: function () {
       if (!window.confirm('Restaurar os dados originais do protótipo?\n\nRegistros, fechamentos, dossiês e tempos feitos nesta demonstração serão apagados.')) return;
       E.store.reset();
       if (E.reg) E.reg.limpar();
+      if (E.pres) E.pres.limpar();
+      if (E.portal) E.portal.limpar();
+      if (E.mural) E.mural.limpar();
       app.render();
       app.toast(U.icon('check') + ' Dados originais restaurados.');
     }
@@ -172,6 +218,12 @@
       var el = e.target.closest('[data-in]');
       if (!el || !app.view || !app.view.input) return;
       var f = app.view.input[el.getAttribute('data-in')];
+      if (f) f.call(app.view, el, e);
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target.closest('[data-chg]');
+      if (!el || !app.view || !app.view.on) return;
+      var f = app.view.on[el.getAttribute('data-chg')];
       if (f) f.call(app.view, el, e);
     });
     document.addEventListener('keydown', function (e) {

@@ -24,6 +24,20 @@
       b += E.charts.barra(nCom / alunos.length, 'teal');
       if (sem) b += '<button type="button" class="alert-line" data-act="soSem">' + U.icon('alert') + '<span><b>' + U.plural(sem, 'aluno ainda sem registro', 'alunos ainda sem registro') + '</b> esta semana</span>' + U.icon('chev') + '</button>';
       b += '</section>';
+      var ph = Q.resumoPresencaDia(S.HOJE, TURMA);
+      var phTxt = ph.salva
+        ? '<b>' + ph.presentes + '/' + ph.total + ' presentes</b>' + (ph.faltas ? ' · ' + U.plural(ph.faltas, 'falta', 'faltas') : '') + (ph.atrasos ? ' · ' + U.plural(ph.atrasos, 'atraso', 'atrasos') : '') + (ph.justificadas ? ' · ' + U.plural(ph.justificadas, 'justificada', 'justificadas') : '')
+        : '<b>Chamada pendente</b> · toque para registrar em segundos';
+      b += '<a class="pres-banner ' + (ph.salva ? 'ok' : 'pend') + '" href="#/presenca">' +
+        '<span class="pb-ic">' + U.icon('calendar') + '</span>' +
+        '<span class="pb-txt"><small>Presença de hoje (' + U.dataDia(S.HOJE) + ')</small><span>' + phTxt + '</span></span>' +
+        U.icon('chev', 'chev') + '</a>';
+      var postsProf = Q.postsVisiveis({ role: 'professora', id: 'helena' });
+      var postsFam = postsProf.filter(function (p) { return p.author_role === 'responsavel'; }).length;
+      b += '<a class="pres-banner ok mural-banner" href="#/mural">' +
+        '<span class="pb-ic">' + U.icon('feed') + '</span>' +
+        '<span class="pb-txt"><small>Mural da turma (fotos, vídeos e documentos)</small><span><b>' + U.plural(postsProf.length, 'postagem', 'postagens') + '</b>' + (postsFam ? ' · ' + U.plural(postsFam, 'enviada por responsável', 'enviadas por responsáveis') : '') + '</span></span>' +
+        U.icon('chev', 'chev') + '</a>';
       b += '<div class="qa"><a class="btn primary" href="#/registrar">' + U.icon('plus') + 'Registro rápido</a><a class="btn" href="#/lote">' + U.icon('layers') + 'Registro em lote</a></div>';
       b += '<div class="search">' + U.icon('search') + '<input type="search" data-in="busca" placeholder="Buscar aluno" aria-label="Buscar aluno" value="' + U.esc(turmaUI.busca) + '"></div>';
       b += '<div class="seg" role="group" aria-label="Filtro"><button type="button" data-act="filtroTurma" data-f="todos" class="' + (turmaUI.filtro === 'todos' ? 'on' : '') + '">Todos (' + alunos.length + ')</button>' +
@@ -35,7 +49,11 @@
         var dot = semReg ? '<i class="dot-att" title="Sem registro esta semana"></i>' : '';
         var sub = semReg ? '<span class="t-att-txt">Sem registro esta semana</span>' + (ult ? ' · último ' + U.dataCurta(ult.data) : '') :
           'Último: ' + U.dataCurta(ult.data) + ' · ' + E.DIM[ult.dim].nome;
-        var badges = (a.atencoes.length ? '<span class="mini-badge sens" title="Atenção de saúde">' + U.icon('cross', 'ic-xs') + '</span>' : '') +
+        var stHoje = ph.salva ? Q.statusPresenca(S.HOJE, a.id).s : 'P';
+        var pTag = stHoje === 'F' ? '<span class="pres-pill st-F" title="Falta hoje">Falta</span>'
+          : (stHoje === 'A' ? '<span class="pres-pill st-A" title="Atraso hoje">Atraso</span>'
+          : (stHoje === 'J' ? '<span class="pres-pill st-J" title="Falta justificada hoje">Justif.</span>' : ''));
+        var badges = pTag + (a.atencoes.length ? '<span class="mini-badge sens" title="Atenção de saúde">' + U.icon('cross', 'ic-xs') + '</span>' : '') +
           (Q.sinais(a.id).length ? '<span class="mini-badge att" title="Sinais de atenção">' + U.icon('alert', 'ic-xs') + '</span>' : '');
         b += '<li class="arow" data-nome="' + U.esc(a.nome.toLowerCase()) + '" data-sem="' + (semReg ? 1 : 0) + '">' +
           '<a class="arow-main" href="#/aluno/' + a.id + '">' + U.avatar(a, '', dot) + '<span class="arow-txt"><b>' + U.esc(a.nome) + '</b><small>' + sub + '</small></span>' + badges + '</a>' +
@@ -236,7 +254,17 @@
 
   /* ================= 3. Registro em lote ================= */
   var LS = null;
-  function novoLote() { return { atividade: 'Atividade em grupo', dim: 'com', marc: 'colaborou', exc: {}, excMarc: 'desatenção', t0: performance.now(), taps: 0, feito: null }; }
+  function novoLote() {
+    var exc = {};
+    var pHoje = Q.presencaDia(S.HOJE);
+    if (pHoje && pHoje.salva && pHoje.registros) {
+      Object.keys(pHoje.registros).forEach(function (id) {
+        var s = pHoje.registros[id] && pHoje.registros[id].s;
+        if (s === 'F' || s === 'J') exc[id] = 'aus';
+      });
+    }
+    return { atividade: 'Atividade em grupo', dim: 'com', marc: 'colaborou', exc: exc, excMarc: 'desatenção', t0: performance.now(), taps: 0, feito: null };
+  }
   var EXC_PADRAO = { apr: 'dificuldade', com: 'desatenção', soc: 'ansioso' };
   V.lote = {
     perfil: 'prof', tab: 'registrar',
@@ -313,30 +341,70 @@
   };
 
   /* ================= 4. Aluno · linha do tempo ================= */
-  var tlFiltro = { id: null, f: 'todas' };
+  var tlFiltro = { id: null, f: 'todas', respTexto: '' };
   V.aluno = {
     perfil: 'prof', tab: 'turma',
     render: function (id) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno não encontrado', back: '#/turma', body: '<p class="empty">Aluno não encontrado.</p>' };
-      if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas' };
+      if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas', respTexto: '' };
       var regs = Q.regsAluno(id);
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var minha = a.turma === TURMA;
       var b = '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
         '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>' + (a.hist.length > 1 ? 'anos' : 'ano') + '</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
-      if (minha) b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
-      else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+      if (minha) {
+        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
+        b += '<a class="btn ghost block" style="margin-top:0;margin-bottom:12px" href="#/mural/' + a.id + '">' + U.icon('feed') + 'Abrir mural privado de ' + U.esc(U.primeiro(a.nome)) + '</a>';
+      } else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
       b += ui.atencoesCard(a);
+      if (minha) {
+        var pa = Q.resumoPresencaAluno(a.id);
+        if (pa.dias) {
+          var pct = Math.round(pa.taxa * 100);
+          b += '<section class="card pres-al-card"><div class="card-h"><h3>' + U.icon('calendar') + 'Frequência</h3><a class="link sm" href="#/presenca">Abrir chamada</a></div>' +
+            '<div class="pres-al-top"><div><b class="' + (pct < 80 ? 't-att-txt' : '') + '">' + pct + '%</b><span class="muted sm"> em ' + U.plural(pa.dias, 'dia registrado', 'dias registrados') + '</span></div>' +
+            '<span class="muted sm">' + pa.presentes + ' P · ' + pa.faltas + ' F · ' + pa.atrasos + ' A' + (pa.justificadas ? ' · ' + pa.justificadas + ' J' : '') + '</span></div>' +
+            '<div class="pres-hist">' + pa.hist.slice(0, 6).map(function (h) {
+              return '<a class="ph-chip st-' + h.s + '" href="#/presenca/' + h.data + '" title="' + U.esc(E.PRES_STATUS[h.s].nome + (h.obs ? ' — ' + h.obs : '')) + '"><span>' + U.dataCurta(h.data) + '</span><b>' + h.s + '</b></a>';
+            }).join('') + '</div></section>';
+        }
+      }
       b += ui.funcionaCard(a);
+      var respsAl = Q.responsaveisDoAluno(a.id);
+      var intsAl = Q.interacoesAluno(a.id);
+      if (respsAl.length || intsAl.length) {
+        b += '<section class="card fam-audit"><div class="card-h"><h3>' + U.icon('msg') + 'Interações da família</h3><span class="muted sm">' + U.plural(respsAl.length, 'responsável', 'responsáveis') + '</span></div>';
+        if (respsAl.length) {
+          b += '<div class="chips wrap" style="margin-bottom:10px">' + respsAl.map(function (x) {
+            return '<span class="mini-chip">' + U.icon('user', 'ic-xs') + '<b>' + U.esc(x.responsavel.nome) + '</b> · ' + U.esc(x.vinculo.parentesco) + ' <code class="sig-id">' + U.esc(x.responsavel.id) + '</code></span>';
+          }).join('') + '</div>';
+        }
+        if (intsAl.length) {
+          b += '<div class="audit-feed">' + intsAl.slice().reverse().slice(0, 5).map(function (it) {
+            var isFam = it.origem === 'responsavel';
+            var autor = isFam
+              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> (' + U.esc(it.parentesco) + ') <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · <span class="t-ok-txt">lido por ' + it.lido_por.map(function (l) { return U.esc(l.nome) + ' (' + U.esc(l.parentesco) + ')'; }).join(', ') + '</span>' : (it.tipo === 'comunicado' ? ' · <span class="muted">ainda não lido</span>' : ''));
+            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+          }).join('') + '</div>';
+        }
+        if (minha) {
+          b += '<div class="prof-reply"><input type="text" class="pres-obs-inp" data-in="profRespTxt" maxlength="280" placeholder="Responder à família pelo canal auditado..." value="' + U.esc(tlFiltro.respTexto) + '">' +
+            '<button type="button" class="btn sm primary" data-act="profRespEnviar">' + U.icon('send', 'ic-xs') + 'Enviar</button></div>';
+        }
+        b += '</section>';
+      }
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3><span class="muted sm">por trimestre</span></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
       b += '<h3 class="sec-title">Linha do tempo</h3>';
       b += '<div id="tlFiltros">' + ui.filtros(regs, tlFiltro.f) + '</div>';
       b += '<div id="tlList">' + ui.timelineLista(a, regs, tlFiltro.f) + '</div>';
       return {
         titulo: U.esc(a.nome), sub: 'Linha do tempo · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
-        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A ficha de atenções (como a alergia do Lucas) é digital e acompanha o aluno — antes ficava numa pasta física.' }
+        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A seção <b>Interações da família</b> mostra exatamente qual responsável (nome, parentesco e ID) enviou cada mensagem ou leu cada comunicado.' }
       };
     },
     on: {
@@ -346,7 +414,17 @@
         document.getElementById('tlFiltros').innerHTML = ui.filtros(regs, tlFiltro.f);
         document.getElementById('tlList').innerHTML = ui.timelineLista(a, regs, tlFiltro.f);
       },
-      startFlow: function (el) { E.reg.start(el.getAttribute('data-id')); }
+      startFlow: function (el) { E.reg.start(el.getAttribute('data-id')); },
+      profRespEnviar: function () {
+        var r = E.auth.enviarDaEscola(tlFiltro.id, 'mensagem', null, tlFiltro.respTexto, 'helena');
+        if (!r.ok) { E.app.toast(U.icon('alert') + ' Escreva uma mensagem para enviar.'); return; }
+        tlFiltro.respTexto = '';
+        E.app.toast(U.icon('check') + ' Mensagem enviada aos responsáveis vinculados.');
+        E.app.render({ keepScroll: true });
+      }
+    },
+    input: {
+      profRespTxt: function (el) { tlFiltro.respTexto = el.value; }
     }
   };
 
@@ -586,6 +664,236 @@
         E.store.logAcesso('Leu o dossiê de passagem', Q.aluno(id).nome, !!dossieDe(id).saude, 'Prof.ª Helena Duarte', 'Professora');
         E.app.toast(U.icon('check') + ' Dossiê marcado como lido.');
         E.app.render({ keepScroll: true });
+      }
+    }
+  };
+
+  /* ================= 7. Registro de presença (chamada) ================= */
+  var presUI = { data: S.HOJE, filtro: 'todos', busca: '', drafts: {}, dirty: {}, expand: {} };
+  E.pres = {
+    limpar: function () { presUI = { data: S.HOJE, filtro: 'todos', busca: '', drafts: {}, dirty: {}, expand: {} }; }
+  };
+  var PRES_SUG = {
+    F: ['Sem aviso', 'Família avisou'],
+    A: ['Chegou após 8h15', 'Trânsito'],
+    J: ['Atestado / médico', 'Compromisso familiar']
+  };
+  function presDraft(iso) {
+    if (!presUI.drafts[iso]) {
+      var d = Q.presencaDia(iso);
+      presUI.drafts[iso] = U.clone(d.registros || {});
+    }
+    return presUI.drafts[iso];
+  }
+  function presItem(iso, id) {
+    var r = presDraft(iso)[id];
+    return r ? { s: r.s || 'P', obs: r.obs || '' } : { s: 'P', obs: '' };
+  }
+  function presCounts(iso, alunos) {
+    var p = 0, f = 0, a = 0, j = 0;
+    alunos.forEach(function (x) {
+      var s = presItem(iso, x.id).s;
+      if (s === 'F') f++;
+      else if (s === 'A') a++;
+      else if (s === 'J') j++;
+      else p++;
+    });
+    return { total: alunos.length, p: p, f: f, a: a, j: j, exc: f + a + j, taxa: alunos.length ? (p + a) / alunos.length : 1 };
+  }
+  function aplicarFiltroPresenca() {
+    var q = presUI.busca.trim().toLowerCase(), n = 0;
+    document.querySelectorAll('#presList .pres-item').forEach(function (li) {
+      var ok = (!q || li.getAttribute('data-nome').indexOf(q) >= 0) && (presUI.filtro === 'todos' || li.getAttribute('data-exc') === '1');
+      li.classList.toggle('hidden', !ok);
+      if (ok) n++;
+    });
+    var e = document.getElementById('presEmpty');
+    if (e) e.classList.toggle('hidden', n > 0);
+  }
+
+  V.presenca = {
+    perfil: 'prof', tab: 'presenca',
+    render: function (dataParam) {
+      if (dataParam) presUI.data = dataParam;
+      var iso = presUI.data || S.HOJE;
+      var alunos = Q.alunosTurma(TURMA);
+      var diaSalvo = Q.presencaDia(iso);
+      var cnt = presCounts(iso, alunos);
+      var dirty = !!presUI.dirty[iso];
+      var dias = Q.diasPresenca();
+      if (dias.indexOf(iso) < 0) dias = dias.concat([iso]).sort();
+
+      var b = '';
+      // Seletor de data (chips da semana + seletor livre)
+      b += '<div class="pres-dates"><div class="chips scroll-x" role="group" aria-label="Escolher data da chamada">';
+      dias.forEach(function (d) {
+        var info = Q.presencaDia(d);
+        var isHoje = d === S.HOJE;
+        var dt = U.parse(d);
+        var ds = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dt.getDay()];
+        b += '<button type="button" class="pday' + (d === iso ? ' on' : '') + (info.salva ? ' saved' : '') + '" data-act="presDia" data-d="' + d + '" aria-pressed="' + (d === iso) + '">' +
+          '<small>' + (isHoje ? 'hoje' : ds) + '</small><b>' + U.dataCurta(d) + '</b>' +
+          '<i class="pday-dot" title="' + (info.salva ? 'Chamada salva' : 'Chamada pendente') + '"></i></button>';
+      });
+      b += '<label class="pday pday-pick" title="Escolher outra data">' + U.icon('calendar', 'ic-xs') + '<small>outra</small><input type="date" value="' + iso + '" data-chg="presPick" aria-label="Escolher outra data"></label>';
+      b += '</div></div>';
+
+      // Cartão resumo do dia
+      var pct = Math.round(cnt.taxa * 100);
+      var stBadge = dirty
+        ? '<span class="status s-rev">Alterado</span>'
+        : (diaSalvo.salva ? '<span class="status s-ok">Salva' + (diaSalvo.hora ? ' · ' + diaSalvo.hora : '') + '</span>' : '<span class="status s-pend">Pendente</span>');
+      b += '<section class="card sum pres-sum">';
+      b += '<div class="sum-row"><div><div class="kpi">' + cnt.p + '<span class="kpi-of">/' + cnt.total + '</span></div><div class="kpi-lbl">presentes · ' + U.dataDia(iso) + '</div></div>' +
+        '<div class="sum-side">' + stBadge + '<div class="muted sm" style="margin-top:4px">' + pct + '% de frequência</div></div></div>';
+      b += E.charts.barra(cnt.taxa, cnt.taxa < 0.85 ? 'amber' : 'teal');
+      b += '<div class="pres-kpis">' +
+        '<span class="pk st-P"><b>' + cnt.p + '</b> presentes</span>' +
+        '<span class="pk st-F"><b>' + cnt.f + '</b> ' + (cnt.f === 1 ? 'falta' : 'faltas') + '</span>' +
+        '<span class="pk st-A"><b>' + cnt.a + '</b> ' + (cnt.a === 1 ? 'atraso' : 'atrasos') + '</span>' +
+        '<span class="pk st-J"><b>' + cnt.j + '</b> ' + (cnt.j === 1 ? 'justif.' : 'justif.') + '</span>' +
+        '</div></section>';
+
+      // Busca, filtro e ação rápida "todos presentes"
+      b += '<div class="search">' + U.icon('search') + '<input type="search" data-in="presBusca" placeholder="Buscar aluno na chamada" aria-label="Buscar aluno na chamada" value="' + U.esc(presUI.busca) + '"></div>';
+      b += '<div class="seg" role="group" aria-label="Filtrar chamada">' +
+        '<button type="button" data-act="presFiltro" data-f="todos" class="' + (presUI.filtro === 'todos' ? 'on' : '') + '">Todos (' + cnt.total + ')</button>' +
+        '<button type="button" data-act="presFiltro" data-f="exc" class="' + (presUI.filtro === 'exc' ? 'on' : '') + '">Faltas e atrasos (' + cnt.exc + ')</button></div>';
+      b += '<div class="pres-tools"><span class="muted sm">Todos começam como <b>P</b> (presente). Toque só nas exceções.</span>' +
+        (cnt.exc ? '<button type="button" class="link sm" data-act="todosP">Todos presentes</button>' : '') + '</div>';
+
+      // Lista de chamada
+      b += '<ul class="pres-list" id="presList">';
+      alunos.forEach(function (a) {
+        var it = presItem(iso, a.id);
+        var isExc = it.s !== 'P';
+        var hist = Q.resumoPresencaAluno(a.id);
+        var avisoFaltas = hist.faltas >= 2 ? '<span class="pres-warn">' + U.plural(hist.faltas, 'falta', 'faltas') + ' na semana</span>' : '';
+        b += '<li class="pres-item st-' + it.s + '" data-nome="' + U.esc(a.nome.toLowerCase()) + '" data-exc="' + (isExc ? 1 : 0) + '">';
+        b += '<div class="pres-row">';
+        b += '<a class="pres-al" href="#/aluno/' + a.id + '">' + U.avatar(a, 'sm') + '<span class="pres-txt"><b>' + U.esc(a.nome) + '</b>' + (avisoFaltas || '<small>' + E.PRES_STATUS[it.s].nome + (it.obs ? ' · ' + U.esc(it.obs) : '') + '</small>') + '</span></a>';
+        b += '<div class="pres-btns" role="group" aria-label="Presença de ' + U.esc(a.nome) + '">';
+        ['P', 'F', 'A', 'J'].forEach(function (k) {
+          var on = it.s === k;
+          b += '<button type="button" class="pbtn pbtn-' + k + (on ? ' on' : '') + '" data-act="setPres" data-id="' + a.id + '" data-s="' + k + '" aria-pressed="' + on + '" title="' + E.PRES_STATUS[k].nome + '">' + k + '</button>';
+        });
+        b += '</div></div>';
+        if (isExc) {
+          var sugs = PRES_SUG[it.s] || [];
+          b += '<div class="pres-obs">';
+          b += '<div class="chips wrap">' + sugs.map(function (t) {
+            return '<button type="button" class="fchip sm' + (it.obs === t ? ' on' : '') + '" data-act="presSug" data-id="' + a.id + '" data-t="' + U.esc(t) + '">' + U.esc(t) + '</button>';
+          }).join('') + '</div>';
+          b += '<input type="text" class="pres-obs-inp" data-in="presObs" data-id="' + a.id + '" maxlength="120" placeholder="Observação opcional (ex.: aviso da família)" value="' + U.esc(it.obs) + '">';
+          b += '</div>';
+        }
+        b += '</li>';
+      });
+      b += '</ul><p class="empty hidden" id="presEmpty">Nenhum aluno neste filtro.</p>';
+
+      // Legenda compacta
+      b += '<p class="pres-leg"><b>P</b> Presente · <b>F</b> Falta · <b>A</b> Atraso · <b>J</b> Falta justificada</p>';
+
+      // Barra fixa de salvamento
+      var resumoBarra = cnt.exc
+        ? (cnt.f ? U.plural(cnt.f, 'falta', 'faltas') : '') +
+          (cnt.f && (cnt.a || cnt.j) ? ' · ' : '') +
+          (cnt.a ? U.plural(cnt.a, 'atraso', 'atrasos') : '') +
+          (cnt.a && cnt.j ? ' · ' : '') +
+          (cnt.j ? U.plural(cnt.j, 'justificada', 'justificadas') : '')
+        : 'Todos os ' + cnt.total + ' alunos presentes';
+      var btnTxt = diaSalvo.salva ? (dirty ? 'Salvar alterações' : 'Chamada salva') : 'Salvar chamada';
+      b += '<div class="sticky-save"><div><b>' + cnt.p + ' de ' + cnt.total + ' presentes</b><small>' + resumoBarra + '</small></div>' +
+        '<button type="button" class="btn primary" data-act="salvarPres">' + U.icon('check') + btnTxt + '</button></div>';
+
+      return {
+        titulo: 'Presença', sub: '4º ano B · ' + U.dataDia(iso), body: b, bodyClass: 'has-sticky',
+        explain: {
+          passo: 'Registrar',
+          hip: ['H1 (crítica)', 'a chamada cabe no início da aula quando todos começam presentes e a professora toca apenas nas exceções.'],
+          titulo: 'Registro de presença (chamada)',
+          texto: 'Todos os 24 alunos começam marcados como <b>Presente (P)</b>. Toque em <b>F</b> (falta), <b>A</b> (atraso) ou <b>J</b> (justificada) só para quem fugiu do padrão. Os ausentes do dia já aparecem marcados no <b>Registro em lote</b> e alimentam o painel da gestão.'
+        }
+      };
+    },
+    mount: function () { aplicarFiltroPresenca(); },
+    on: {
+      presDia: function (el) {
+        presUI.data = el.getAttribute('data-d');
+        E.app.go('#/presenca/' + presUI.data);
+      },
+      presPick: function (el) {
+        if (!el.value) return;
+        presUI.data = el.value;
+        E.app.go('#/presenca/' + presUI.data);
+      },
+      presFiltro: function (el) {
+        presUI.filtro = el.getAttribute('data-f');
+        document.querySelectorAll('.seg button').forEach(function (btn) { btn.classList.toggle('on', btn === el); });
+        aplicarFiltroPresenca();
+      },
+      setPres: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var s = el.getAttribute('data-s');
+        var dr = presDraft(iso);
+        if (s === 'P') {
+          delete dr[id];
+        } else {
+          var prevObs = dr[id] && dr[id].obs ? dr[id].obs : '';
+          dr[id] = { s: s, obs: prevObs };
+        }
+        presUI.dirty[iso] = true;
+        E.app.render({ keepScroll: true });
+      },
+      presSug: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var txt = el.getAttribute('data-t');
+        var dr = presDraft(iso);
+        if (dr[id]) {
+          dr[id].obs = dr[id].obs === txt ? '' : txt;
+          presUI.dirty[iso] = true;
+          E.app.render({ keepScroll: true });
+        }
+      },
+      todosP: function () {
+        var iso = presUI.data || S.HOJE;
+        presUI.drafts[iso] = {};
+        presUI.dirty[iso] = true;
+        E.app.render({ keepScroll: true });
+      },
+      salvarPres: function () {
+        var iso = presUI.data || S.HOJE;
+        var alunos = Q.alunosTurma(TURMA);
+        var dr = presDraft(iso);
+        var limpo = {};
+        Object.keys(dr).forEach(function (id) {
+          if (dr[id] && dr[id].s && dr[id].s !== 'P') {
+            limpo[id] = { s: dr[id].s, obs: (dr[id].obs || '').trim() };
+          }
+        });
+        st().presencas = st().presencas || {};
+        st().presencas[iso] = { salva: true, hora: U.agoraHora(), registros: limpo };
+        presUI.drafts[iso] = U.clone(limpo);
+        presUI.dirty[iso] = false;
+        save();
+        var cnt = presCounts(iso, alunos);
+        var det = cnt.exc ? (cnt.p + ' presentes' + (cnt.f ? ', ' + U.plural(cnt.f, 'falta', 'faltas') : '') + (cnt.a ? ', ' + U.plural(cnt.a, 'atraso', 'atrasos') : '') + (cnt.j ? ', ' + U.plural(cnt.j, 'justificada', 'justificadas') : '')) : 'todos presentes';
+        E.app.toast(U.icon('check') + ' Chamada de ' + U.dataCurta(iso) + ' salva (' + det + ').');
+        E.app.render({ keepScroll: true });
+      }
+    },
+    input: {
+      presBusca: function (el) { presUI.busca = el.value; aplicarFiltroPresenca(); },
+      presObs: function (el) {
+        var iso = presUI.data || S.HOJE;
+        var id = el.getAttribute('data-id');
+        var dr = presDraft(iso);
+        if (dr[id]) {
+          dr[id].obs = el.value;
+          presUI.dirty[iso] = true;
+        }
       }
     }
   };

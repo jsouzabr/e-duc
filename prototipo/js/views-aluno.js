@@ -182,7 +182,6 @@
       var ints = Q.interacoesAluno(al.id);
       var naoLidos = Q.naoLidosComunicados(al.id, resp.id);
       var pa = al.turma === '4B' ? Q.resumoPresencaAluno(al.id) : null;
-      var fech = al.turma === '4B' ? Q.fechamento(al.id) : null;
 
       var b = portalBanner(ses);
 
@@ -208,6 +207,14 @@
         '<span class="pb-ic">' + U.icon('feed') + '</span>' +
         '<span class="pb-txt"><small>Mural de postagens (fotos, vídeos e docs)</small><span><b>' + U.plural(postsVis.length, 'postagem visível', 'postagens visíveis') + '</b>' + (privAl ? ' · ' + U.plural(privAl, 'privada de ' + U.primeiro(al.nome), 'privadas de ' + U.primeiro(al.nome)) : '') + '</span></span>' +
         U.icon('chev', 'chev') + '</a>';
+
+      // Acesso rápido ao Boletim Escolar (BNCC Fundamental I)
+      var bolResumo = E.notas.boletimAluno(al.id);
+      b += '<a class="pres-banner ' + (bolResumo.disciplinasAbaixo ? 'pend' : 'ok') + '" href="#/portal/notas">' +
+        '<span class="pb-ic">' + U.icon('grade') + '</span>' +
+        '<span class="pb-txt"><small>Notas e Boletim · Ensino Fundamental I</small><span><b>Média geral ' + E.notas.formatNota(bolResumo.mediaGeral) + '</b>' +
+        (bolResumo.disciplinasAbaixo ? ' · ' + U.plural(bolResumo.disciplinasAbaixo, 'disciplina abaixo da média', 'disciplinas abaixo da média') : ' · todas as disciplinas na média') +
+        '</span></span>' + U.icon('chev', 'chev') + '</a>';
 
       // Resumo de frequência (para 4º B)
       if (pa && pa.dias) {
@@ -237,13 +244,16 @@
         '<div class="row2"><button type="button" class="btn primary" data-act="enviarHome">' + U.icon('send') + 'Enviar</button><a class="btn ghost" href="#/portal/chat">' + U.icon('msg') + 'Abrir chat</a></div>' +
         '</div></section>';
 
-      // Devolutiva do trimestre (quando concluída pela professora)
-      if (fech && fech.status === 'concluido') {
-        var textoDev = fech.devolutiva || E.sintese.devolutiva(al.id);
-        b += '<section class="card"><div class="card-h"><h3>' + U.icon('clip') + 'Devolutiva do 3º trimestre</h3><span class="status s-ok">Disponível</span></div>' +
-          '<p class="muted sm">Enviada por Prof.ª Helena Duarte em ' + U.dataBR(fech.data) + '. Dados sensíveis de saúde não são expostos em relatórios.</p>' +
-          '<details class="used"><summary>Ler devolutiva completa</summary><div class="dev-read">' + U.esc(textoDev).replace(/\n/g, '<br>') + '</div></details></section>';
-      }
+      // Atalho do Fechamento do 3º trimestre (vinculado ao aluno ativo)
+      var fechRec = E.fechamento.get(al.id);
+      var jaCiente = (fechRec.ciencia_por || []).some(function (c) { return c.responsavel_id === resp.id; });
+      b += '<a class="pres-banner ' + (fechRec.status === 'concluido' ? (jaCiente ? 'ok' : 'pend') : 'mural-banner') + '" href="#/portal/fechamento">' +
+        '<span class="pb-ic">' + U.icon('clip') + '</span>' +
+        '<span class="pb-txt"><small>Fechamento · ' + U.esc(S.escola.trimestre.nome) + '</small><span>' +
+        (fechRec.status === 'concluido'
+          ? (jaCiente ? '<b>Publicado · ciência confirmada</b>' : '<b>Relatório disponível · toque para ler e confirmar ciência</b>')
+          : '<b>Em elaboração pela professora</b> · prazo 18/12') +
+        '</span></span>' + U.icon('chev', 'chev') + '</a>';
 
       return {
         titulo: U.esc(al.nome),
@@ -431,6 +441,47 @@
       portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
       portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
     },
+    input: {
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+
+  /* ================= 5. Fechamento (visão do responsável — somente leitura + ciência auditada) ================= */
+  var fechRespHandlers = E.fechamentoUI.handlers(function () {
+    var ses = E.auth.atual();
+    return { alunoId: ses ? ses.aluno.id : null, role: 'responsavel' };
+  });
+
+  V.portalFechamento = {
+    perfil: 'aluno', tab: 'fechamento',
+    render: function () {
+      var ses = exigirSessao();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+
+      var b = portalBanner(ses);
+      b += E.fechamentoUI.render(al.id, { role: 'responsavel', ses: ses, canEdit: false });
+
+      return {
+        titulo: 'Fechamento',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Interpretar',
+          hip: ['Somente leitura + Auditoria', 'o responsável consulta o fechamento consolidado do aluno ativo e confirma ciência com registro de ID e vínculo.'],
+          titulo: 'Fechamento na Sessão Aluno',
+          texto: 'Os dados carregam automaticamente para o <b>aluno selecionado</b>. Se <b>Cláudia</b> alternar entre <b>Lucas</b> e <b>Mariana</b>, o fechamento troca na hora sem precisar selecionar aluno. Ao confirmar ciência, a escola vê exatamente qual responsável visualizou.'
+        }
+      };
+    },
+    on: Object.assign({
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    }, fechRespHandlers.on),
     input: {
       plEmail: function (el) { V.portalLogin.input.plEmail(el); },
       plPin: function (el) { V.portalLogin.input.plPin(el); }

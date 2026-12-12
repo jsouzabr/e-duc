@@ -7,7 +7,7 @@
   <!-- Arquivo gerado por build_single.py — edite os fontes em prototipo/ -->
   <meta name="description" content="Protótipo navegável do e-DUC, plataforma de gestão do desenvolvimento do aluno. Dados fictícios.">
   <meta name="theme-color" content="#14213D">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E7C7B'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3Ee%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="/assets/aistudio/image_310c95bf.png">
   <!-- Fonte opcional: sem internet, o protótipo usa as fontes do sistema -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,7 @@
   --muted: #586274;
   --r: 14px;
   --shadow: 0 1px 2px rgba(20, 33, 61, .05), 0 6px 18px rgba(20, 33, 61, .05);
-  --top: 56px;
+  --top: 68px;
   --foot: 30px;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -67,19 +67,38 @@ h1, h2, h3 { line-height: 1.25; }
   position: sticky; top: 0; z-index: 40; height: var(--top); background: var(--white); border-bottom: 1px solid var(--line);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 20px;
 }
-.brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.logo { white-space: nowrap; font-size: 23px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
-.logo span { color: var(--teal); }
-.tagline { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pswitch { display: flex; gap: 4px; padding: 4px; background: var(--gray-l); border-radius: 12px; }
-.pswitch button {
-  display: flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 7px 16px; border-radius: 9px;
-  font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; color: inherit; }
+.brand-logo-wrap {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 112px; height: 42px; overflow: hidden; flex: none;
 }
-.pswitch button.on { background: var(--white); color: var(--navy); box-shadow: 0 1px 3px rgba(20, 33, 61, .12); }
-.pswitch button.on .ic { color: var(--teal); }
-.top-right { justify-self: end; display: flex; align-items: center; gap: 14px; }
+.brand-logo { width: 122px; height: auto; display: block; pointer-events: none; }
+.tagline { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-spacer { min-width: 0; }
+.top-session {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 5px 12px 5px 6px; background: var(--gray-l); border: 1px solid var(--line); border-radius: 12px;
+  min-width: 0;
+}
+.ts-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.ts-badge.ts-prof { background: var(--teal-l); color: var(--teal-d); }
+.ts-badge.ts-aluno { background: var(--indigo-l); color: var(--navy-2); }
+.ts-badge.ts-gestao { background: var(--navy); color: #fff; }
+.ts-user { min-width: 0; line-height: 1.2; }
+.ts-user b { display: block; font-size: 13px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.ts-user small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.top-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
 .school { font-size: 13px; color: var(--muted); }
+.btn-logout {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1.5px solid rgba(20, 33, 61, .18); background: var(--white); border-radius: 10px;
+  padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--navy);
+  cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.btn-logout:hover { background: var(--red-l); border-color: rgba(196, 59, 59, .35); color: var(--red-d); }
 .btn-ghost {
   display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--white); border-radius: 10px;
   padding: 6px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer;
@@ -661,6 +680,42 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
 .banner.sens { background: var(--red-l); color: #7E2232; }
 .banner.sens .ic { color: var(--red-d); }
 
+/* abas internas do perfil do aluno e fechamento aninhado */
+.subtabs {
+  display: flex; gap: 4px; padding: 4px; background: var(--gray-l); border-radius: 12px; margin: 0 0 12px;
+}
+.subtabs a {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted);
+  text-decoration: none; white-space: nowrap; transition: background .15s, color .15s;
+}
+.subtabs a:hover { color: var(--navy); }
+.subtabs a.on { background: var(--white); color: var(--navy); box-shadow: 0 1px 3px rgba(20, 33, 61, .12); }
+.subtabs a.on .ic { color: var(--teal); }
+.subtabs.wide-subtabs { display: inline-flex; margin: 0 0 16px; }
+.subtabs.wide-subtabs a { flex: none; padding: 9px 16px; font-size: 13.5px; }
+.st-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--gray); }
+.st-dot.st-concluido { background: var(--teal); }
+.st-dot.st-revisao { background: var(--amber); }
+.st-dot.st-pendente { background: var(--neutral); }
+
+.fech-kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+}
+.fech-kpis > div { background: var(--gray-l); border-radius: 10px; padding: 9px 10px; }
+.fech-kpis small { display: block; font-size: 11px; color: var(--muted); line-height: 1.25; }
+.fech-kpis b { display: block; font-size: 15px; margin-top: 2px; color: var(--navy); }
+.fech-pending { display: flex; gap: 12px; align-items: flex-start; background: #FAFBFD; }
+.fp-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--indigo-l); color: var(--navy-2); display: flex; align-items: center; justify-content: center; flex: none; }
+.fech-pending h3 { margin: 0 0 4px; font-size: 15px; }
+.fech-pending p { margin: 0; line-height: 1.45; }
+.dev-read-box {
+  background: #F4FAF9; border: 1px solid #D3E6E4; border-radius: 12px; padding: 14px;
+  font-size: 14.5px; line-height: 1.6; color: var(--navy);
+}
+.fech-actions { margin: 0 0 12px; }
+.fech-audit { margin-top: 12px; }
+
 /* ---------- passagem ---------- */
 .pcard { display: flex; gap: 14px; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; text-decoration: none; color: inherit; box-shadow: var(--shadow); }
 .pcard:hover { border-color: #C6CEDA; }
@@ -929,16 +984,300 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
 .lb-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .lb-box img { display: block; max-width: 100%; max-height: calc(90vh - 70px); object-fit: contain; background: #0E1729; }
 
+/* ---------- Notas e Avaliações (BNCC · Fundamental I) ---------- */
+.s-crit { background: var(--red-l); color: var(--red-d); }
+
+.grade-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; padding: 3px 7px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.gp-ok { background: var(--teal-l); color: var(--teal-d); }
+.gp-att { background: var(--amber-l); color: var(--amber-d); }
+.gp-crit { background: var(--red-l); color: var(--red-d); }
+.gp-vazio { background: var(--gray-l); color: var(--muted); font-weight: 600; }
+
+/* Boletim Escolar */
+.bol-card .tbl-wrap { margin-top: 6px; }
+.boletim-tbl th, .boletim-tbl td { padding: 8px 6px; font-size: 12.5px; }
+.boletim-tbl th:first-child, .boletim-tbl td:first-child { padding-left: 4px; }
+.boletim-tbl th:last-child, .boletim-tbl td:last-child { padding-right: 4px; }
+.bol-sub { display: flex; flex-direction: column; gap: 2px; min-width: 108px; }
+.bol-sub b { font-size: 13px; color: var(--navy); line-height: 1.25; }
+.opt-tag {
+  display: inline-block; width: fit-content; padding: 1px 6px; border-radius: 99px;
+  background: var(--indigo-l); color: var(--navy-2); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.boletim-tbl tr.row-grade-low > td { background: #FFF8F7; }
+.boletim-tbl tr.row-grade-low > td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.bol-parciais-row td { background: #FAFBFD !important; padding: 6px 8px 8px !important; border-top: 0 !important; }
+.bol-parciais { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.bol-parciais b { color: var(--navy); }
+.bol-legend {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted);
+}
+.bol-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.gp-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.gp-dot.ok { background: var(--teal); }
+.gp-dot.att { background: var(--amber); }
+.gp-dot.crit { background: var(--red); }
+
+/* Diário de Classe / Lançamento em Lote */
+.gb-filters .seg { margin-top: 6px; }
+.gb-filters .fech-kpis { margin-top: 12px; }
+.gb-disc-box { width: 100%; margin-bottom: 10px; }
+.gb-disc-lbl {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--navy-2); margin-bottom: 6px;
+}
+.gb-disc-wrap { position: relative; width: 100%; }
+.gb-disc-wrap::after {
+  content: ''; position: absolute; right: 14px; top: 50%;
+  width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid var(--navy-2); border-bottom: 2px solid var(--navy-2);
+  transform: rotate(45deg); pointer-events: none;
+}
+.gb-disc-sel {
+  width: 100%; min-height: 46px; padding: 10px 38px 10px 14px;
+  font-size: 15.5px; font-weight: 700; color: var(--navy);
+  background: #F6F8FD; border: 1.5px solid rgba(31, 61, 122, .28); border-radius: 12px;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.gb-disc-sel:hover { border-color: var(--navy-2); background: #F0F4FC; }
+.gb-disc-sel:focus { outline: none; border-color: var(--navy-2); background: var(--white); box-shadow: 0 0 0 3px rgba(31, 61, 122, .14); }
+
+/* Seletor de turma ativa no cabeçalho superior da Gestão */
+.g-turma-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: -6px 0 14px; padding: 8px 12px;
+  background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+}
+.gtb-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.gtb-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.gtb-btn {
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--gray-l);
+  color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+}
+.gtb-btn:hover { border-color: var(--navy-2); }
+.gtb-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.gb-sheet { padding-bottom: 8px; }
+.gb-cols-head {
+  display: grid; align-items: center; gap: 5px;
+  padding: 6px 4px; border-bottom: 1px solid var(--line);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+}
+.gb-cols-head.parcial { grid-template-columns: minmax(0, 1fr) 46px 46px 46px 46px; }
+.gb-cols-head.cons { grid-template-columns: minmax(0, 1fr) 76px 56px; }
+.gb-cols-head span:not(:first-child) { text-align: center; }
+
+.gb-list { list-style: none; margin: 0; padding: 0; }
+.gb-row {
+  display: grid; align-items: center; gap: 5px;
+  padding: 8px 4px; border-bottom: 1px solid var(--line);
+  transition: background .12s;
+}
+.gb-row:last-child { border-bottom: 0; }
+.gb-row.parcial { grid-template-columns: minmax(0, 1fr) 46px 46px 46px 46px; }
+.gb-row.cons { grid-template-columns: minmax(0, 1fr) 76px 56px; }
+.gb-row.is-low { background: #FFF9F8; border-radius: 8px; }
+
+.gb-al { min-width: 0; padding-right: 2px; }
+.gb-al a { text-decoration: none; color: var(--navy); display: block; }
+.gb-al a:hover b { color: var(--navy-2); text-decoration: underline; }
+.gb-al b { display: block; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-al small { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+.gb-inp {
+  width: 100%; height: 34px; padding: 0 3px;
+  border: 1.5px solid var(--line); border-radius: 8px; background: var(--white);
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--navy);
+  text-align: center; font-variant-numeric: tabular-nums;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.gb-inp:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(31, 61, 122, .12); }
+.gb-inp.lg { font-size: 14px; }
+.gb-inp.invalid { border-color: var(--red); background: var(--red-l); color: var(--red-d); }
+.gb-med { display: flex; justify-content: center; }
+
+.sticky-cta.gb-cta {
+  position: sticky; bottom: 0; z-index: 5;
+  margin: 12px -16px 0; padding: 11px 16px;
+  background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Gestão: Grade Curricular & layout 2 colunas */
+.subj-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.subj-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid transparent; font-family: inherit;
+}
+.subj-pill.req { background: var(--gray-l); color: var(--navy); border-color: var(--line); }
+.subj-pill.opt { cursor: pointer; transition: all .15s; }
+.subj-pill.opt.on { background: var(--teal-l); color: var(--teal-d); border-color: rgba(15, 138, 122, .35); }
+.subj-pill.opt.off { background: var(--white); color: var(--muted); border-color: var(--line); border-style: dashed; }
+.subj-st { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; opacity: .8; margin-left: 2px; }
+
+.g-notas-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: start; margin-top: 14px; }
+.gn-editor .gb-cols-head.parcial, .gn-editor .gb-row.parcial { grid-template-columns: minmax(0, 1fr) 56px 56px 56px 56px; gap: 8px; }
+.gn-editor .gb-cols-head.cons, .gn-editor .gb-row.cons { grid-template-columns: minmax(0, 1fr) 92px 66px; gap: 8px; }
+.gn-editor .sticky-cta.gb-cta {
+  margin: 12px 0 0; border-radius: var(--r); border: 1px solid var(--line);
+  box-shadow: var(--sh); bottom: calc(var(--foot) + 10px);
+}
+.wide.gestao .boletim-tbl th, .wide.gestao .boletim-tbl td { padding: 10px 10px; font-size: 13.5px; }
+
+/* ---------- Tela de Login Unificada ---------- */
+.login-stage {
+  min-height: calc(100vh - var(--top) - var(--foot));
+  display: flex; align-items: center; justify-content: center;
+  padding: 28px 16px 40px;
+  background: radial-gradient(circle at 18% 12%, rgba(15, 138, 122, .08), transparent 42%),
+              radial-gradient(circle at 85% 88%, rgba(31, 61, 122, .08), transparent 46%),
+              var(--bg);
+}
+.login-stage-in { width: 100%; max-width: 500px; }
+.login-card {
+  position: relative; overflow: hidden;
+  background: var(--white); border: 1px solid var(--line); border-radius: 20px;
+  padding: 28px 26px 24px;
+  box-shadow: 0 18px 48px rgba(20, 33, 61, .10);
+}
+.lg-accent-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--navy-2));
+  transition: background .25s;
+}
+.login-shell[data-login-role="prof"] .lg-accent-bar { background: linear-gradient(90deg, var(--teal), #1A7F9B); }
+.login-shell[data-login-role="aluno"] .lg-accent-bar { background: linear-gradient(90deg, #3A5BA0, var(--teal)); }
+.login-shell[data-login-role="gestao"] .lg-accent-bar { background: linear-gradient(90deg, var(--navy), var(--navy-2)); }
+
+.lg-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 18px; }
+.lg-logo { width: 146px; height: auto; display: block; margin: -12px 0 -10px; }
+.lg-school { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.lg-head { text-align: center; margin-bottom: 16px; }
+.lg-title { margin: 0; font-size: 22px; font-weight: 700; color: var(--navy); letter-spacing: -.015em; }
+.lg-sub { margin: 5px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+
+.lg-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.lg-role {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 11px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #FAFBFD;
+  color: var(--navy); font: inherit; cursor: pointer; transition: all .16s;
+}
+.lg-role:hover { border-color: #BFC9DC; background: var(--white); }
+.lgr-ic {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--gray-l); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; transition: all .16s;
+}
+.lgr-txt b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+.lgr-txt small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+
+.lg-role.on[data-role="prof"] { border-color: var(--teal); background: #F2FBF9; box-shadow: 0 0 0 3px rgba(15, 138, 122, .11); }
+.lg-role.on[data-role="prof"] .lgr-ic { background: var(--teal); color: #fff; }
+.lg-role.on[data-role="aluno"] { border-color: var(--navy-2); background: #F4F7FD; box-shadow: 0 0 0 3px rgba(31, 61, 122, .11); }
+.lg-role.on[data-role="aluno"] .lgr-ic { background: var(--navy-2); color: #fff; }
+.lg-role.on[data-role="gestao"] { border-color: var(--navy); background: #F3F5FA; box-shadow: 0 0 0 3px rgba(20, 33, 61, .11); }
+.lg-role.on[data-role="gestao"] .lgr-ic { background: var(--navy); color: #fff; }
+
+.lg-role-hint {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin: 0 0 14px; padding: 9px 11px; border-radius: 10px;
+  background: var(--gray-l); font-size: 12px; color: #3D4963; line-height: 1.4;
+}
+.lg-role-hint .ic { color: var(--teal); flex: none; margin-top: 2px; }
+
+.lg-err { margin-bottom: 12px; }
+
+.lg-form .lbl { margin-top: 10px; }
+.lg-form .lbl.first { margin-top: 0; }
+.lg-pwd-wrap { position: relative; }
+.lg-pwd-wrap .inp { padding-right: 40px; }
+.lg-pwd-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted);
+  border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.lg-pwd-eye:hover { background: var(--gray-l); color: var(--navy); }
+
+.lg-remember {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 12px 0 14px; font-size: 13px; color: #3D4963; cursor: pointer; user-select: none;
+}
+.lg-remember input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+.lg-submit { min-height: 44px; font-size: 14.5px; margin-top: 0; }
+.login-shell[data-login-role="prof"] .lg-submit { background: var(--teal); border-color: var(--teal); }
+.login-shell[data-login-role="prof"] .lg-submit:hover { background: var(--teal-d); }
+.login-shell[data-login-role="aluno"] .lg-submit { background: var(--navy-2); border-color: var(--navy-2); }
+.login-shell[data-login-role="gestao"] .lg-submit { background: var(--navy); border-color: var(--navy); }
+
+.lg-demo-sep {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+}
+.lg-demo-sep::before, .lg-demo-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.lg-demo-list { display: flex; flex-direction: column; gap: 7px; }
+.lg-demo-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: #FAFBFD;
+  text-align: left; font: inherit; cursor: pointer; transition: all .14s;
+}
+.lg-demo-btn:hover { border-color: var(--navy-2); background: var(--white); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(20, 33, 61, .06); }
+.lgd-main { min-width: 0; }
+.lgd-main b { display: block; font-size: 13.5px; color: var(--navy); }
+.lgd-main small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.lgd-badge {
+  flex: none; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+  background: var(--indigo-l); color: var(--navy-2); white-space: nowrap;
+}
+.lgd-go { color: var(--muted); flex: none; }
+
+/* Etapa 2 do Login: Seleção de aluno vinculado (múltiplos filhos) */
+.login-picker .lg-title, .login-picker .lg-sub { text-align: left; }
+.lg-step-badge {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  padding: 5px 10px; border-radius: 99px; background: var(--teal-l); color: var(--teal-d);
+  font-size: 12px; font-weight: 700;
+}
+.lg-kid-list { display: flex; flex-direction: column; gap: 9px; margin: 16px 0 14px; }
+.lg-kid-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px;
+  border-radius: 14px; border: 1.5px solid var(--line); background: var(--white);
+  font: inherit; text-align: left; cursor: pointer; transition: all .15s;
+}
+.lg-kid-btn:hover { border-color: var(--navy-2); background: #F5F8FE; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(20, 33, 61, .08); }
+.lg-kid-info { flex: 1; min-width: 0; }
+.lg-kid-info b { display: block; font-size: 15px; color: var(--navy); }
+.lg-kid-info small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.lg-kid-go { color: var(--navy-2); flex: none; }
+.lg-audit-note {
+  display: flex; align-items: flex-start; gap: 7px; margin-bottom: 14px;
+  padding: 10px 12px; border-radius: 10px; background: var(--gray-l); font-size: 12px; color: #3D4963; line-height: 1.4;
+}
+.lg-audit-note .ic { color: var(--teal); flex: none; margin-top: 2px; }
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1180px) {
   .tagline { display: none; }
   .g-grid-main { grid-template-columns: 1fr; }
   .g-aluno { grid-template-columns: 320px minmax(0, 1fr); }
   .g-mural { grid-template-columns: 340px minmax(0, 1fr); }
+  .g-notas-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 1023px) {
+  .school { display: none; }
   .kpis { grid-template-columns: 1fr 1fr; }
-  .g-grid2, .g-aluno, .g-mural { grid-template-columns: 1fr; }
+  .g-grid2, .g-aluno, .g-mural, .g-notas-grid { grid-template-columns: 1fr; }
   .gm-side { position: static; }
   .tstats { grid-template-columns: 1fr 1fr; }
   .wide-in { padding: 16px 16px 48px; }
@@ -947,14 +1286,17 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
   .prof-stage { grid-template-columns: auto; }
   .explain { display: none; }
   .tagline, .school { display: none; }
+  .ts-user { display: none; }
 }
 @media (max-width: 760px) {
-  :root { --top: 50px; --foot: 26px; }
-  .topbar { grid-template-columns: auto 1fr; padding: 0 12px; gap: 10px; }
-  .pswitch { justify-self: end; }
-  .pswitch button { padding: 6px 9px; font-size: 12.5px; }
-  .top-right { display: none; }
-  .logo { font-size: 21px; }
+  :root { --top: 56px; --foot: 26px; }
+  .topbar { grid-template-columns: auto 1fr auto; padding: 0 10px; gap: 8px; }
+  .brand-logo-wrap { width: 88px; height: 34px; }
+  .brand-logo { width: 96px; height: auto; }
+  .top-session { justify-self: center; padding: 3px; background: transparent; border: 0; }
+  .ts-badge { padding: 4px 8px; font-size: 11px; }
+  .top-reset { display: none; }
+  .btn-logout { padding: 6px 9px; font-size: 11.5px; }
   .footer { font-size: 11px; gap: 10px; }
   .footer > span { max-width: 74vw; }
   body[data-perfil="prof"], body[data-perfil="aluno"] { overflow: hidden; }
@@ -967,8 +1309,15 @@ details.used summary, details.tbl-details summary { cursor: pointer; font-size: 
   .wide-toast { left: 12px; right: 12px; width: auto; }
   .kpis, .kpis.k3 { grid-template-columns: 1fr; }
   .g-head h1 { font-size: 23px; }
+  .login-card { padding: 22px 16px 20px; border-radius: 16px; }
+  .lg-roles { gap: 6px; }
+  .lg-role { padding: 9px 5px; }
+  .lg-demo-btn { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media (max-width: 380px) {
+  .brand-logo-wrap { width: 74px; height: 30px; }
+  .brand-logo { width: 82px; height: auto; }
+  .btn-logout span { display: none; }
   .rf-prog ol { gap: 6px; }
   .rf-prog li { font-size: 11.5px; }
 }
@@ -1409,11 +1758,28 @@ EDUC.SEED = (function () {
 
   minimos4A.forEach(function (m) { var r = m[9]; R(m[0], r[0], 'patricia', r[1], r[2], r[3]); });
 
-  /* ---------------- Fechamentos do 3º trimestre (4º B) ---------------- */
+  /* ---------------- Fechamentos do 3º trimestre (4º B e 4º A) ---------------- */
   var fechamentos = {};
   ['alice', 'bernardo', 'cecilia', 'isabela', 'laura', 'manuela', 'olivia', 'valentina', 'yasmin'].forEach(function (id) {
-    fechamentos[id] = { status: 'concluido', data: '2026-12-01', sintese: null, devolutiva: null };
+    fechamentos[id] = {
+      status: 'concluido',
+      data: '2026-12-01',
+      sintese: null,
+      devolutiva: null,
+      publicado_por: 'Prof.ª Helena Duarte',
+      publicado_role: 'professora',
+      ciencia_por: []
+    };
   });
+  fechamentos.mariana = {
+    status: 'concluido',
+    data: '2026-12-02',
+    sintese: null,
+    devolutiva: null,
+    publicado_por: 'Prof.ª Patrícia Moura',
+    publicado_role: 'professora',
+    ciencia_por: []
+  };
 
   /* ---------------- Dossiês de passagem ---------------- */
   // (a) Preparo da Helena (4º B → 2027): status inicial
@@ -1755,17 +2121,125 @@ EDUC.SEED = (function () {
     }
   ];
 
+  /* ---------------- Notas e Avaliações (Ensino Fundamental I · BNCC) ---------------- */
+  var gradeConfig = {
+    regime: 'bimestre', // 'bimestre' (1..4) ou 'trimestre' (1..3)
+    mediaAprovacao: 6.0,
+    pesos: { prova: 0.5, trabalho: 0.3, participacao: 0.2 }
+  };
+
+  var subjects = [
+    { id: 'port',  name: 'Língua Portuguesa', shortName: 'Português',   area: 'Linguagens',           optional: false, active: true, order: 1 },
+    { id: 'mat',   name: 'Matemática',        shortName: 'Matemática',  area: 'Matemática',           optional: false, active: true, order: 2 },
+    { id: 'cien',  name: 'Ciências',          shortName: 'Ciências',    area: 'Ciências da Natureza', optional: false, active: true, order: 3 },
+    { id: 'hist',  name: 'História',          shortName: 'História',    area: 'Ciências Humanas',     optional: false, active: true, order: 4 },
+    { id: 'geo',   name: 'Geografia',         shortName: 'Geografia',   area: 'Ciências Humanas',     optional: false, active: true, order: 5 },
+    { id: 'art',   name: 'Arte',              shortName: 'Arte',        area: 'Linguagens',           optional: false, active: true, order: 6 },
+    { id: 'edfis', name: 'Educação Física',   shortName: 'Ed. Física',  area: 'Linguagens',           optional: false, active: true, order: 7 },
+    { id: 'rel',   name: 'Ensino Religioso',  shortName: 'Ens. Relig.', area: 'Ensino Religioso',     optional: true,  active: true, order: 8 },
+    { id: 'ing',   name: 'Língua Inglesa',    shortName: 'Inglês',      area: 'Linguagens',           optional: true,  active: true, order: 9 }
+  ];
+
+  // Gera notas realistas (1º, 2º e 3º Bimestres lançados; 4º Bimestre pronto para lançamento em lote)
+  var grades = [];
+  var gSeq = 1;
+  function round1(n) { return Math.round(Math.max(0, Math.min(10, n)) * 10) / 10; }
+  function hashNum(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) % 1000;
+  }
+
+  // Perfis pedagógicos específicos para alunos-chave da demonstração (mantendo coerência com os registros)
+  var PERFIL_NOTAS = {
+    lucas:     { port: [5.8, 7.2, 8.1], mat: [7.6, 8.4, 8.9], cien: [8.0, 8.3, 8.6], hist: [7.4, 7.8, 8.0], geo: [7.2, 7.5, 7.9], art: [8.8, 9.0, 9.2], edfis: [8.5, 8.8, 9.0], rel: [8.2, 8.5, 8.6], ing: [7.0, 7.5, 8.0] },
+    pedro:     { port: [5.5, 5.4, 5.8], mat: [4.8, 5.2, 5.5], cien: [6.4, 6.6, 6.8], hist: [6.2, 6.0, 6.5], geo: [6.0, 6.3, 6.4], art: [7.5, 7.8, 8.0], edfis: [8.8, 9.0, 9.2], rel: [7.2, 7.4, 7.5], ing: [5.6, 5.8, 6.0] },
+    valentina: { port: [8.8, 9.0, 9.2], mat: [8.2, 8.5, 8.7], cien: [8.6, 8.9, 9.1], hist: [8.4, 8.6, 8.8], geo: [8.2, 8.5, 8.6], art: [9.0, 9.2, 9.4], edfis: [8.5, 8.7, 8.8], rel: [9.0, 9.1, 9.2], ing: [8.4, 8.8, 9.0] },
+    mariana:   { port: [5.4, 5.8, 6.6], mat: [6.8, 7.1, 7.4], cien: [7.8, 8.0, 8.3], hist: [7.2, 7.5, 7.7], geo: [7.0, 7.2, 7.5], art: [9.4, 9.6, 9.8], edfis: [8.0, 8.2, 8.4], rel: [8.5, 8.6, 8.8], ing: [6.5, 6.8, 7.2] },
+    samuel:    { port: [6.2, 5.8, 5.5], mat: [5.4, 5.0, 5.2], cien: [6.8, 6.5, 6.4], hist: [6.5, 6.2, 6.3], geo: [6.4, 6.1, 6.2], art: [7.2, 7.4, 7.5], edfis: [8.0, 8.2, 8.0], rel: [7.4, 7.5, 7.6], ing: [5.8, 5.6, 5.9] },
+    gael:      { port: [5.6, 5.9, 5.7], mat: [6.2, 6.0, 6.4], cien: [6.8, 7.0, 7.2], hist: [6.5, 6.8, 7.0], geo: [6.4, 6.6, 6.8], art: [7.8, 8.0, 8.2], edfis: [8.4, 8.6, 8.8], rel: [7.5, 7.6, 7.8], ing: [6.0, 6.2, 6.4] }
+  };
+
+  var DATAS_PERIODO = { 1: '2026-04-17T16:20', 2: '2026-06-26T15:40', 3: '2026-09-25T16:10' };
+
+  alunos.forEach(function (al) {
+    var profId = al.turma === '4A' ? 'patricia' : 'helena';
+    var profNome = professoras[profId].nome;
+    var perf = PERFIL_NOTAS[al.id];
+    var baseAl = 6.2 + (hashNum(al.id) % 28) / 10; // 6.2 a 8.9
+    if (al.id === 'rafael' || al.id === 'davi') baseAl = 5.5;
+
+    subjects.forEach(function (sub) {
+      for (var per = 1; per <= 3; per++) {
+        var alvo;
+        if (perf && perf[sub.id]) {
+          alvo = perf[sub.id][per - 1];
+        } else {
+          var delta = ((hashNum(al.id + '_' + sub.id + '_' + per) % 19) - 9) / 10; // -0.9 a +0.9
+          var bonusArteEd = (sub.id === 'art' || sub.id === 'edfis' || sub.id === 'rel') ? 0.6 : 0;
+          alvo = round1(baseAl + delta + bonusArteEd + (per - 1) * 0.15);
+        }
+        var prova = round1(alvo - 0.3 + ((hashNum(al.id + sub.id + per + 'p') % 7) - 3) / 10);
+        var trab  = round1(alvo + 0.2);
+        var part  = round1(alvo + 0.4);
+        var media = round1(prova * 0.5 + trab * 0.3 + part * 0.2);
+        grades.push({
+          id: 'g_' + (gSeq++),
+          aluno_id: al.id,
+          turma_id: al.turma,
+          subject_id: sub.id,
+          period: per,
+          prova: prova,
+          trabalho: trab,
+          participacao: part,
+          nota_consolidada: null,
+          media_periodo: media,
+          teacher_id: profId,
+          teacher_name: profNome,
+          teacher_role: 'professora',
+          updated_at: DATAS_PERIODO[per]
+        });
+      }
+    });
+  });
+
+  // Registro auditado de ciência do boletim por responsáveis
+  var gradeViews = [
+    {
+      id: 'gv_1',
+      aluno_id: 'lucas',
+      responsavel_id: 'resp_ricardo',
+      responsavel_nome: 'Ricardo Ferreira',
+      parentesco: 'Pai',
+      period_scope: '3º Bimestre · 2026',
+      viewed_at: '2026-10-02T19:15'
+    }
+  ];
+
+  // Contas de demonstração para os perfis Professor e Gestão (dados fictícios)
+  var usuarios = [
+    { id: 'helena',   role: 'prof',   nome: 'Prof.ª Helena Duarte',  usuario: 'helena',   email: 'helena.duarte@horizontes.edu.br',  cargo: 'Professora · 4º ano B',    turma: '4B', pin: '1234', ativo: true },
+    { id: 'patricia', role: 'prof',   nome: 'Prof.ª Patrícia Nunes', usuario: 'patricia', email: 'patricia.nunes@horizontes.edu.br', cargo: 'Professora · 4º ano A',    turma: '4A', pin: '1234', ativo: true },
+    { id: 'marta',    role: 'gestao', nome: 'Marta Azevedo',         usuario: 'marta',    email: 'marta.azevedo@horizontes.edu.br',  cargo: 'Diretora',                 turma: null, pin: '1234', ativo: true },
+    { id: 'silvia',   role: 'gestao', nome: 'Sílvia Rangel',         usuario: 'silvia',   email: 'silvia.rangel@horizontes.edu.br',  cargo: 'Coordenadora Pedagógica',  turma: null, pin: '1234', ativo: true }
+  ];
+
   return {
     HOJE: HOJE, escola: escola, professoras: professoras, turmas: turmas,
     serieSemanas: serieSemanas, serieDimensoes: serieDimensoes,
     alunos: alunos, registros: registros, fechamentos: fechamentos,
     dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos,
     presencas: presencas,
+    usuarios: usuarios,
     responsaveis: responsaveis,
     alunoResponsaveis: alunoResponsaveis,
     interacoes: interacoes,
     posts: posts,
-    postAttachments: postAttachments
+    postAttachments: postAttachments,
+    gradeConfig: gradeConfig,
+    subjects: subjects,
+    grades: grades,
+    gradeViews: gradeViews
   };
 })();
 
@@ -1899,7 +2373,8 @@ EDUC.SEED = (function () {
     video: '<rect x="3" y="6" width="13.5" height="12" rx="2.2"/><path d="M16.5 10.5l4.5-2.8v8.6l-4.5-2.8z"/>',
     paperclip: '<path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>'
+    feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>',
+    grade: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v6"/>'
   };
   U.icon = function (n, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -1922,6 +2397,12 @@ EDUC.SEED = (function () {
       interacoes: U.clone(S.interacoes),
       posts: U.clone(S.posts),
       postAttachments: U.clone(S.postAttachments),
+      gradeConfig: U.clone(S.gradeConfig),
+      subjects: U.clone(S.subjects),
+      grades: U.clone(S.grades),
+      gradeViews: U.clone(S.gradeViews),
+      turmaAtiva: '4B',
+      sessao: null,
       sessaoAluno: { responsavel_id: null, aluno_id: null, autenticado_em: null },
       testLog: [],
       participante: '',
@@ -1939,6 +2420,12 @@ EDUC.SEED = (function () {
           if (!s.interacoes) s.interacoes = U.clone(S.interacoes);
           if (!s.posts) s.posts = U.clone(S.posts);
           if (!s.postAttachments) s.postAttachments = U.clone(S.postAttachments);
+          if (!s.gradeConfig) s.gradeConfig = U.clone(S.gradeConfig);
+          if (!s.subjects) s.subjects = U.clone(S.subjects);
+          if (!s.grades) s.grades = U.clone(S.grades);
+          if (!s.gradeViews) s.gradeViews = U.clone(S.gradeViews);
+          if (!s.turmaAtiva) s.turmaAtiva = '4B';
+          if (typeof s.sessao === 'undefined') s.sessao = null;
           if (!s.sessaoAluno) s.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
           store.state = s;
           return;
@@ -1952,7 +2439,29 @@ EDUC.SEED = (function () {
     var raw = JSON.stringify(store.state);
     try { window.localStorage.setItem(KEY, raw); } catch (e) { store.persistente = false; memoria = raw; }
   };
-  store.reset = function () { store.state = novoEstado(); store.save(); };
+
+  /* Contexto global da turma ativa (controlado pelo cabeçalho superior) */
+  E.turmaAtiva = {
+    get: function (role) {
+      if (role === 'professora' || role === 'prof') {
+        var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+        if (ses && ses.role === 'prof' && ses.user && ses.user.turma) return ses.user.turma;
+        return '4B';
+      }
+      return (store.state && store.state.turmaAtiva) || '4B';
+    },
+    set: function (turmaId) {
+      if (turmaId !== '4B' && turmaId !== '4A') return;
+      if (!store.state) return;
+      store.state.turmaAtiva = turmaId;
+      store.save();
+    }
+  };
+  store.reset = function () {
+    if (E.auth && E.auth._limparMemoria) E.auth._limparMemoria();
+    store.state = novoEstado();
+    store.save();
+  };
   store.novoId = function () { store.state.seq += 1; return 'n' + store.state.seq + '_' + Date.now().toString(36); };
   store.logAcesso = function (acao, alvo, sensivel, quem, perfil, extra) {
     extra = extra || {};
@@ -2145,74 +2654,307 @@ EDUC.SEED = (function () {
     }).length;
   };
 
-  /* ---------- Controle de Acesso e Sessão do Perfil "Aluno" (via Responsável) ---------- */
-  var auth = E.auth = {};
+  /* ---------- Controle de Acesso Unificado (AuthContext · Professor, Aluno/Responsável, Gestão) ---------- */
+  var ROLE_INFO = {
+    prof:   { id: 'prof',   label: 'Professor',  home: '#/turma' },
+    aluno:  { id: 'aluno',  label: 'Aluno',      home: '#/portal' },
+    gestao: { id: 'gestao', label: 'Gestão',     home: '#/gestao' }
+  };
+
+  function buscarUsuarioPorCred(ident) {
+    var q = String(ident || '').trim().toLowerCase();
+    if (!q) return null;
+    var users = S.usuarios || [];
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      if (u.id.toLowerCase() === q || (u.usuario && u.usuario.toLowerCase() === q) || u.email.toLowerCase() === q) {
+        return { role: u.role, conta: u };
+      }
+    }
+    var resps = S.responsaveis || [];
+    for (var j = 0; j < resps.length; j++) {
+      var r = resps[j];
+      if (r.id.toLowerCase() === q || r.email.toLowerCase() === q || r.nome.toLowerCase() === q) {
+        return { role: 'aluno', conta: r };
+      }
+    }
+    return null;
+  }
+
+  var auth = E.auth = { ROLE_INFO: ROLE_INFO };
+  var memSessao = null; // sessão em memória quando "Lembrar acesso" não está marcado
+
+  auth._limparMemoria = function () { memSessao = null; };
+
+  function rawSessao() {
+    if (memSessao) return memSessao;
+    if (store.state && store.state.sessao && store.state.sessao.role) return store.state.sessao;
+    return null;
+  }
+
+  function gravarSessao(raw, lembrar) {
+    memSessao = raw ? U.clone(raw) : null;
+    if (!store.state) return;
+    if (raw && lembrar) {
+      store.state.sessao = U.clone(raw);
+    } else {
+      store.state.sessao = null;
+    }
+    if (raw && raw.role === 'aluno' && raw.responsavel_id) {
+      store.state.sessaoAluno = {
+        responsavel_id: raw.responsavel_id,
+        aluno_id: raw.aluno_id || null,
+        autenticado_em: raw.autenticado_em
+      };
+    } else {
+      store.state.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
+    }
+    store.save();
+  }
+
+  auth.homePorRole = function (role) {
+    return (ROLE_INFO[role] && ROLE_INFO[role].home) || '#/login';
+  };
+
   auth.assinatura = function (resp, vinculo, aluno) {
     return resp.nome + ' — ' + vinculo.parentesco + ' de ' + aluno.nome;
   };
+
+  auth.sessao = function () {
+    var raw = rawSessao();
+    if (!raw || !ROLE_INFO[raw.role]) return null;
+    if (raw.role === 'prof' || raw.role === 'gestao') {
+      var users = S.usuarios || [];
+      var u = null;
+      for (var i = 0; i < users.length; i++) { if (users[i].id === raw.user_id) { u = users[i]; break; } }
+      if (!u || !u.ativo || u.role !== raw.role) return null;
+      return {
+        autenticado: true,
+        role: u.role,
+        roleLabel: ROLE_INFO[u.role].label,
+        user: { id: u.id, nome: u.nome, email: u.email, cargo: u.cargo, turma: u.turma },
+        responsavel: null,
+        aluno: null,
+        vinculo: null,
+        alunosVinculados: [],
+        pendenteSelecaoAluno: false,
+        lembrar: !!raw.lembrar,
+        autenticado_em: raw.autenticado_em
+      };
+    }
+    if (raw.role === 'aluno') {
+      var resp = Q.responsavel(raw.responsavel_id);
+      if (!resp || !resp.ativo) return null;
+      var vinculados = Q.alunosDoResponsavel(resp.id);
+      if (!vinculados.length) return null;
+      var escolhido = null;
+      if (!raw.pendenteSelecaoAluno && raw.aluno_id) {
+        for (var j = 0; j < vinculados.length; j++) {
+          if (vinculados[j].aluno.id === raw.aluno_id) { escolhido = vinculados[j]; break; }
+        }
+      }
+      var pendente = !!raw.pendenteSelecaoAluno || !escolhido;
+      return {
+        autenticado: true,
+        role: 'aluno',
+        roleLabel: 'Aluno (Responsável)',
+        user: { id: resp.id, nome: resp.nome, email: resp.email, cargo: escolhido ? ('Responsável · ' + escolhido.vinculo.parentesco) : 'Responsável legal', turma: escolhido ? escolhido.aluno.turma : null },
+        responsavel: resp,
+        aluno: escolhido ? escolhido.aluno : null,
+        vinculo: escolhido ? escolhido.vinculo : null,
+        alunosVinculados: vinculados,
+        assinatura: escolhido ? auth.assinatura(resp, escolhido.vinculo, escolhido.aluno) : null,
+        pendenteSelecaoAluno: pendente,
+        lembrar: !!raw.lembrar,
+        autenticado_em: raw.autenticado_em
+      };
+    }
+    return null;
+  };
+
+  /* Compatibilidade com módulos da sessão Aluno: só retorna sessão ativa quando role === 'aluno' e aluno já selecionado */
   auth.atual = function () {
-    var ses = store.state && store.state.sessaoAluno;
-    if (!ses || !ses.responsavel_id) return null;
-    var resp = Q.responsavel(ses.responsavel_id);
-    if (!resp) return null;
-    var vinculados = Q.alunosDoResponsavel(resp.id);
-    if (!vinculados.length) return null;
-    var escolhido = null;
-    for (var i = 0; i < vinculados.length; i++) {
-      if (vinculados[i].aluno.id === ses.aluno_id) { escolhido = vinculados[i]; break; }
-    }
-    if (!escolhido) {
-      escolhido = vinculados[0];
-      ses.aluno_id = escolhido.aluno.id;
-      store.save();
-    }
+    var s = auth.sessao();
+    if (!s || s.role !== 'aluno' || s.pendenteSelecaoAluno || !s.aluno) return null;
     return {
-      responsavel: resp,
-      aluno: escolhido.aluno,
-      vinculo: escolhido.vinculo,
-      alunosVinculados: vinculados,
-      assinatura: auth.assinatura(resp, escolhido.vinculo, escolhido.aluno)
+      responsavel: s.responsavel,
+      aluno: s.aluno,
+      vinculo: s.vinculo,
+      alunosVinculados: s.alunosVinculados,
+      assinatura: s.assinatura
     };
   };
-  auth.login = function (identificador, pin, alunoPreferido) {
-    var resp = Q.responsavel(identificador) || Q.responsavelPorEmail(identificador);
-    if (!resp) return { ok: false, erro: 'Responsável não encontrado. Confira o e-mail ou escolha um perfil abaixo.' };
-    if (pin != null && String(pin).trim() !== '' && String(pin).trim() !== resp.pin) {
-      store.logAcesso('Tentativa de login com PIN inválido', resp.email, false, resp.nome, 'Responsável', { responsavel_id: resp.id, negado: true });
-      return { ok: false, erro: 'PIN incorreto. No protótipo, o PIN de demonstração é 1234.' };
+
+  auth.autenticar = function (opts) {
+    opts = opts || {};
+    var role = opts.role;
+    var ident = String(opts.identificador || '').trim();
+    var senha = String(opts.senha == null ? '' : opts.senha).trim();
+    var lembrar = !!opts.lembrar;
+    var modoDemo = !!opts.demo;
+    var alunoPreferido = opts.alunoPreferido || null;
+
+    if (!ROLE_INFO[role]) return { ok: false, erro: 'Selecione um perfil de acesso válido.' };
+    if (!ident) return { ok: false, erro: 'Informe seu e-mail ou usuário para continuar.' };
+    if (!modoDemo && !senha) return { ok: false, erro: 'Informe sua senha ou PIN de acesso.' };
+
+    var achado = buscarUsuarioPorCred(ident);
+    if (!achado) {
+      store.logAcesso('Tentativa de login com usuário inexistente', ident, false, 'Visitante', ROLE_INFO[role].label, { negado: true });
+      return { ok: false, erro: 'Credenciais não encontradas. Verifique o e-mail/usuário informado ou utilize o acesso de demonstração.' };
     }
-    var vinculados = Q.alunosDoResponsavel(resp.id);
+
+    // Validação estrita de perfil (RBAC)
+    if (achado.role !== role) {
+      store.logAcesso(
+        'Tentativa de login em perfil incompatível — negado',
+        achado.conta.email + ' (tentou ' + ROLE_INFO[role].label + ', pertence a ' + ROLE_INFO[achado.role].label + ')',
+        false,
+        achado.conta.nome,
+        ROLE_INFO[role].label,
+        { negado: true }
+      );
+      return {
+        ok: false,
+        erro: 'Esta conta pertence ao perfil ' + ROLE_INFO[achado.role].label + '. Selecione "' + ROLE_INFO[achado.role].label + '" acima para entrar.'
+      };
+    }
+
+    var conta = achado.conta;
+    if (!modoDemo && senha !== conta.pin) {
+      store.logAcesso(
+        'Tentativa de login com senha incorreta',
+        conta.email,
+        false,
+        conta.nome,
+        ROLE_INFO[role].label,
+        role === 'aluno' ? { responsavel_id: conta.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Senha incorreta. Para demonstração, utilize 1234.' };
+    }
+
+    var agora = S.HOJE + 'T' + U.agoraHora();
+
+    if (role === 'prof' || role === 'gestao') {
+      gravarSessao({
+        role: role,
+        user_id: conta.id,
+        lembrar: lembrar,
+        autenticado_em: agora
+      }, lembrar);
+      if (role === 'prof' && conta.turma && E.turmaAtiva) E.turmaAtiva.set(conta.turma);
+      store.logAcesso('Login autenticado (' + ROLE_INFO[role].label + ')', conta.cargo || ROLE_INFO[role].label, false, conta.nome, ROLE_INFO[role].label);
+      return { ok: true, redirect: ROLE_INFO[role].home, sessao: auth.sessao() };
+    }
+
+    // Perfil Aluno (Responsáveis)
+    var vinculados = Q.alunosDoResponsavel(conta.id);
     if (!vinculados.length) return { ok: false, erro: 'Nenhum aluno vinculado a este responsável.' };
-    var alvo = vinculados[0];
+
+    var escolhido = null;
     if (alunoPreferido) {
       for (var i = 0; i < vinculados.length; i++) {
-        if (vinculados[i].aluno.id === alunoPreferido) { alvo = vinculados[i]; break; }
+        if (vinculados[i].aluno.id === alunoPreferido) { escolhido = vinculados[i]; break; }
       }
+      if (!escolhido) {
+        return { ok: false, erro: 'O aluno informado não está vinculado a este responsável.' };
+      }
+    } else if (vinculados.length === 1) {
+      escolhido = vinculados[0];
     }
-    store.state.sessaoAluno = {
-      responsavel_id: resp.id,
-      aluno_id: alvo.aluno.id,
-      autenticado_em: S.HOJE + 'T' + U.agoraHora()
-    };
-    store.save();
+
+    var precisaEscolher = !escolhido && vinculados.length > 1;
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: conta.id,
+      aluno_id: escolhido ? escolhido.aluno.id : null,
+      pendenteSelecaoAluno: precisaEscolher,
+      lembrar: lembrar,
+      autenticado_em: agora
+    }, lembrar);
+
+    if (precisaEscolher) {
+      store.logAcesso(
+        'Login autenticado — aguardando seleção de aluno vinculado',
+        vinculados.length + ' alunos vinculados',
+        false,
+        conta.nome,
+        'Responsável',
+        { responsavel_id: conta.id }
+      );
+      return { ok: true, precisaEscolherAluno: true, redirect: '#/login', sessao: auth.sessao() };
+    }
+
     store.logAcesso(
       'Acessou sessão Aluno (login autenticado)',
-      alvo.aluno.nome + ' (' + Q.turma(alvo.aluno.turma).nome + ')',
+      escolhido.aluno.nome + ' (' + Q.turma(escolhido.aluno.turma).nome + ')',
+      false,
+      conta.nome,
+      'Responsável · ' + escolhido.vinculo.parentesco,
+      { responsavel_id: conta.id }
+    );
+    return { ok: true, precisaEscolherAluno: false, redirect: '#/portal', sessao: auth.sessao() };
+  };
+
+  auth.autenticarDemo = function (role, userId, lembrar) {
+    return auth.autenticar({ role: role, identificador: userId, demo: true, lembrar: !!lembrar });
+  };
+
+  auth.confirmarAlunoLogin = function (alunoId) {
+    var raw = rawSessao();
+    if (!raw || raw.role !== 'aluno' || !raw.responsavel_id) {
+      return { ok: false, erro: 'Sessão de responsável não autenticada.' };
+    }
+    var resp = Q.responsavel(raw.responsavel_id);
+    var v = Q.vinculo(raw.responsavel_id, alunoId);
+    var al = Q.aluno(alunoId);
+    if (!resp || !v || !al) {
+      store.logAcesso('Tentativa de selecionar aluno não vinculado — negado', String(alunoId || ''), false, resp ? resp.nome : 'Responsável', 'Responsável', { responsavel_id: raw.responsavel_id, negado: true });
+      return { ok: false, erro: 'Acesso negado: este aluno não está vinculado ao seu perfil.' };
+    }
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: resp.id,
+      aluno_id: al.id,
+      pendenteSelecaoAluno: false,
+      lembrar: !!raw.lembrar,
+      autenticado_em: raw.autenticado_em || (S.HOJE + 'T' + U.agoraHora())
+    }, !!raw.lembrar);
+    store.logAcesso(
+      'Selecionou aluno vinculado após login',
+      al.nome + ' (' + Q.turma(al.turma).nome + ')',
       false,
       resp.nome,
-      'Responsável · ' + alvo.vinculo.parentesco,
+      'Responsável · ' + v.parentesco,
       { responsavel_id: resp.id }
     );
-    return { ok: true, sessao: auth.atual() };
+    return { ok: true, redirect: '#/portal', sessao: auth.sessao() };
   };
-  auth.logout = function () {
-    var cur = auth.atual();
-    if (cur) {
-      store.logAcesso('Encerrou sessão Aluno', cur.aluno.nome, false, cur.responsavel.nome, 'Responsável · ' + cur.vinculo.parentesco, { responsavel_id: cur.responsavel.id });
+
+  /* Compatibilidade direta para chamadas legadas de login de responsável */
+  auth.login = function (identificador, pin, alunoPreferido) {
+    return auth.autenticar({
+      role: 'aluno',
+      identificador: identificador,
+      senha: pin == null || String(pin).trim() === '' ? '1234' : pin,
+      alunoPreferido: alunoPreferido || null,
+      lembrar: false
+    });
+  };
+
+  auth.sair = function () {
+    var s = auth.sessao();
+    if (s) {
+      if (s.role === 'aluno' && s.responsavel) {
+        store.logAcesso('Encerrou sessão Aluno', s.aluno ? s.aluno.nome : 'Seleção de aluno', false, s.responsavel.nome, s.vinculo ? ('Responsável · ' + s.vinculo.parentesco) : 'Responsável', { responsavel_id: s.responsavel.id });
+      } else if (s.user) {
+        store.logAcesso('Encerrou sessão (' + s.roleLabel + ')', s.user.cargo || s.roleLabel, false, s.user.nome, s.roleLabel);
+      }
     }
-    store.state.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
-    store.save();
+    gravarSessao(null, false);
   };
+  auth.logout = auth.sair;
+
   auth.selecionarAluno = function (alunoId) {
     var cur = auth.atual();
     if (!cur) return { ok: false, erro: 'Sessão não autenticada.' };
@@ -2222,8 +2964,15 @@ EDUC.SEED = (function () {
       store.logAcesso('Tentativa de acesso a aluno não vinculado — negado', alunoId, false, cur.responsavel.nome, 'Responsável', { responsavel_id: cur.responsavel.id, negado: true });
       return { ok: false, erro: 'Acesso negado: este aluno não está vinculado ao seu perfil de responsável.' };
     }
-    store.state.sessaoAluno.aluno_id = alunoId;
-    store.save();
+    var raw = rawSessao() || {};
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: cur.responsavel.id,
+      aluno_id: alunoId,
+      pendenteSelecaoAluno: false,
+      lembrar: !!raw.lembrar,
+      autenticado_em: raw.autenticado_em || (S.HOJE + 'T' + U.agoraHora())
+    }, !!raw.lembrar);
     store.logAcesso(
       'Alternou visualização para aluno vinculado',
       al.nome + ' (' + Q.turma(al.turma).nome + ')',
@@ -2497,6 +3246,512 @@ EDUC.SEED = (function () {
     store.logAcesso(acaoTxt, alvoTxt, false, authorName, perfilLog, role === 'responsavel' ? { responsavel_id: authorId } : null);
 
     return { ok: true, post: post };
+  };
+
+  /* ---------- Fechamento do Período (vinculado ao aluno_id + RBAC + Ciência Auditada) ---------- */
+  var fechSvc = E.fechamento = {};
+
+  function garantirFechamento(alunoId) {
+    store.state.fechamentos = store.state.fechamentos || {};
+    if (!store.state.fechamentos[alunoId]) {
+      store.state.fechamentos[alunoId] = {
+        status: 'pendente',
+        data: null,
+        sintese: null,
+        devolutiva: null,
+        publicado_por: null,
+        publicado_role: null,
+        ciencia_por: []
+      };
+    }
+    var f = store.state.fechamentos[alunoId];
+    if (!Array.isArray(f.ciencia_por)) f.ciencia_por = [];
+    return f;
+  }
+
+  fechSvc.get = function (alunoId) {
+    var raw = (store.state.fechamentos || {})[alunoId];
+    if (!raw) {
+      return { status: 'pendente', data: null, sintese: null, devolutiva: null, publicado_por: null, publicado_role: null, ciencia_por: [] };
+    }
+    if (!Array.isArray(raw.ciencia_por)) raw.ciencia_por = [];
+    return raw;
+  };
+
+  function validarEditorFechamento(actor, alunoId) {
+    var role = actor && actor.role;
+    if (role !== 'professora' && role !== 'gestao') {
+      var ses = auth.atual();
+      store.logAcesso(
+        'Tentativa de editar/publicar fechamento sem permissão — negado',
+        alunoId,
+        false,
+        ses ? ses.responsavel.nome : 'Usuário sem permissão',
+        ses ? ('Responsável · ' + ses.vinculo.parentesco) : 'Desconhecido',
+        ses ? { responsavel_id: ses.responsavel.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: apenas Professora e Gestão podem editar ou publicar o fechamento.' };
+    }
+    var al = Q.aluno(alunoId);
+    if (!al) return { ok: false, erro: 'Aluno não encontrado.' };
+    return {
+      ok: true,
+      aluno: al,
+      nome: (actor && actor.nome) || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte'),
+      perfil: role === 'gestao' ? 'Direção' : 'Professora',
+      role: role
+    };
+  }
+
+  fechSvc.salvarRascunho = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirFechamento(alunoId);
+    if (typeof payload.sintese === 'string') {
+      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+    }
+    if (typeof payload.devolutiva === 'string') {
+      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+    }
+    if (f.status !== 'concluido') f.status = 'revisao';
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    f.atualizado_por = check.nome;
+    store.save();
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.publicar = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirFechamento(alunoId);
+    if (typeof payload.sintese === 'string') {
+      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+    }
+    if (typeof payload.devolutiva === 'string') {
+      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+    }
+    f.status = 'concluido';
+    f.data = S.HOJE;
+    f.publicado_por = check.nome;
+    f.publicado_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    store.logAcesso(
+      'Publicou fechamento do 3º trimestre',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.reabrir = function (alunoId, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    var f = garantirFechamento(alunoId);
+    f.status = 'revisao';
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    store.logAcesso(
+      'Reabriu fechamento do 3º trimestre para edição',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.resetCampo = function (alunoId, campo, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    var f = garantirFechamento(alunoId);
+    if (campo === 'sintese') f.sintese = null;
+    if (campo === 'devolutiva') f.devolutiva = null;
+    store.save();
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.confirmarCiencia = function (alunoId) {
+    var ses = auth.atual();
+    if (!ses) return { ok: false, erro: 'Faça login como responsável para confirmar ciência.' };
+    if (ses.aluno.id !== alunoId || !Q.vinculo(ses.responsavel.id, alunoId)) {
+      store.logAcesso(
+        'Tentativa de confirmar ciência de fechamento sem vínculo — negado',
+        alunoId,
+        false,
+        ses.responsavel.nome,
+        'Responsável',
+        { responsavel_id: ses.responsavel.id, negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: aluno não vinculado à sessão ativa.' };
+    }
+    var f = garantirFechamento(alunoId);
+    if (f.status !== 'concluido') {
+      return { ok: false, erro: 'O fechamento ainda não foi publicado pela escola.' };
+    }
+    var ja = f.ciencia_por.some(function (c) { return c.responsavel_id === ses.responsavel.id; });
+    if (!ja) {
+      f.ciencia_por.push({
+        responsavel_id: ses.responsavel.id,
+        nome: ses.responsavel.nome,
+        parentesco: ses.vinculo.parentesco,
+        quando: S.HOJE + 'T' + U.agoraHora()
+      });
+      store.save();
+      store.logAcesso(
+        'Confirmou ciência do fechamento (3º trimestre)',
+        ses.aluno.nome + ' (' + Q.turma(ses.aluno.turma).nome + ')',
+        false,
+        ses.responsavel.nome,
+        'Responsável · ' + ses.vinculo.parentesco,
+        { responsavel_id: ses.responsavel.id }
+      );
+    }
+    return { ok: true, fechamento: f, jaConfirmado: ja };
+  };
+
+  /* ---------- Notas e Avaliações (BNCC Fundamental I + RBAC + Ciência Auditada) ---------- */
+  var notasSvc = E.notas = {};
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+
+  notasSvc.config = function () {
+    var cfg = (store.state && store.state.gradeConfig) || S.gradeConfig;
+    var isTri = cfg.regime === 'trimestre';
+    return {
+      regime: isTri ? 'trimestre' : 'bimestre',
+      mediaAprovacao: Number(cfg.mediaAprovacao) || 6.0,
+      pesos: cfg.pesos || { prova: 0.5, trabalho: 0.3, participacao: 0.2 },
+      periodos: isTri ? [1, 2, 3] : [1, 2, 3, 4],
+      rotuloCurto: isTri ? 'T' : 'B',
+      rotuloLongo: isTri ? 'Trimestre' : 'Bimestre'
+    };
+  };
+
+  notasSvc.periodoNome = function (p) {
+    var cfg = notasSvc.config();
+    return p + 'º ' + cfg.rotuloLongo;
+  };
+
+  notasSvc.disciplinas = function (incluirInativas) {
+    var list = (store.state && store.state.subjects) || S.subjects;
+    return list
+      .filter(function (d) { return incluirInativas ? true : !!d.active; })
+      .slice()
+      .sort(function (a, b) { return a.order - b.order; });
+  };
+
+  notasSvc.disciplina = function (id) {
+    var list = (store.state && store.state.subjects) || S.subjects;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  };
+
+  notasSvc.parseNota = function (val) {
+    if (val === null || val === undefined) return { ok: true, empty: true, value: null };
+    var s = String(val).trim().replace(',', '.');
+    if (s === '') return { ok: true, empty: true, value: null };
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(s)) return { ok: false, empty: false, value: null };
+    var n = parseFloat(s);
+    if (isNaN(n) || n < 0 || n > 10) return { ok: false, empty: false, value: null };
+    return { ok: true, empty: false, value: r1(n) };
+  };
+
+  notasSvc.formatNota = function (n) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    return Number(n).toFixed(1).replace('.', ',');
+  };
+
+  notasSvc.calcularMedia = function (rec) {
+    if (!rec) return null;
+    if (rec.nota_consolidada !== null && rec.nota_consolidada !== undefined && !isNaN(rec.nota_consolidada)) {
+      return r1(Number(rec.nota_consolidada));
+    }
+    var pesos = notasSvc.config().pesos;
+    var campos = [
+      ['prova', pesos.prova || 0.5],
+      ['trabalho', pesos.trabalho || 0.3],
+      ['participacao', pesos.participacao || 0.2]
+    ];
+    var soma = 0, pesoTot = 0;
+    campos.forEach(function (c) {
+      var v = rec[c[0]];
+      if (v !== null && v !== undefined && !isNaN(v)) {
+        soma += Number(v) * c[1];
+        pesoTot += c[1];
+      }
+    });
+    if (!pesoTot) return null;
+    return r1(soma / pesoTot);
+  };
+
+  notasSvc.nivelNota = function (n) {
+    if (n === null || n === undefined || isNaN(n)) return 'vazio';
+    var cut = notasSvc.config().mediaAprovacao;
+    if (n < cut - 1.0) return 'crit';
+    if (n < cut) return 'att';
+    return 'ok';
+  };
+
+  notasSvc.nota = function (alunoId, subjectId, period) {
+    var list = (store.state && store.state.grades) || [];
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (g.aluno_id === alunoId && g.subject_id === subjectId && g.period === period) return g;
+    }
+    return null;
+  };
+
+  notasSvc.viewsAluno = function (alunoId) {
+    return ((store.state && store.state.gradeViews) || [])
+      .filter(function (v) { return v.aluno_id === alunoId; })
+      .slice()
+      .sort(function (a, b) { return a.viewed_at < b.viewed_at ? 1 : -1; });
+  };
+
+  notasSvc.boletimAluno = function (alunoId) {
+    var cfg = notasSvc.config();
+    var subs = notasSvc.disciplinas(false);
+    var linhas = [];
+    var somaGeral = 0, countGeral = 0, abaixoCount = 0;
+
+    subs.forEach(function (sub) {
+      var porPeriodo = {};
+      var somaSub = 0, countSub = 0;
+      cfg.periodos.forEach(function (p) {
+        var rec = notasSvc.nota(alunoId, sub.id, p);
+        var m = rec ? (rec.media_periodo != null ? rec.media_periodo : notasSvc.calcularMedia(rec)) : null;
+        porPeriodo[p] = { rec: rec, media: m, nivel: notasSvc.nivelNota(m) };
+        if (m !== null) { somaSub += m; countSub++; }
+      });
+      var mediaFinal = countSub ? r1(somaSub / countSub) : null;
+      var nivelFinal = notasSvc.nivelNota(mediaFinal);
+      if (mediaFinal !== null) {
+        somaGeral += mediaFinal;
+        countGeral++;
+        if (mediaFinal < cfg.mediaAprovacao) abaixoCount++;
+      }
+      linhas.push({
+        subject: sub,
+        periodos: porPeriodo,
+        mediaFinal: mediaFinal,
+        nivelFinal: nivelFinal,
+        abaixoMedia: mediaFinal !== null && mediaFinal < cfg.mediaAprovacao
+      });
+    });
+
+    var mediaGeral = countGeral ? r1(somaGeral / countGeral) : null;
+    return {
+      alunoId: alunoId,
+      config: cfg,
+      linhas: linhas,
+      mediaGeral: mediaGeral,
+      disciplinasAbaixo: abaixoCount,
+      views: notasSvc.viewsAluno(alunoId)
+    };
+  };
+
+  notasSvc.resumoTurma = function (turmaId, subjectId, period) {
+    var alunos = Q.alunosTurma(turmaId);
+    var cut = notasSvc.config().mediaAprovacao;
+    var soma = 0, lancados = 0, abaixo = 0;
+    alunos.forEach(function (a) {
+      var g = notasSvc.nota(a.id, subjectId, period);
+      if (g && g.media_periodo !== null && g.media_periodo !== undefined) {
+        lancados++;
+        soma += g.media_periodo;
+        if (g.media_periodo < cut) abaixo++;
+      }
+    });
+    return {
+      total: alunos.length,
+      lancados: lancados,
+      media: lancados ? r1(soma / lancados) : null,
+      abaixo: abaixo
+    };
+  };
+
+  notasSvc.atualizarConfig = function (patch, actor) {
+    if (!actor || actor.role !== 'gestao') {
+      store.logAcesso('Tentativa de alterar configuração de notas sem permissão — negado', 'Configuração de notas', false, actor && actor.nome ? actor.nome : 'Usuário', 'Sem permissão', { negado: true });
+      return { ok: false, erro: 'Apenas a Gestão pode alterar a média de aprovação ou o regime de períodos.' };
+    }
+    patch = patch || {};
+    var cfg = store.state.gradeConfig;
+    if (patch.regime === 'bimestre' || patch.regime === 'trimestre') cfg.regime = patch.regime;
+    if (patch.mediaAprovacao !== undefined) {
+      var m = parseFloat(patch.mediaAprovacao);
+      if (isNaN(m) || m < 4.0 || m > 8.0) return { ok: false, erro: 'Média de aprovação deve ficar entre 4,0 e 8,0.' };
+      cfg.mediaAprovacao = r1(m);
+    }
+    store.save();
+    store.logAcesso(
+      'Atualizou regra de avaliação (' + (cfg.regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ' · média ' + notasSvc.formatNota(cfg.mediaAprovacao) + ')',
+      'Colégio Horizonte',
+      false,
+      actor.nome || 'Marta Azevedo',
+      'Direção'
+    );
+    return { ok: true, config: notasSvc.config() };
+  };
+
+  notasSvc.toggleDisciplina = function (subjectId, actor) {
+    if (!actor || actor.role !== 'gestao') {
+      store.logAcesso('Tentativa de alterar grade curricular sem permissão — negado', subjectId, false, actor && actor.nome ? actor.nome : 'Usuário', 'Sem permissão', { negado: true });
+      return { ok: false, erro: 'Apenas a Gestão pode ativar ou desativar disciplinas opcionais.' };
+    }
+    var sub = notasSvc.disciplina(subjectId);
+    if (!sub) return { ok: false, erro: 'Disciplina não encontrada.' };
+    if (!sub.optional) return { ok: false, erro: sub.name + ' é obrigatória pela BNCC no Ensino Fundamental I.' };
+    sub.active = !sub.active;
+    store.save();
+    store.logAcesso(
+      (sub.active ? 'Ativou' : 'Desativou') + ' disciplina opcional: ' + sub.name,
+      'Grade Curricular · Fundamental I',
+      false,
+      actor.nome || 'Marta Azevedo',
+      'Direção'
+    );
+    return { ok: true, subject: sub };
+  };
+
+  /* Salvamento em lote (estilo diário de classe): exclusivo para Professora e Gestão */
+  notasSvc.salvarLote = function (turmaId, subjectId, period, entradas, actor) {
+    var role = actor && actor.role;
+    if (role !== 'professora' && role !== 'gestao') {
+      var ses = auth.atual();
+      store.logAcesso(
+        'Tentativa de lançar/editar notas sem permissão — negado',
+        turmaId + ' · ' + subjectId,
+        false,
+        ses ? ses.responsavel.nome : 'Usuário',
+        ses ? ('Responsável · ' + ses.vinculo.parentesco) : 'Sem permissão',
+        ses ? { responsavel_id: ses.responsavel.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: apenas Professora e Gestão podem lançar ou editar notas.' };
+    }
+    var sub = notasSvc.disciplina(subjectId);
+    if (!sub) return { ok: false, erro: 'Disciplina inválida.' };
+    var p = parseInt(period, 10);
+    if (isNaN(p) || p < 1 || p > 4) return { ok: false, erro: 'Período inválido.' };
+
+    var teacherId = (actor && actor.id) || (role === 'gestao' ? 'marta' : 'helena');
+    var teacherName = (actor && actor.nome) || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte');
+    var agora = S.HOJE + 'T' + U.agoraHora();
+    var validados = [];
+
+    for (var i = 0; i < (entradas || []).length; i++) {
+      var ent = entradas[i];
+      var al = Q.aluno(ent.aluno_id);
+      if (!al || al.turma !== turmaId) continue;
+
+      if (ent.modo === 'consolidada') {
+        var pc = notasSvc.parseNota(ent.nota_consolidada);
+        if (!pc.ok) return { ok: false, erro: 'Nota inválida para ' + al.nome + '. Use valores entre 0,0 e 10,0.' };
+        validados.push({ aluno: al, empty: pc.empty, modo: 'consolidada', nota_consolidada: pc.value, prova: null, trabalho: null, participacao: null, media: pc.value });
+      } else {
+        var pp = notasSvc.parseNota(ent.prova);
+        var pt = notasSvc.parseNota(ent.trabalho);
+        var pa = notasSvc.parseNota(ent.participacao);
+        if (!pp.ok || !pt.ok || !pa.ok) {
+          return { ok: false, erro: 'Nota parcial inválida para ' + al.nome + '. Use valores entre 0,0 e 10,0.' };
+        }
+        var isEmpty = pp.empty && pt.empty && pa.empty;
+        var calc = isEmpty ? null : notasSvc.calcularMedia({ prova: pp.value, trabalho: pt.value, participacao: pa.value });
+        validados.push({ aluno: al, empty: isEmpty, modo: 'parcial', nota_consolidada: null, prova: pp.value, trabalho: pt.value, participacao: pa.value, media: calc });
+      }
+    }
+
+    store.state.grades = store.state.grades || [];
+    var salvos = 0;
+    validados.forEach(function (v) {
+      var idx = -1;
+      for (var j = 0; j < store.state.grades.length; j++) {
+        var g = store.state.grades[j];
+        if (g.aluno_id === v.aluno.id && g.subject_id === subjectId && g.period === p) { idx = j; break; }
+      }
+      if (v.empty) {
+        if (idx >= 0) store.state.grades.splice(idx, 1);
+        return;
+      }
+      var novo = {
+        id: idx >= 0 ? store.state.grades[idx].id : store.novoId(),
+        aluno_id: v.aluno.id,
+        turma_id: turmaId,
+        subject_id: subjectId,
+        period: p,
+        prova: v.prova,
+        trabalho: v.trabalho,
+        participacao: v.participacao,
+        nota_consolidada: v.nota_consolidada,
+        media_periodo: v.media,
+        teacher_id: teacherId,
+        teacher_name: teacherName,
+        teacher_role: role,
+        updated_at: agora
+      };
+      if (idx >= 0) store.state.grades[idx] = novo;
+      else store.state.grades.push(novo);
+      salvos++;
+    });
+
+    store.save();
+    var turma = Q.turma(turmaId);
+    store.logAcesso(
+      'Lançou notas em lote (' + sub.name + ' · ' + notasSvc.periodoNome(p) + ' · ' + U.plural(salvos, 'aluno', 'alunos') + ')',
+      turma ? turma.nome : turmaId,
+      false,
+      teacherName,
+      role === 'gestao' ? 'Direção' : 'Professora'
+    );
+    return { ok: true, salvos: salvos, updated_at: agora };
+  };
+
+  /* Ciência auditada do boletim pelo responsável logado */
+  notasSvc.confirmarCiencia = function (alunoId, periodScope) {
+    var ses = auth.atual();
+    if (!ses) return { ok: false, erro: 'Faça login como responsável para confirmar ciência.' };
+    if (ses.aluno.id !== alunoId || !Q.vinculo(ses.responsavel.id, alunoId)) {
+      store.logAcesso(
+        'Tentativa de confirmar ciência de boletim sem vínculo — negado',
+        alunoId,
+        false,
+        ses.responsavel.nome,
+        'Responsável',
+        { responsavel_id: ses.responsavel.id, negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: este aluno não está vinculado à sessão ativa.' };
+    }
+    var scope = periodScope || ('Boletim 2026 (' + (notasSvc.config().regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ')');
+    store.state.gradeViews = store.state.gradeViews || [];
+    var ja = store.state.gradeViews.some(function (v) {
+      return v.aluno_id === alunoId && v.responsavel_id === ses.responsavel.id && v.period_scope === scope;
+    });
+    if (!ja) {
+      store.state.gradeViews.unshift({
+        id: store.novoId(),
+        aluno_id: alunoId,
+        responsavel_id: ses.responsavel.id,
+        responsavel_nome: ses.responsavel.nome,
+        parentesco: ses.vinculo.parentesco,
+        period_scope: scope,
+        viewed_at: S.HOJE + 'T' + U.agoraHora()
+      });
+      store.save();
+      store.logAcesso(
+        'Confirmou ciência do boletim escolar (' + scope + ')',
+        ses.aluno.nome + ' (' + Q.turma(ses.aluno.turma).nome + ')',
+        false,
+        ses.responsavel.nome,
+        'Responsável · ' + ses.vinculo.parentesco,
+        { responsavel_id: ses.responsavel.id }
+      );
+    }
+    return { ok: true, jaConfirmado: ja, views: notasSvc.viewsAluno(alunoId) };
   };
 })();
 
@@ -2961,6 +4216,868 @@ EDUC.SEED = (function () {
 })();
 
 </script>
+  <script>/* js/fechamento-comp.js */
+/* e-DUC · Componente reutilizável de Fechamento (aninhado ao Perfil do Aluno + RBAC por perfil) */
+(function () {
+  'use strict';
+  var E = window.EDUC, U = E.u, Q = E.q, ui = E.ui, S = E.SEED;
+
+  var devAberto = {};
+
+  function renderListaCiencia(f, respsAl) {
+    var ciencia = f.ciencia_por || [];
+    var h = '<section class="card fech-audit"><div class="card-h"><h3>' + U.icon('shield') + 'Ciência dos responsáveis</h3>' +
+      '<span class="muted sm">' + ciencia.length + ' de ' + Math.max(respsAl.length, ciencia.length) + '</span></div>';
+    if (!ciencia.length) {
+      h += '<p class="muted sm">' + (f.status === 'concluido'
+        ? 'Publicado para a família — aguardando confirmação de leitura de um responsável.'
+        : 'Após publicar o fechamento, as confirmações de leitura dos responsáveis aparecerão aqui com nome, vínculo e ID.') + '</p>';
+    } else {
+      h += '<ul class="resp-audit-list">' + ciencia.map(function (c) {
+        return '<li><b>' + U.esc(c.nome) + '</b> <span class="mini-chip">' + U.esc(c.parentesco) + '</span>' +
+          '<small>' + U.icon('check', 'ic-xs') + ' Confirmado em ' + U.dataCurta(c.quando) + ' às ' + c.quando.slice(11, 16) +
+          ' · <code class="sig-id">' + U.esc(c.responsavel_id) + '</code></small></li>';
+      }).join('') + '</ul>';
+    }
+    h += '</section>';
+    return h;
+  }
+
+  /* Renderização para Responsável (Sessão Aluno) — estritamente SOMENTE LEITURA + confirmação auditada */
+  function renderResponsavel(a, f, opts) {
+    var ses = opts.ses;
+    var resp = ses.responsavel, vinc = ses.vinculo;
+    var t = S.escola.trimestre;
+    var pa = a.turma === '4B' ? Q.resumoPresencaAluno(a.id) : null;
+    var pctFreq = pa && pa.dias ? Math.round(pa.taxa * 100) + '%' : '—';
+    var ciencia = f.ciencia_por || [];
+    var jaConfirmei = ciencia.some(function (c) { return c.responsavel_id === resp.id; });
+    var minhaCiencia = ciencia.filter(function (c) { return c.responsavel_id === resp.id; })[0];
+    var turma = Q.turma(a.turma);
+    var prof = turma ? Q.prof(turma.prof) : { nome: 'Professora' };
+
+    var b = '';
+    b += '<section class="card fech-head-card">' +
+      '<div class="card-h"><h3>' + U.icon('clip') + 'Fechamento · ' + U.esc(t.nome) + '</h3>' + ui.status(f.status) + '</div>' +
+      '<p class="muted sm">Período de ' + U.dataCurta(t.ini) + ' a ' + U.dataCurta(t.fim) + ' · ' + U.esc(turma ? turma.nome : a.turma) + ' · ' + U.esc(prof.nome) + '</p>' +
+      '<div class="fech-kpis">' +
+      '<div><small>Frequência registrada</small><b>' + pctFreq + '</b></div>' +
+      '<div><small>Situação do relatório</small><b>' + (f.status === 'concluido' ? 'Publicado' : 'Em elaboração') + '</b></div>' +
+      '<div><small>Ciência da família</small><b>' + (ciencia.length ? U.plural(ciencia.length, 'confirmação', 'confirmações') : 'Pendente') + '</b></div>' +
+      '</div></section>';
+
+    if (f.status !== 'concluido') {
+      b += '<section class="card fech-pending">' +
+        '<div class="fp-ic">' + U.icon('clock') + '</div>' +
+        '<div><h3>Fechamento em preparação</h3>' +
+        '<p class="muted sm">A professora está revisando a síntese e a devolutiva do ' + U.esc(t.nome) + ' de <b>' + U.esc(a.nome) + '</b> (prazo: 18/12/2026). Assim que for publicado, o resumo consolidado ficará disponível aqui para leitura e confirmação de ciência.</p>' +
+        '</div></section>';
+      return b;
+    }
+
+    var textoDev = f.devolutiva || E.sintese.devolutiva(a.id);
+    b += '<section class="card dev">' +
+      '<div class="card-h"><h3>' + U.icon('home') + 'Devolutiva consolidada à família</h3><span class="mini-chip">Somente leitura</span></div>' +
+      '<p class="src">Publicado por <b>' + U.esc(f.publicado_por || prof.nome) + '</b> em ' + U.dataBR(f.data || S.HOJE) + '. Dados sensíveis de saúde nunca são expostos em relatórios (LGPD, art. 11).</p>' +
+      '<div class="dev-read-box">' + U.esc(textoDev).replace(/\n/g, '<br>') + '</div>' +
+      '</section>';
+
+    // Bloco de confirmação de ciência / leitura auditada
+    b += '<section class="card fech-ciencia">';
+    if (!jaConfirmei) {
+      b += '<div class="card-h"><h3>' + U.icon('shield') + 'Confirmação de ciência</h3><span class="status s-rev">Aguardando você</span></div>' +
+        '<p class="muted sm">Confirme que você leu o fechamento do ' + U.esc(t.nome) + ' de ' + U.esc(a.nome) + '. O registro grava seu nome, vínculo e ID para auditoria da escola.</p>' +
+        '<div class="sig-preview">' + U.icon('shield', 'ic-xs') + '<span>Registro auditado: <b>' + U.esc(resp.nome) + ' — ' + U.esc(vinc.parentesco) + ' de ' + U.esc(a.nome) + '</b> <code class="sig-id">' + U.esc(resp.id) + '</code></span></div>' +
+        '<button type="button" class="btn primary block" data-act="fechConfirmarCiencia">' + U.icon('check') + 'Confirmar ciência e leitura como ' + U.esc(U.primeiro(resp.nome)) + '</button>';
+    } else {
+      b += '<div class="banner ok" style="margin-bottom:8px">' + U.icon('check') +
+        '<span><b>Ciência confirmada por você</b> (' + U.esc(resp.nome) + ' · ' + U.esc(vinc.parentesco) + ') em ' +
+        U.dataCurta(minhaCiencia.quando) + ' às ' + minhaCiencia.quando.slice(11, 16) + '.</span></div>';
+    }
+    if (ciencia.length) {
+      b += '<div class="read-list">Confirmado por: ' + ciencia.map(function (c) {
+        return '<span><b>' + U.esc(c.nome) + '</b> (' + U.esc(c.parentesco) + ' · <code class="sig-id">' + U.esc(c.responsavel_id) + '</code> · ' + U.dataCurta(c.quando) + ' ' + c.quando.slice(11, 16) + ')</span>';
+      }).join(' · ') + '</div>';
+    }
+    b += '</section>';
+
+    return b;
+  }
+
+  /* Renderização para Professora e Gestão — permissão completa de criação, edição e publicação */
+  function renderEditor(a, f, opts) {
+    var canEdit = opts.canEdit !== false;
+    var p = E.sintese.regsPeriodo(a.id);
+    var t = S.escola.trimestre;
+    var sintese = f.sintese || E.sintese.sugerir(a.id);
+    var devol = f.devolutiva || E.sintese.devolutiva(a.id);
+    var concl = f.status === 'concluido';
+    var mostrarDev = devAberto[a.id] || !!f.devolutiva || concl;
+    var profs = {}; p.usados.forEach(function (r) { profs[r.autora] = 1; });
+    var pa = a.turma === '4B' ? Q.resumoPresencaAluno(a.id) : null;
+    var respsAl = Q.responsaveisDoAluno(a.id);
+
+    var b = '';
+    b += '<section class="card fech-head-card">' +
+      '<div class="card-h"><h3>' + U.icon('clip') + 'Fechamento · ' + U.esc(t.nome) + '</h3>' + ui.status(f.status) + '</div>' +
+      '<p class="muted sm">Vinculado automaticamente a <b>' + U.esc(a.nome) + '</b> · prazo 18/12/2026' +
+      (opts.role === 'gestao' ? ' · edição habilitada para Gestão' : (canEdit ? ' · edição habilitada para Professora regente' : ' · somente leitura (passagem 2027)')) + '</p>' +
+      '<div class="fech-kpis">' +
+      '<div><small>Registros no período</small><b>' + p.usados.length + '</b></div>' +
+      '<div><small>Frequência</small><b>' + (pa && pa.dias ? Math.round(pa.taxa * 100) + '%' : '—') + '</b></div>' +
+      '<div><small>Ciência da família</small><b>' + (f.ciencia_por ? f.ciencia_por.length : 0) + '/' + Math.max(respsAl.length, 1) + '</b></div>' +
+      '</div></section>';
+
+    if (concl) {
+      b += '<div class="banner ok">' + U.icon('check') + '<span>Fechamento publicado em ' + U.dataBR(f.data || S.HOJE) +
+        (f.publicado_por ? ' por <b>' + U.esc(f.publicado_por) + '</b>' : '') + '. Visível na sessão Aluno para os responsáveis.</span>' +
+        (canEdit ? '<button type="button" class="link sm" data-act="fechReabrir">Reabrir para edição</button>' : '') + '</div>';
+    }
+
+    var readonlyAttr = (concl || !canEdit) ? ' readonly' : '';
+
+    b += '<section class="card sint"><div class="card-h"><h3>' + U.icon('spark') + 'Síntese pedagógica do período</h3>' + (f.sintese ? '<span class="tag-edit">editada</span>' : '') + '</div>';
+    b += '<p class="src">Montada a partir de <b>' + U.plural(p.usados.length, 'registro', 'registros') + '</b> do trimestre' + (p.usados.length ? ' (' + E.sintese.contagem(p.usados) + ')' : '') + ', de ' + U.plural(Object.keys(profs).length, 'professora', 'professoras') + '.' +
+      (p.saude.length ? ' ' + U.plural(p.saude.length, 'registro de saúde não entra', 'registros de saúde não entram') + ' na síntese.' : '') + '</p>';
+    b += '<textarea class="big autogrow" id="fechSintTxt" data-in="fechSintese" rows="10"' + readonlyAttr + ' aria-label="Síntese do período (editável)">' + U.esc(sintese) + '</textarea>';
+    if (canEdit && !concl) {
+      b += '<p class="warn-line">' + U.icon('edit', 'ic-xs') + 'Sugestão automática: revise e edite antes de publicar. A responsabilidade pelo texto final é da equipe pedagógica.</p>';
+    }
+    b += '<details class="used"><summary>Ver os ' + p.usados.length + ' registros usados</summary><div class="used-list">' + p.usados.map(function (r) { return ui.regCard(r); }).join('') + '</div></details>';
+    if (canEdit && !concl && f.sintese) {
+      b += '<button type="button" class="link sm" data-act="fechResetSint">Voltar ao texto sugerido</button>';
+    }
+    b += '</section>';
+
+    if (!mostrarDev) {
+      if (canEdit) {
+        b += '<button type="button" class="btn primary block" data-act="fechGerarDev">' + U.icon('send') + 'Gerar devolutiva à família</button>';
+      }
+    } else {
+      b += '<section class="card dev"><div class="card-h"><h3>' + U.icon('home') + 'Devolutiva à família</h3>' + (f.devolutiva ? '<span class="tag-edit">editada</span>' : '') + '</div>';
+      b += '<p class="src">Destinatários: <b>' + (respsAl.length ? respsAl.map(function (x) { return U.esc(x.responsavel.nome) + ' (' + U.esc(x.vinculo.parentesco) + ')'; }).join(', ') : U.esc(a.resp) + ' (' + U.esc(a.respRel) + ')') + '</b> · dados sensíveis de saúde não entram automaticamente.</p>';
+      b += '<div class="msg-preview"><textarea class="big msg autogrow" id="fechDevTxt" data-in="fechDevolutiva" rows="12"' + readonlyAttr + ' aria-label="Texto da devolutiva (editável)">' + U.esc(devol) + '</textarea></div>';
+      b += '<div class="row2"><button type="button" class="btn ghost" data-act="fechCopiar">' + U.icon('copy') + 'Copiar texto</button>' +
+        (canEdit && !concl ? '<button type="button" class="btn ghost" data-act="fechResetDev">' + U.icon('reset') + 'Texto sugerido</button>' : '') + '</div>';
+      b += '</section>';
+    }
+
+    if (canEdit && !concl) {
+      b += '<div class="row2 fech-actions">' +
+        '<button type="button" class="btn" data-act="fechSalvarRascunho">' + U.icon('edit') + 'Salvar rascunho</button>' +
+        '<button type="button" class="btn primary" data-act="fechPublicar"' + (mostrarDev ? '' : ' disabled') + '>' + U.icon('check') + 'Publicar fechamento</button>' +
+        '</div>' +
+        (mostrarDev ? '' : '<p class="hint center">Gere e revise a devolutiva à família antes de publicar.</p>');
+    }
+
+    b += renderListaCiencia(f, respsAl);
+    return b;
+  }
+
+  E.fechamentoUI = {
+    limpar: function () { devAberto = {}; },
+
+    render: function (alunoId, opts) {
+      opts = opts || {};
+      var a = Q.aluno(alunoId);
+      if (!a) return '<p class="empty">Aluno não encontrado.</p>';
+      var f = E.fechamento.get(a.id);
+      if (opts.role === 'responsavel') {
+        return renderResponsavel(a, f, opts);
+      }
+      return renderEditor(a, f, opts);
+    },
+
+    /* Handlers compartilhados (vinculados ao alunoId e actor retornados por getCtx) */
+    handlers: function (getCtx) {
+      function ctx() { return getCtx() || {}; }
+      return {
+        on: {
+          fechGerarDev: function () {
+            var c = ctx();
+            if (!c.alunoId) return;
+            devAberto[c.alunoId] = true;
+            var res = E.fechamento.salvarRascunho(c.alunoId, {}, { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            E.app.render({ keepScroll: true });
+            setTimeout(function () {
+              var d = document.getElementById('fechDevTxt');
+              if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }, 30);
+          },
+          fechResetSint: function () {
+            var c = ctx();
+            var res = E.fechamento.resetCampo(c.alunoId, 'sintese', { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            E.app.render({ keepScroll: true });
+          },
+          fechResetDev: function () {
+            var c = ctx();
+            var res = E.fechamento.resetCampo(c.alunoId, 'devolutiva', { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            E.app.render({ keepScroll: true });
+          },
+          fechCopiar: function () {
+            var t = document.getElementById('fechDevTxt');
+            if (!t) return;
+            var ok = function () { E.app.toast(U.icon('copy') + ' Texto copiado.'); };
+            try {
+              if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, ok);
+              else { t.select(); document.execCommand('copy'); ok(); }
+            } catch (e) { ok(); }
+          },
+          fechSalvarRascunho: function () {
+            var c = ctx();
+            var s = document.getElementById('fechSintTxt'), d = document.getElementById('fechDevTxt');
+            var payload = {};
+            if (s) payload.sintese = s.value;
+            if (d) payload.devolutiva = d.value;
+            var res = E.fechamento.salvarRascunho(c.alunoId, payload, { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            E.app.toast(U.icon('check') + ' Rascunho do fechamento salvo.');
+            E.app.render({ keepScroll: true });
+          },
+          fechPublicar: function () {
+            var c = ctx();
+            var s = document.getElementById('fechSintTxt'), d = document.getElementById('fechDevTxt');
+            var payload = {};
+            if (s) payload.sintese = s.value;
+            if (d) payload.devolutiva = d.value;
+            var res = E.fechamento.publicar(c.alunoId, payload, { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            var al = Q.aluno(c.alunoId);
+            E.app.toast(U.icon('check') + ' Fechamento de ' + U.primeiro(al.nome) + ' publicado para a família.');
+            E.app.render({ keepScroll: true });
+          },
+          fechReabrir: function () {
+            var c = ctx();
+            var res = E.fechamento.reabrir(c.alunoId, { role: c.role, nome: c.actorName });
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            E.app.toast(U.icon('edit') + ' Fechamento reaberto para edição.');
+            E.app.render({ keepScroll: true });
+          },
+          fechConfirmarCiencia: function () {
+            var c = ctx();
+            var res = E.fechamento.confirmarCiencia(c.alunoId);
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            var ses = E.auth.atual();
+            E.app.toast(U.icon('check') + ' Ciência registrada em nome de ' + ses.responsavel.nome + ' (' + ses.vinculo.parentesco + ').');
+            E.app.render({ keepScroll: true });
+          }
+        },
+        input: {
+          fechSintese: function (el) {
+            var c = ctx();
+            if (c.role !== 'professora' && c.role !== 'gestao') return;
+            E.fechamento.salvarRascunho(c.alunoId, { sintese: el.value }, { role: c.role, nome: c.actorName });
+          },
+          fechDevolutiva: function (el) {
+            var c = ctx();
+            if (c.role !== 'professora' && c.role !== 'gestao') return;
+            E.fechamento.salvarRascunho(c.alunoId, { devolutiva: el.value }, { role: c.role, nome: c.actorName });
+          }
+        }
+      };
+    }
+  };
+})();
+
+</script>
+  <script>/* js/views-notas.js */
+/* e-DUC · Notas e Avaliações (BNCC Fundamental I) — Diário em Lote (Professora/Gestão) e Boletim (Aluno) */
+(function () {
+  'use strict';
+  var E = window.EDUC, U = E.u, Q = E.q, N = E.notas;
+  var V = E.views = E.views || {};
+
+  function novoEstado() {
+    return {
+      prof:   { period: 3, subject: 'port', modo: 'parcial', busca: '', draft: null, draftKey: '', dirty: false, erro: '' },
+      gestao: { period: 3, subject: 'port', modo: 'parcial', busca: '', draft: null, draftKey: '', dirty: false, erro: '' },
+      mostrarParciais: false
+    };
+  }
+
+  var notasUI = novoEstado();
+
+  function formatInputVal(v) {
+    if (v === null || v === undefined || v === '') return '';
+    return Number(v).toFixed(1).replace('.', ',');
+  }
+
+  function turmaDoContexto(role) {
+    return E.turmaAtiva ? E.turmaAtiva.get(role) : '4B';
+  }
+
+  function garantirFiltroValido(stUi) {
+    var cfg = N.config();
+    if (cfg.periodos.indexOf(stUi.period) < 0) stUi.period = cfg.periodos[cfg.periodos.length - 1];
+    var subs = N.disciplinas(false);
+    if (!subs.some(function (s) { return s.id === stUi.subject; })) {
+      stUi.subject = subs[0] ? subs[0].id : 'port';
+    }
+  }
+
+  function chaveDraft(role, stUi) {
+    return turmaDoContexto(role) + '|' + stUi.subject + '|' + stUi.period + '|' + stUi.modo;
+  }
+
+  function carregarDraft(role, stUi, force) {
+    garantirFiltroValido(stUi);
+    var turmaId = turmaDoContexto(role);
+    var k = chaveDraft(role, stUi);
+    if (!force && stUi.draft && stUi.draftKey === k) return;
+    var alunos = Q.alunosTurma(turmaId);
+    var d = {};
+    alunos.forEach(function (a) {
+      var g = N.nota(a.id, stUi.subject, stUi.period);
+      d[a.id] = {
+        prova: g && g.prova != null ? formatInputVal(g.prova) : '',
+        trabalho: g && g.trabalho != null ? formatInputVal(g.trabalho) : '',
+        participacao: g && g.participacao != null ? formatInputVal(g.participacao) : '',
+        nota_consolidada: g ? formatInputVal(g.nota_consolidada != null ? g.nota_consolidada : g.media_periodo) : ''
+      };
+    });
+    stUi.draft = d;
+    stUi.draftKey = k;
+    stUi.dirty = false;
+    stUi.erro = '';
+  }
+
+  function previewMediaDraft(row, modo) {
+    if (!row) return { ok: true, media: null, nivel: 'vazio' };
+    if (modo === 'consolidada') {
+      var pc = N.parseNota(row.nota_consolidada);
+      if (!pc.ok) return { ok: false, media: null, nivel: 'err' };
+      return { ok: true, media: pc.value, nivel: N.nivelNota(pc.value) };
+    }
+    var pp = N.parseNota(row.prova);
+    var pt = N.parseNota(row.trabalho);
+    var pa = N.parseNota(row.participacao);
+    if (!pp.ok || !pt.ok || !pa.ok) return { ok: false, media: null, nivel: 'err' };
+    var m = N.calcularMedia({ prova: pp.value, trabalho: pt.value, participacao: pa.value });
+    return { ok: true, media: m, nivel: N.nivelNota(m) };
+  }
+
+  function pillNota(val, nivel) {
+    if (val === null || val === undefined) return '<span class="grade-pill gp-vazio">—</span>';
+    return '<span class="grade-pill gp-' + (nivel || N.nivelNota(val)) + '">' + N.formatNota(val) + '</span>';
+  }
+
+  /* ---------- Componente Reutilizável: Boletim Escolar (Fundamental I · BNCC) ---------- */
+  function renderBoletim(alunoId, opts) {
+    opts = opts || {};
+    var a = Q.aluno(alunoId);
+    if (!a) return '<p class="empty">Aluno não encontrado.</p>';
+    var bol = N.boletimAluno(a.id);
+    var cfg = bol.config;
+    var isResp = opts.role === 'responsavel';
+    var turma = Q.turma(a.turma);
+    var respsAl = Q.responsaveisDoAluno(a.id);
+
+    var b = '';
+
+    // Cabeçalho / KPIs do boletim
+    b += '<section class="card bol-head">' +
+      '<div class="card-h"><h3>' + U.icon('grade') + 'Boletim Escolar · 2026</h3>' +
+      '<span class="mini-chip">' + (cfg.regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ' · Média ' + N.formatNota(cfg.mediaAprovacao) + '</span></div>' +
+      '<p class="muted sm">' + U.esc(a.nome) + ' · ' + U.esc(turma ? turma.nome : a.turma) + ' · Ensino Fundamental I</p>' +
+      '<div class="fech-kpis">' +
+      '<div><small>Média geral</small><b class="' + (bol.mediaGeral != null && bol.mediaGeral < cfg.mediaAprovacao ? 't-sens-txt' : '') + '">' + N.formatNota(bol.mediaGeral) + '</b></div>' +
+      '<div><small>Disciplinas ativas</small><b>' + bol.linhas.length + '</b></div>' +
+      '<div><small>Abaixo de ' + N.formatNota(cfg.mediaAprovacao) + '</small><b class="' + (bol.disciplinasAbaixo ? 't-sens-txt' : 't-ok-txt') + '">' + bol.disciplinasAbaixo + '</b></div>' +
+      '</div>';
+
+    if (bol.disciplinasAbaixo > 0) {
+      b += '<div class="warn-line" style="margin-top:10px">' + U.icon('alert', 'ic-xs') +
+        '<span><b>' + U.plural(bol.disciplinasAbaixo, 'disciplina abaixo', 'disciplinas abaixo') + ' da média escolar (' + N.formatNota(cfg.mediaAprovacao) + ')</b> destacada em vermelho/âmbar para acompanhamento pedagógico.</span></div>';
+    }
+    b += '</section>';
+
+    // Tabela responsiva do boletim (disciplinas nas linhas, períodos + média final nas colunas)
+    b += '<section class="card bol-card">' +
+      '<div class="card-h"><h3>Notas por disciplina</h3>' +
+      '<button type="button" class="link sm" data-act="bolToggleParciais">' + (notasUI.mostrarParciais ? 'Ocultar parciais' : 'Ver notas parciais') + '</button></div>';
+
+    b += '<div class="tbl-wrap"><table class="tbl boletim-tbl"><thead><tr>' +
+      '<th>Disciplina</th>' +
+      cfg.periodos.map(function (p) { return '<th class="num">' + p + 'º ' + cfg.rotuloCurto + '</th>'; }).join('') +
+      '<th class="num">Média<br>Final</th><th>Situação</th></tr></thead><tbody>';
+
+    bol.linhas.forEach(function (lin) {
+      var sub = lin.subject;
+      var sitHtml;
+      if (lin.mediaFinal === null) sitHtml = '<span class="status s-pend">Sem notas</span>';
+      else if (lin.abaixoMedia) sitHtml = '<span class="status s-crit">Atenção</span>';
+      else sitHtml = '<span class="status s-ok">Na média</span>';
+
+      b += '<tr class="' + (lin.abaixoMedia ? 'row-grade-low' : '') + '">' +
+        '<td><div class="bol-sub"><b>' + U.esc(sub.name) + '</b></div></td>';
+
+      cfg.periodos.forEach(function (p) {
+        var cel = lin.periodos[p];
+        var tip = '';
+        if (cel.rec) {
+          tip = cel.rec.nota_consolidada != null
+            ? 'Nota consolidada: ' + N.formatNota(cel.rec.nota_consolidada)
+            : 'Prova: ' + N.formatNota(cel.rec.prova) + ' · Trab.: ' + N.formatNota(cel.rec.trabalho) + ' · Part.: ' + N.formatNota(cel.rec.participacao);
+          tip += ' (' + cel.rec.teacher_name + ' · ' + U.dataCurta(cel.rec.updated_at) + ')';
+        }
+        b += '<td class="num" title="' + U.esc(tip) + '">' + pillNota(cel.media, cel.nivel) + '</td>';
+      });
+
+      b += '<td class="num">' + pillNota(lin.mediaFinal, lin.nivelFinal) + '</td>' +
+        '<td>' + sitHtml + '</td></tr>';
+
+      // Linha opcional de detalhamento de avaliações parciais (Prova, Trabalho, Participação)
+      if (notasUI.mostrarParciais) {
+        var dets = cfg.periodos.map(function (p) {
+          var cel = lin.periodos[p];
+          if (!cel.rec) return '<span><b>' + p + 'º ' + cfg.rotuloCurto + ':</b> —</span>';
+          if (cel.rec.nota_consolidada != null) {
+            return '<span><b>' + p + 'º ' + cfg.rotuloCurto + ':</b> Consolidada ' + N.formatNota(cel.rec.nota_consolidada) + '</span>';
+          }
+          return '<span><b>' + p + 'º ' + cfg.rotuloCurto + ':</b> Prova ' + N.formatNota(cel.rec.prova) +
+            ' · Trab. ' + N.formatNota(cel.rec.trabalho) + ' · Part. ' + N.formatNota(cel.rec.participacao) + '</span>';
+        }).join('');
+        b += '<tr class="bol-parciais-row"><td colspan="' + (cfg.periodos.length + 3) + '"><div class="bol-parciais">' + dets + '</div></td></tr>';
+      }
+    });
+
+    b += '</tbody></table></div>';
+    b += '<div class="bol-legend">' +
+      '<span><i class="gp-dot ok"></i>Na média (&ge; ' + N.formatNota(cfg.mediaAprovacao) + ')</span>' +
+      '<span><i class="gp-dot att"></i>Em atenção (' + N.formatNota(Math.max(0, cfg.mediaAprovacao - 1)) + '–' + N.formatNota(Math.max(0, cfg.mediaAprovacao - 0.1)) + ')</span>' +
+      '<span><i class="gp-dot crit"></i>Abaixo (&lt; ' + N.formatNota(Math.max(0, cfg.mediaAprovacao - 1)) + ')</span>' +
+      '</div></section>';
+
+    // Bloco de ciência auditada (Responsável confirma; Professora/Gestão auditam + atalho para lançar notas)
+    if (isResp && opts.ses) {
+      var resp = opts.ses.responsavel, vinc = opts.ses.vinculo;
+      var scopeAtual = 'Boletim 2026 (' + (cfg.regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ')';
+      var minhaView = bol.views.filter(function (v) { return v.responsavel_id === resp.id && v.period_scope === scopeAtual; })[0];
+
+      b += '<section class="card fech-ciencia">';
+      if (!minhaView) {
+        b += '<div class="card-h"><h3>' + U.icon('shield') + 'Ciência do boletim</h3><span class="status s-rev">Somente leitura</span></div>' +
+          '<p class="muted sm">Confirme que você visualizou as notas de <b>' + U.esc(a.nome) + '</b>. A escola registra seu nome, parentesco e ID na trilha de auditoria.</p>' +
+          '<div class="sig-preview">' + U.icon('shield', 'ic-xs') + '<span>Registro auditado: <b>' + U.esc(resp.nome) + ' — ' + U.esc(vinc.parentesco) + ' de ' + U.esc(a.nome) + '</b> <code class="sig-id">' + U.esc(resp.id) + '</code></span></div>' +
+          '<button type="button" class="btn primary block" data-act="bolConfirmarCiencia">' + U.icon('check') + 'Confirmar ciência do boletim como ' + U.esc(U.primeiro(resp.nome)) + '</button>';
+      } else {
+        b += '<div class="banner ok" style="margin-bottom:8px">' + U.icon('check') +
+          '<span><b>Ciência do boletim confirmada por você</b> (' + U.esc(resp.nome) + ' · ' + U.esc(vinc.parentesco) + ') em ' +
+          U.dataCurta(minhaView.viewed_at) + ' às ' + minhaView.viewed_at.slice(11, 16) + '.</span></div>';
+      }
+      if (bol.views.length) {
+        b += '<div class="read-list">Visualizado e confirmado por: ' + bol.views.map(function (v) {
+          return '<span><b>' + U.esc(v.responsavel_nome) + '</b> (' + U.esc(v.parentesco) + ' · <code class="sig-id">' + U.esc(v.responsavel_id) + '</code> · ' + U.dataCurta(v.viewed_at) + ' ' + v.viewed_at.slice(11, 16) + ')</span>';
+        }).join(' · ') + '</div>';
+      }
+      b += '</section>';
+    } else {
+      // Professora / Gestão: botão rápido para diário de classe + auditoria de visualizações da família
+      var linkDiario = opts.role === 'gestao' ? '#/gestao/notas' : '#/notas';
+      if (opts.canEdit !== false) {
+        b += '<a class="btn primary block" style="margin-bottom:12px" href="' + linkDiario + '">' + U.icon('edit') + 'Abrir diário de notas da turma</a>';
+      }
+      b += '<section class="card fech-audit"><div class="card-h"><h3>' + U.icon('shield') + 'Ciência do boletim (responsáveis)</h3>' +
+        '<span class="muted sm">' + bol.views.length + ' de ' + Math.max(respsAl.length, bol.views.length) + '</span></div>';
+      if (!bol.views.length) {
+        b += '<p class="muted sm">Nenhum responsável confirmou a visualização do boletim ainda.</p>';
+      } else {
+        b += '<ul class="resp-audit-list">' + bol.views.map(function (v) {
+          return '<li><b>' + U.esc(v.responsavel_nome) + '</b> <span class="mini-chip">' + U.esc(v.parentesco) + '</span>' +
+            '<small>' + U.icon('check', 'ic-xs') + ' ' + U.esc(v.period_scope) + ' · ' + U.dataCurta(v.viewed_at) + ' às ' + v.viewed_at.slice(11, 16) +
+            ' · <code class="sig-id">' + U.esc(v.responsavel_id) + '</code></small></li>';
+        }).join('') + '</ul>';
+      }
+      b += '</section>';
+    }
+
+    return b;
+  }
+
+  /* ---------- Componente Reutilizável: Diário de Classe / Lançamento em Lote ---------- */
+  function renderGradebook(role, stUi) {
+    carregarDraft(role, stUi, false);
+    var turmaId = turmaDoContexto(role);
+    var cfg = N.config();
+    var subs = N.disciplinas(false);
+    var subAtual = N.disciplina(stUi.subject) || subs[0];
+    var alunos = Q.alunosTurma(turmaId);
+    var resumo = N.resumoTurma(turmaId, stUi.subject, stUi.period);
+    var isParcial = stUi.modo === 'parcial';
+
+    var b = '';
+
+    // Controles de seleção (Disciplina em destaque em largura total + Período + Modo)
+    b += '<section class="card gb-filters">';
+    b += '<div class="gb-disc-box">' +
+      '<label class="lbl first gb-disc-lbl" for="gbDisc">' + U.icon('book', 'ic-xs') + 'Disciplina</label>' +
+      '<div class="gb-disc-wrap">' +
+      '<select id="gbDisc" class="inp gb-disc-sel" data-chg="gbDisc">' +
+      subs.map(function (s) {
+        return '<option value="' + s.id + '"' + (s.id === stUi.subject ? ' selected' : '') + '>' + U.esc(s.name) + '</option>';
+      }).join('') +
+      '</select></div></div>';
+
+    // Seletor de período (Bimestres ou Trimestres)
+    b += '<span class="lbl">' + (cfg.regime === 'bimestre' ? 'Bimestre' : 'Trimestre') + '</span>' +
+      '<div class="seg tight" role="group" aria-label="Período">' +
+      cfg.periodos.map(function (p) {
+        return '<button type="button" data-act="gbPeriodo" data-p="' + p + '" class="' + (stUi.period === p ? 'on' : '') + '">' + p + 'º ' + cfg.rotuloCurto + '</button>';
+      }).join('') + '</div>';
+
+    // Modo de lançamento: Parciais vs Consolidada
+    b += '<div class="seg tight" role="group" aria-label="Modo de lançamento">' +
+      '<button type="button" data-act="gbModo" data-m="parcial" class="' + (isParcial ? 'on' : '') + '">Parciais (Prova · Trab. · Part.)</button>' +
+      '<button type="button" data-act="gbModo" data-m="consolidada" class="' + (!isParcial ? 'on' : '') + '">Nota consolidada (0–10)</button>' +
+      '</div>';
+
+    // Resumo ao vivo da disciplina/período
+    b += '<div class="fech-kpis">' +
+      '<div><small>Lançadas</small><b>' + resumo.lancados + '/' + resumo.total + '</b></div>' +
+      '<div><small>Média da turma</small><b>' + N.formatNota(resumo.media) + '</b></div>' +
+      '<div><small>Abaixo de ' + N.formatNota(cfg.mediaAprovacao) + '</small><b class="' + (resumo.abaixo ? 't-sens-txt' : 't-ok-txt') + '">' + resumo.abaixo + '</b></div>' +
+      '</div>';
+    b += '</section>';
+
+    if (stUi.erro) {
+      b += '<div class="banner sens">' + U.icon('alert') + '<span>' + U.esc(stUi.erro) + '</span></div>';
+    }
+
+    // Busca rápida de aluno na planilha
+    b += '<div class="search" style="margin-bottom:10px">' + U.icon('search') +
+      '<input type="search" data-in="gbBusca" placeholder="Filtrar aluno na grade..." aria-label="Filtrar aluno" value="' + U.esc(stUi.busca) + '"></div>';
+
+    // Planilha / Diário de classe interativo
+    b += '<section class="card gb-sheet">';
+    b += '<div class="card-h"><h3>' + U.esc(subAtual.name) + ' · ' + N.periodoNome(stUi.period) + '</h3>' +
+      '<span class="muted sm">' + (isParcial ? 'Pesos: 50% / 30% / 20%' : 'Escala 0,0 a 10,0') + '</span></div>';
+
+    if (isParcial) {
+      b += '<div class="gb-cols-head parcial"><span>Aluno</span><span>Prova</span><span>Trab.</span><span>Part.</span><span>Média</span></div>';
+    } else {
+      b += '<div class="gb-cols-head cons"><span>Aluno</span><span>Nota (0–10)</span><span>Status</span></div>';
+    }
+
+    var q = stUi.busca.trim().toLowerCase();
+    var mostrados = 0;
+    b += '<ul class="gb-list">';
+    alunos.forEach(function (a) {
+      if (q && a.nome.toLowerCase().indexOf(q) < 0) return;
+      mostrados++;
+      var row = stUi.draft[a.id] || { prova: '', trabalho: '', participacao: '', nota_consolidada: '' };
+      var prev = previewMediaDraft(row, stUi.modo);
+      var saved = N.nota(a.id, stUi.subject, stUi.period);
+      var metaAud = saved ? (saved.teacher_name.replace('Prof.ª ', '') + ' · ' + U.dataCurta(saved.updated_at)) : 'Sem nota lançada';
+      var linkPerfil = role === 'gestao' ? ('#/gestao/aluno/' + a.id + '/notas') : ('#/aluno/' + a.id + '/notas');
+
+      if (isParcial) {
+        var ppOk = N.parseNota(row.prova).ok;
+        var ptOk = N.parseNota(row.trabalho).ok;
+        var paOk = N.parseNota(row.participacao).ok;
+        b += '<li class="gb-row parcial' + (prev.nivel === 'crit' || prev.nivel === 'att' ? ' is-low' : '') + '">' +
+          '<div class="gb-al"><a href="' + linkPerfil + '"><b>' + U.esc(a.nome) + '</b></a><small>' + U.esc(metaAud) + '</small></div>' +
+          '<input class="gb-inp' + (!ppOk ? ' invalid' : '') + '" type="text" inputmode="decimal" maxlength="4" placeholder="—" data-in="gbVal" data-id="' + a.id + '" data-f="prova" aria-label="Prova de ' + U.esc(a.nome) + '" value="' + U.esc(row.prova) + '">' +
+          '<input class="gb-inp' + (!ptOk ? ' invalid' : '') + '" type="text" inputmode="decimal" maxlength="4" placeholder="—" data-in="gbVal" data-id="' + a.id + '" data-f="trabalho" aria-label="Trabalho de ' + U.esc(a.nome) + '" value="' + U.esc(row.trabalho) + '">' +
+          '<input class="gb-inp' + (!paOk ? ' invalid' : '') + '" type="text" inputmode="decimal" maxlength="4" placeholder="—" data-in="gbVal" data-id="' + a.id + '" data-f="participacao" aria-label="Participação de ' + U.esc(a.nome) + '" value="' + U.esc(row.participacao) + '">' +
+          '<div class="gb-med" id="gbMed_' + a.id + '">' + (prev.ok ? pillNota(prev.media, prev.nivel) : '<span class="grade-pill gp-crit">!</span>') + '</div>' +
+          '</li>';
+      } else {
+        var pcOk = N.parseNota(row.nota_consolidada).ok;
+        b += '<li class="gb-row cons' + (prev.nivel === 'crit' || prev.nivel === 'att' ? ' is-low' : '') + '">' +
+          '<div class="gb-al"><a href="' + linkPerfil + '"><b>' + U.esc(a.nome) + '</b></a><small>' + U.esc(metaAud) + '</small></div>' +
+          '<input class="gb-inp lg' + (!pcOk ? ' invalid' : '') + '" type="text" inputmode="decimal" maxlength="4" placeholder="0,0" data-in="gbVal" data-id="' + a.id + '" data-f="nota_consolidada" aria-label="Nota consolidada de ' + U.esc(a.nome) + '" value="' + U.esc(row.nota_consolidada) + '">' +
+          '<div class="gb-med" id="gbMed_' + a.id + '">' + (prev.ok ? pillNota(prev.media, prev.nivel) : '<span class="grade-pill gp-crit">0–10</span>') + '</div>' +
+          '</li>';
+      }
+    });
+    b += '</ul>';
+    if (!mostrados) b += '<p class="empty">Nenhum aluno encontrado na busca.</p>';
+    b += '</section>';
+
+    // Barra de salvamento em lote
+    b += '<div class="sticky-cta gb-cta">' +
+      '<div class="row-between" style="margin-bottom:6px"><span class="sm muted">' +
+      (stUi.dirty ? '<b class="t-att-txt">Alterações não salvas</b> · valide notas de 0,0 a 10,0' : 'Todas as notas salvas em ' + N.periodoNome(stUi.period)) +
+      '</span><button type="button" class="link sm" data-act="gbResetar">Descartar</button></div>' +
+      '<button type="button" class="btn primary block" style="margin-top:0" data-act="gbSalvar">' + U.icon('check') + 'Salvar notas em lote (' + U.esc(subAtual.shortName) + ' · ' + stUi.period + 'º ' + cfg.rotuloCurto + ')</button>' +
+      '</div>';
+
+    return b;
+  }
+
+  function gradebookHandlers(role, stUi, actor) {
+    return {
+      on: {
+        gbDisc: function (el) { stUi.subject = el.value; carregarDraft(role, stUi, true); E.app.render({ keepScroll: true }); },
+        gbPeriodo: function (el) { stUi.period = parseInt(el.getAttribute('data-p'), 10); carregarDraft(role, stUi, true); E.app.render({ keepScroll: true }); },
+        gbModo: function (el) { stUi.modo = el.getAttribute('data-m'); carregarDraft(role, stUi, true); E.app.render({ keepScroll: true }); },
+        gbResetar: function () { carregarDraft(role, stUi, true); E.app.render({ keepScroll: true }); },
+        gbSalvar: function () {
+          carregarDraft(role, stUi, false);
+          var turmaId = turmaDoContexto(role);
+          var alunos = Q.alunosTurma(turmaId);
+          var entradas = alunos.map(function (a) {
+            var r = stUi.draft[a.id] || {};
+            return {
+              aluno_id: a.id,
+              modo: stUi.modo,
+              prova: r.prova,
+              trabalho: r.trabalho,
+              participacao: r.participacao,
+              nota_consolidada: r.nota_consolidada
+            };
+          });
+          var res = N.salvarLote(turmaId, stUi.subject, stUi.period, entradas, actor);
+          if (!res.ok) {
+            stUi.erro = res.erro;
+            E.app.toast(U.icon('alert') + ' ' + res.erro);
+            E.app.render({ keepScroll: true });
+            return;
+          }
+          stUi.erro = '';
+          carregarDraft(role, stUi, true);
+          var sub = N.disciplina(stUi.subject);
+          E.app.toast(U.icon('check') + ' ' + U.plural(res.salvos, 'nota salva', 'notas salvas') + ' em ' + sub.shortName + ' (' + N.periodoNome(stUi.period) + ').');
+          E.app.render({ keepScroll: true });
+        }
+      },
+      input: {
+        gbBusca: function (el) {
+          stUi.busca = el.value;
+          E.app.render({ keepScroll: true });
+          var inp = document.querySelector('[data-in="gbBusca"]');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        },
+        gbVal: function (el) {
+          var id = el.getAttribute('data-id');
+          var f = el.getAttribute('data-f');
+          if (!stUi.draft || !stUi.draft[id]) return;
+          stUi.draft[id][f] = el.value;
+          stUi.dirty = true;
+          stUi.erro = '';
+          var p = N.parseNota(el.value);
+          el.classList.toggle('invalid', !p.ok);
+          // Atualiza média da linha instantaneamente sem perder o foco do campo
+          var prev = previewMediaDraft(stUi.draft[id], stUi.modo);
+          var medEl = document.getElementById('gbMed_' + id);
+          if (medEl) {
+            medEl.innerHTML = prev.ok ? pillNota(prev.media, prev.nivel) : '<span class="grade-pill gp-crit">0–10</span>';
+          }
+          var rowEl = el.closest('.gb-row');
+          if (rowEl) rowEl.classList.toggle('is-low', prev.nivel === 'crit' || prev.nivel === 'att');
+        }
+      }
+    };
+  }
+
+  /* Exporta utilitários para uso nas abas internas dos Perfis de Aluno */
+  E.notasUI = {
+    limpar: function () { notasUI = novoEstado(); },
+    renderBoletim: renderBoletim,
+    boletimHandlers: function (getAlunoId) {
+      return {
+        on: {
+          bolToggleParciais: function () {
+            notasUI.mostrarParciais = !notasUI.mostrarParciais;
+            E.app.render({ keepScroll: true });
+          },
+          bolConfirmarCiencia: function () {
+            var id = getAlunoId();
+            var res = N.confirmarCiencia(id);
+            if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+            var ses = E.auth.atual();
+            E.app.toast(U.icon('check') + ' Ciência do boletim registrada em nome de ' + ses.responsavel.nome + ' (' + ses.vinculo.parentesco + ').');
+            E.app.render({ keepScroll: true });
+          }
+        }
+      };
+    }
+  };
+
+  /* ================= 1. Diário de Notas da Professora (#/notas) ================= */
+  var hProfGb = gradebookHandlers('professora', notasUI.prof, { id: 'helena', nome: 'Prof.ª Helena Duarte', role: 'professora' });
+  V.notasProf = {
+    perfil: 'prof', tab: 'notas',
+    render: function () {
+      var cfg = N.config();
+      var b = renderGradebook('professora', notasUI.prof);
+      return {
+        titulo: 'Notas e Avaliações',
+        sub: '4º ano B · ' + (cfg.regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ' · Média ' + N.formatNota(cfg.mediaAprovacao),
+        body: b,
+        bodyClass: 'has-sticky',
+        explain: {
+          passo: 'Registrar',
+          hip: ['Diário de classe ágil', 'lançamento em lote por Disciplina e Período vinculado diretamente à turma ativa no cabeçalho.'],
+          titulo: 'Lançamento de notas em lote',
+          texto: 'Escolha a <b>disciplina</b> e o <b>período</b> (experimente o <b>4º B</b> em aberto ou edite o <b>3º B</b>). Alterne entre <b>Parciais (Prova, Trabalho, Participação)</b> e <b>Nota consolidada</b>. Valores fora de 0–10 são bloqueados e toda alteração grava a professora e a data.'
+        }
+      };
+    },
+    on: hProfGb.on,
+    input: hProfGb.input
+  };
+
+  /* ================= 2. Gestão: Notas, Média Escolar e Grade Curricular (#/gestao/notas) ================= */
+  var hGestGb = gradebookHandlers('gestao', notasUI.gestao, { id: 'marta', nome: 'Marta Azevedo', role: 'gestao' });
+  V.notasGestao = {
+    perfil: 'gestao',
+    render: function () {
+      var cfg = N.config();
+      var todasSubs = N.disciplinas(true);
+      var ativas = N.disciplinas(false);
+      var stUi = notasUI.gestao;
+      var turmaId = turmaDoContexto('gestao');
+      var turmaObj = Q.turma(turmaId);
+      carregarDraft('gestao', stUi, false);
+
+      var turmaBar = '<div class="g-turma-bar" role="group" aria-label="Turma ativa no cabeçalho">' +
+        '<span class="gtb-lbl">' + U.icon('users', 'ic-xs') + 'Turma ativa</span>' +
+        '<div class="gtb-opts">' +
+        '<button type="button" class="gtb-btn' + (turmaId === '4B' ? ' on' : '') + '" data-act="gSetTurma" data-id="4B" aria-pressed="' + (turmaId === '4B') + '">4º ano B · Prof.ª Helena</button>' +
+        '<button type="button" class="gtb-btn' + (turmaId === '4A' ? ' on' : '') + '" data-act="gSetTurma" data-id="4A" aria-pressed="' + (turmaId === '4A') + '">4º ano A · Prof.ª Patrícia</button>' +
+        '</div></div>';
+
+      var b = E.gestaoHead('Notas e avaliações', 'Ensino Fundamental I · ' + (turmaObj ? turmaObj.nome : turmaId) + ' · configuração da média escolar, grade curricular e diário de classe', 'notas', turmaBar);
+      b += E.hipStrip('Agir', 'Gestão pedagógica', 'a gestão define a média de aprovação, alterna Bimestres/Trimestres, ativa ou desativa disciplinas opcionais e edita notas da turma selecionada no topo.');
+
+      // Painel superior de configuração (exclusivo da Gestão)
+      b += '<div class="g-grid2">';
+      b += '<section class="card">' +
+        '<div class="card-h"><h3>' + U.icon('edit') + 'Regra de avaliação da escola</h3><span class="mini-chip">Exclusivo Gestão</span></div>' +
+        '<span class="lbl first">Divisão de períodos</span>' +
+        '<div class="seg tight" role="group" aria-label="Regime letivo">' +
+        '<button type="button" data-act="gSetRegime" data-v="bimestre" class="' + (cfg.regime === 'bimestre' ? 'on' : '') + '">Bimestres (1º ao 4º)</button>' +
+        '<button type="button" data-act="gSetRegime" data-v="trimestre" class="' + (cfg.regime === 'trimestre' ? 'on' : '') + '">Trimestres (1º ao 3º)</button>' +
+        '</div>' +
+        '<span class="lbl">Média mínima de aprovação</span>' +
+        '<div class="chips wrap" role="group" aria-label="Média de aprovação">' +
+        [5.0, 6.0, 6.5, 7.0].map(function (m) {
+          var on = Math.abs(cfg.mediaAprovacao - m) < 0.01;
+          return '<button type="button" class="fchip' + (on ? ' on' : '') + '" data-act="gSetMedia" data-v="' + m + '" aria-pressed="' + on + '">' + N.formatNota(m) + '</button>';
+        }).join('') +
+        '</div>' +
+        '<p class="hint">Notas abaixo de <b>' + N.formatNota(cfg.mediaAprovacao) + '</b> recebem destaque automático em vermelho/âmbar para professoras, gestão e famílias.</p>' +
+        '</section>';
+
+      // Grade Curricular + toggles das disciplinas opcionais
+      b += '<section class="card">' +
+        '<div class="card-h"><h3>' + U.icon('book') + 'Grade Curricular · Fundamental I</h3><span class="muted sm">' + ativas.length + ' de ' + todasSubs.length + ' ativas</span></div>' +
+        '<div class="subj-chips">' +
+        todasSubs.map(function (s) {
+          if (!s.optional) {
+            return '<span class="subj-pill req">' + U.icon('check', 'ic-xs') + U.esc(s.name) + '</span>';
+          }
+          return '<button type="button" class="subj-pill opt' + (s.active ? ' on' : ' off') + '" data-act="gToggleSubj" data-id="' + s.id + '" aria-pressed="' + s.active + '">' +
+            U.icon(s.active ? 'check' : 'x', 'ic-xs') + U.esc(s.name) + ' <span class="subj-st">' + (s.active ? 'ativa' : 'inativa') + '</span></button>';
+        }).join('') +
+        '</div>' +
+        '<p class="hint">Toque em <b>Ensino Religioso</b> ou <b>Língua Inglesa</b> para ativar ou desativar a disciplina na escola.</p>' +
+        '</section>';
+      b += '</div>';
+
+      // Grid desktop: resumo por disciplina à esquerda + diário editável à direita
+      b += '<div class="g-notas-grid">';
+      b += '<section class="card"><div class="card-h"><h3>Resumo por disciplina · ' + (turmaObj ? turmaObj.nome : turmaId) + ' (' + N.periodoNome(stUi.period) + ')</h3></div>' +
+        '<div class="tbl-wrap"><table class="tbl hover"><thead><tr><th>Disciplina</th><th class="num">Lançadas</th><th class="num">Média</th><th class="num">Abaixo de ' + N.formatNota(cfg.mediaAprovacao) + '</th></tr></thead><tbody>' +
+        ativas.map(function (s) {
+          var r = N.resumoTurma(turmaId, s.id, stUi.period);
+          return '<tr data-act="gPickSubj" data-id="' + s.id + '" class="' + (s.id === stUi.subject ? 'row-new' : '') + '">' +
+            '<td><b>' + U.esc(s.name) + '</b></td>' +
+            '<td class="num">' + r.lancados + '/' + r.total + '</td>' +
+            '<td class="num">' + pillNota(r.media, N.nivelNota(r.media)) + '</td>' +
+            '<td class="num">' + (r.abaixo ? '<span class="att-num">' + r.abaixo + '</span>' : '0') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div><p class="hint">Clique em qualquer disciplina para carregar o diário de classe ao lado.</p></section>';
+
+      b += '<div class="gn-editor">' + renderGradebook('gestao', stUi) + '</div>';
+      b += '</div>';
+
+      return { titulo: 'Notas e avaliações', body: b };
+    },
+    on: Object.assign({
+      gSetTurma: function (el) {
+        E.turmaAtiva.set(el.getAttribute('data-id'));
+        carregarDraft('gestao', notasUI.gestao, true);
+        E.app.render({ keepScroll: true });
+      },
+      gSetRegime: function (el) {
+        var res = N.atualizarConfig({ regime: el.getAttribute('data-v') }, { role: 'gestao', nome: 'Marta Azevedo' });
+        if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+        carregarDraft('gestao', notasUI.gestao, true);
+        carregarDraft('professora', notasUI.prof, true);
+        E.app.toast(U.icon('check') + ' Regime atualizado para ' + (res.config.regime === 'bimestre' ? 'Bimestral (1º–4º)' : 'Trimestral (1º–3º)') + '.');
+        E.app.render({ keepScroll: true });
+      },
+      gSetMedia: function (el) {
+        var res = N.atualizarConfig({ mediaAprovacao: el.getAttribute('data-v') }, { role: 'gestao', nome: 'Marta Azevedo' });
+        if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+        E.app.toast(U.icon('check') + ' Média escolar atualizada para ' + N.formatNota(res.config.mediaAprovacao) + '.');
+        E.app.render({ keepScroll: true });
+      },
+      gToggleSubj: function (el) {
+        var res = N.toggleDisciplina(el.getAttribute('data-id'), { role: 'gestao', nome: 'Marta Azevedo' });
+        if (!res.ok) { E.app.toast(U.icon('alert') + ' ' + res.erro); return; }
+        carregarDraft('gestao', notasUI.gestao, true);
+        carregarDraft('professora', notasUI.prof, true);
+        E.app.toast(U.icon('check') + ' ' + res.subject.name + (res.subject.active ? ' ativada.' : ' desativada.'));
+        E.app.render({ keepScroll: true });
+      },
+      gPickSubj: function (el) {
+        notasUI.gestao.subject = el.getAttribute('data-id');
+        carregarDraft('gestao', notasUI.gestao, true);
+        E.app.render({ keepScroll: true });
+      }
+    }, hGestGb.on),
+    input: hGestGb.input
+  };
+
+  /* ================= 3. Sessão Aluno (Responsáveis): Boletim Somente Leitura (#/portal/notas) ================= */
+  var hPortalBol = E.notasUI.boletimHandlers(function () {
+    var ses = E.auth.atual();
+    return ses ? ses.aluno.id : null;
+  });
+
+  V.portalNotas = {
+    perfil: 'aluno', tab: 'notas',
+    render: function () {
+      var ses = E.auth.atual();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+
+      var b = E.portal.banner(ses);
+      b += renderBoletim(al.id, { role: 'responsavel', ses: ses, canEdit: false });
+
+      return {
+        titulo: 'Notas e Boletim',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Interpretar',
+          hip: ['Boletim transparente + Auditoria', 'o responsável acompanha todas as disciplinas do filho em modo somente leitura e confirma ciência com registro de ID.'],
+          titulo: 'Boletim na Sessão Aluno',
+          texto: 'Exibe automaticamente as notas de <b>' + U.esc(al.nome) + '</b> com destaque visual para notas abaixo da média escolar. Se <b>Cláudia</b> alternar entre <b>Lucas</b> e <b>Mariana</b>, o boletim atualiza na hora. Ao clicar em <b>Confirmar ciência</b>, a escola sabe exatamente qual responsável visualizou.'
+        }
+      };
+    },
+    on: Object.assign({
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    }, hPortalBol.on),
+    input: {
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+})();
+
+</script>
   <script>/* js/views-prof.js */
 /* e-DUC · telas do perfil Professora (Prof.ª Helena Duarte, 4º ano B) */
 (function () {
@@ -3306,22 +5423,72 @@ EDUC.SEED = (function () {
 
   /* ================= 4. Aluno · linha do tempo ================= */
   var tlFiltro = { id: null, f: 'todas', respTexto: '' };
+  var fechProfHandlers = E.fechamentoUI.handlers(function () {
+    return { alunoId: E.app.params[0], role: 'professora', actorName: 'Prof.ª Helena Duarte' };
+  });
+  var bolProfHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
+
   V.aluno = {
     perfil: 'prof', tab: 'turma',
-    render: function (id) {
+    render: function (id, subTab) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno não encontrado', back: '#/turma', body: '<p class="empty">Aluno não encontrado.</p>' };
       if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas', respTexto: '' };
       var regs = Q.regsAluno(id);
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var minha = a.turma === TURMA;
+      var aba = subTab === 'fechamento' ? 'fechamento' : (subTab === 'notas' ? 'notas' : 'visao');
+      var fStatus = E.fechamento.get(a.id).status;
+
       var b = '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
         '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
+
+      // Navegação interna do Perfil do Aluno (Visão geral | Notas | Fechamento | Mural)
+      b += '<nav class="subtabs" aria-label="Seções do aluno">' +
+        '<a href="#/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Geral</a>' +
+        '<a href="#/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Notas</a>' +
+        '<a href="#/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fech.<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
+        (minha ? '<a href="#/mural/' + a.id + '">' + U.icon('feed', 'ic-xs') + 'Mural</a>' : '') +
+        '</nav>';
+
+      if (aba === 'notas') {
+        b += E.notasUI.renderBoletim(a.id, { role: 'professora', canEdit: minha });
+        return {
+          titulo: U.esc(a.nome),
+          sub: 'Boletim · Ensino Fundamental I',
+          back: minha ? '#/turma' : '#/passagem/2027',
+          body: b,
+          explain: {
+            passo: 'Interpretar',
+            hip: ['Visão integrada de notas', 'o boletim do aluno fica junto ao histórico pedagógico e exibe quem da família já confirmou leitura.'],
+            titulo: 'Boletim do aluno',
+            texto: 'Exibe todas as disciplinas ativas do Ensino Fundamental I, as médias por período, a média final e a trilha de ciência dos responsáveis. Para editar notas em lote da turma, toque em <b>Abrir diário de notas</b> ou na aba <b>Notas</b>.'
+          }
+        };
+      }
+
+      if (aba === 'fechamento') {
+        b += E.fechamentoUI.render(a.id, { role: 'professora', actorName: 'Prof.ª Helena Duarte', canEdit: minha });
+        return {
+          titulo: U.esc(a.nome),
+          sub: 'Fechamento · ' + S.escola.trimestre.nome,
+          back: minha ? '#/turma' : '#/passagem/2027',
+          body: b,
+          explain: {
+            passo: 'Interpretar',
+            hip: ['H3 + Contexto do aluno', 'o fechamento fica aninhado dentro do perfil do aluno, carregando seus dados automaticamente sem telas isoladas.'],
+            titulo: 'Fechamento dentro do perfil do aluno',
+            texto: 'A professora edita a síntese sugerida e a devolutiva à família diretamente na aba <b>Fechamento</b> do aluno. Ao clicar em <b>Publicar fechamento</b>, o resumo fica disponível em modo somente leitura na sessão <b>Aluno</b> para os responsáveis confirmarem ciência.'
+          }
+        };
+      }
+
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>' + (a.hist.length > 1 ? 'anos' : 'ano') + '</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (minha) {
-        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
-        b += '<a class="btn ghost block" style="margin-top:0;margin-bottom:12px" href="#/mural/' + a.id + '">' + U.icon('feed') + 'Abrir mural privado de ' + U.esc(U.primeiro(a.nome)) + '</a>';
-      } else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/aluno/' + a.id + '/fechamento">' + U.icon('clip') + 'Fechamento</a></div>';
+      } else {
+        b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+      }
       b += ui.atencoesCard(a);
       if (minha) {
         var pa = Q.resumoPresencaAluno(a.id);
@@ -3367,11 +5534,11 @@ EDUC.SEED = (function () {
       b += '<div id="tlFiltros">' + ui.filtros(regs, tlFiltro.f) + '</div>';
       b += '<div id="tlList">' + ui.timelineLista(a, regs, tlFiltro.f) + '</div>';
       return {
-        titulo: U.esc(a.nome), sub: 'Linha do tempo · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
-        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A seção <b>Interações da família</b> mostra exatamente qual responsável (nome, parentesco e ID) enviou cada mensagem ou leu cada comunicado.' }
+        titulo: U.esc(a.nome), sub: 'Perfil do aluno · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
+        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Perfil do aluno e abas internas', texto: 'Tudo do aluno fica concentrado aqui: <b>Visão geral</b> (linha do tempo, frequência e interações da família), <b>Fechamento</b> (edição e publicação do 3º trimestre) e <b>Mural</b> privado.' }
       };
     },
-    on: {
+    on: Object.assign({
       filtro: function (el) {
         tlFiltro.f = el.getAttribute('data-f');
         var a = Q.aluno(tlFiltro.id), regs = Q.regsAluno(a.id);
@@ -3386,104 +5553,11 @@ EDUC.SEED = (function () {
         E.app.toast(U.icon('check') + ' Mensagem enviada aos responsáveis vinculados.');
         E.app.render({ keepScroll: true });
       }
-    },
-    input: {
+    }, fechProfHandlers.on, bolProfHandlers.on),
+    input: Object.assign({
       profRespTxt: function (el) { tlFiltro.respTexto = el.value; }
-    }
+    }, fechProfHandlers.input)
   };
-
-  /* ================= 5. Fechamento do período ================= */
-  var fechUI = { filtro: 'pendentes' };
-  V.fechamento = {
-    perfil: 'prof', tab: 'fechamento',
-    render: function () {
-      var alunos = Q.alunosTurma(TURMA), t = S.escola.trimestre;
-      var concl = alunos.filter(function (a) { return Q.fechamento(a.id).status === 'concluido'; }).length;
-      var b = '<section class="card sum"><div class="sum-row"><div><div class="kpi">' + concl + '<span class="kpi-of">/' + alunos.length + '</span></div><div class="kpi-lbl">fechamentos concluídos</div></div>' +
-        '<div class="sum-side">' + t.nome + '<br><span class="muted">' + U.dataCurta(t.ini) + ' a ' + U.dataCurta(t.fim) + ' · prazo 18/12</span></div></div>' + E.charts.barra(concl / alunos.length, 'teal') + '</section>';
-      b += '<p class="lead sm">Para cada aluno, o e-DUC monta uma <b>síntese sugerida</b> a partir dos registros do trimestre. Você revisa, edita e gera a devolutiva para a família.</p>';
-      var nPend = alunos.length - concl;
-      b += '<div class="seg"><button type="button" data-act="fechFiltro" data-f="pendentes" class="' + (fechUI.filtro === 'pendentes' ? 'on' : '') + '">A fazer (' + nPend + ')</button><button type="button" data-act="fechFiltro" data-f="concluidos" class="' + (fechUI.filtro === 'concluidos' ? 'on' : '') + '">Concluídos (' + concl + ')</button></div>';
-      b += '<ul class="alist">';
-      alunos.forEach(function (a) {
-        var f = Q.fechamento(a.id), p = E.sintese.regsPeriodo(a.id);
-        var isC = f.status === 'concluido';
-        if ((fechUI.filtro === 'pendentes') === isC) return;
-        b += '<li class="arow"><a class="arow-main" href="#/fechamento/' + a.id + '">' + U.avatar(a) + '<span class="arow-txt"><b>' + U.esc(a.nome) + '</b><small>' + U.plural(p.usados.length, 'registro', 'registros') + ' no trimestre</small></span>' + ui.status(f.status) + U.icon('chev', 'chev') + '</a></li>';
-      });
-      b += '</ul>';
-      return {
-        titulo: 'Fechamento', sub: t.nome + ' · 4º ano B', body: b,
-        explain: { passo: 'Interpretar', hip: ['H3', 'a síntese sugerida a partir dos registros economiza tempo no fechamento do período.'], titulo: 'Fechamento do período', texto: 'Os registros do dia a dia viram matéria-prima do fechamento: a professora não começa da folha em branco. Comece pelo <b>Lucas Ferreira</b>.' }
-      };
-    },
-    on: { fechFiltro: function (el) { fechUI.filtro = el.getAttribute('data-f'); E.app.render({ keepScroll: true }); } }
-  };
-
-  var fechAberto = {};
-  V.fechamentoAluno = {
-    perfil: 'prof', tab: 'fechamento',
-    render: function (id) {
-      var a = Q.aluno(id);
-      if (!a) return { titulo: 'Aluno não encontrado', back: '#/fechamento', body: '' };
-      var f = Q.fechamento(id), p = E.sintese.regsPeriodo(id);
-      var sintese = f.sintese || E.sintese.sugerir(id);
-      var devol = f.devolutiva || E.sintese.devolutiva(id);
-      var concl = f.status === 'concluido';
-      var mostrarDev = fechAberto[id] || !!f.devolutiva || concl;
-      var profs = {}; p.usados.forEach(function (r) { profs[r.autora] = 1; });
-      var b = '<div class="rf-aluno">' + U.avatar(a, 'lg') + '<div><b>' + U.esc(a.nome) + '</b><small>' + S.escola.trimestre.nome + '</small></div>' + ui.status(f.status) + '</div>';
-      if (concl) b += '<div class="banner ok">' + U.icon('check') + '<span>Fechamento concluído em ' + U.dataBR(f.data) + '.</span><button type="button" class="link sm" data-act="reabrir">Reabrir</button></div>';
-      b += '<section class="card sint"><div class="card-h"><h3>' + U.icon('spark') + 'Síntese sugerida</h3>' + (f.sintese ? '<span class="tag-edit">editada</span>' : '') + '</div>';
-      b += '<p class="src">Montada a partir de <b>' + U.plural(p.usados.length, 'registro', 'registros') + '</b> do trimestre' + (p.usados.length ? ' (' + E.sintese.contagem(p.usados) + ')' : '') + ', de ' + U.plural(Object.keys(profs).length, 'professora', 'professoras') + '.' +
-        (p.saude.length ? ' ' + U.plural(p.saude.length, 'registro de saúde não entra', 'registros de saúde não entram') + ' na síntese.' : '') + '</p>';
-      b += '<textarea class="big autogrow" id="sintTxt" data-in="sintese" rows="11" ' + (concl ? 'readonly' : '') + ' aria-label="Síntese do período (editável)">' + U.esc(sintese) + '</textarea>';
-      b += '<p class="warn-line">' + U.icon('edit', 'ic-xs') + 'Sugestão automática: revise e edite antes de concluir. A responsabilidade pelo texto final é da professora.</p>';
-      b += '<details class="used"><summary>Ver os ' + p.usados.length + ' registros usados</summary><div class="used-list">' + p.usados.map(function (r) { return ui.regCard(r); }).join('') + '</div></details>';
-      if (!concl && f.sintese) b += '<button type="button" class="link sm" data-act="resetSint">Voltar ao texto sugerido</button>';
-      b += '</section>';
-      if (!mostrarDev) {
-        b += '<button type="button" class="btn primary block" data-act="gerarDev">' + U.icon('send') + 'Gerar devolutiva à família</button>';
-      } else {
-        b += '<section class="card dev"><div class="card-h"><h3>' + U.icon('home') + 'Devolutiva à família</h3>' + (f.devolutiva ? '<span class="tag-edit">editada</span>' : '') + '</div>';
-        b += '<p class="src">Para: <b>' + U.esc(a.resp) + '</b> (' + a.respRel + ') · personalizada com fatos do trimestre. Dados de saúde não entram automaticamente.</p>';
-        b += '<div class="msg-preview"><textarea class="big msg autogrow" id="devTxt" data-in="devolutiva" rows="14" ' + (concl ? 'readonly' : '') + ' aria-label="Texto da devolutiva (editável)">' + U.esc(devol) + '</textarea></div>';
-        b += '<div class="row2"><button type="button" class="btn ghost" data-act="copiar">' + U.icon('copy') + 'Copiar texto</button>' + (concl ? '' : '<button type="button" class="btn ghost" data-act="resetDev">' + U.icon('reset') + 'Texto sugerido</button>') + '</div>';
-        b += '</section>';
-      }
-      if (!concl) b += '<button type="button" class="btn primary block" data-act="concluir" ' + (mostrarDev ? '' : 'disabled') + '>' + U.icon('check') + 'Revisei — marcar como concluído</button>' + (mostrarDev ? '' : '<p class="hint center">Gere e revise a devolutiva para concluir.</p>');
-      return {
-        titulo: 'Fechamento', sub: U.esc(a.nome), back: '#/fechamento', body: b,
-        explain: { passo: 'Interpretar', hip: ['H3', 'a síntese sugerida a partir dos registros economiza tempo no fechamento do período.'], titulo: 'Síntese e devolutiva', texto: 'A síntese é montada a partir dos registros (a tela mostra quantos e quais). A devolutiva à família é personalizada — responde à queixa de comunicação “reativa e genérica” dos responsáveis. Tudo é editável; nada sai sem a revisão da professora.' }
-      };
-    },
-    on: {
-      gerarDev: function () { fechAberto[E.app.params[0]] = true; marcarRevisao(E.app.params[0]); E.app.render({ keepScroll: true }); setTimeout(function () { var d = document.getElementById('devTxt'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); },
-      resetSint: function () { var f = fech(E.app.params[0]); f.sintese = null; save(); E.app.render({ keepScroll: true }); },
-      resetDev: function () { var f = fech(E.app.params[0]); f.devolutiva = null; save(); E.app.render({ keepScroll: true }); },
-      copiar: function () {
-        var t = document.getElementById('devTxt');
-        var ok = function () { E.app.toast(U.icon('copy') + ' Texto copiado (envio pelo canal da escola).'); };
-        try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, ok); else { t.select(); document.execCommand('copy'); ok(); } } catch (e) { ok(); }
-      },
-      concluir: function () {
-        var id = E.app.params[0], f = fech(id);
-        var s = document.getElementById('sintTxt'), d = document.getElementById('devTxt');
-        if (s && s.value !== E.sintese.sugerir(id)) f.sintese = s.value;
-        if (d && d.value !== E.sintese.devolutiva(id)) f.devolutiva = d.value;
-        f.status = 'concluido'; f.data = S.HOJE; save();
-        E.app.toast(U.icon('check') + ' Fechamento de ' + U.primeiro(Q.aluno(id).nome) + ' concluído.');
-        E.app.render();
-      },
-      reabrir: function () { var f = fech(E.app.params[0]); f.status = 'revisao'; save(); E.app.render({ keepScroll: true }); }
-    },
-    input: {
-      sintese: function (el) { var id = E.app.params[0], f = fech(id); f.sintese = el.value === E.sintese.sugerir(id) ? null : el.value; marcarRevisao(id); },
-      devolutiva: function (el) { var id = E.app.params[0], f = fech(id); f.devolutiva = el.value === E.sintese.devolutiva(id) ? null : el.value; marcarRevisao(id); }
-    }
-  };
-  function fech(id) { if (!st().fechamentos[id]) st().fechamentos[id] = { status: 'pendente' }; return st().fechamentos[id]; }
-  function marcarRevisao(id) { var f = fech(id); if (f.status !== 'concluido') f.status = 'revisao'; save(); }
 
   /* ================= 6. Passagem de turma ================= */
   function dossieDe(id) { return S.dossies2027[id]; }
@@ -3874,7 +5948,7 @@ EDUC.SEED = (function () {
 
   function gHead(titulo, sub, ativo, extra) {
     return '<div class="g-head"><div><div class="kicker">Perfil Gestão · Marta Azevedo, diretora</div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' +
-      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
+      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/notas" class="' + (ativo === 'notas' ? 'on' : '') + '">' + U.icon('grade') + 'Notas</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
   }
   function hipStrip(passo, hip, txt) {
     return '<div class="hip-strip"><span class="hs-step">' + passo + '</span>' + (hip ? '<span class="hs-hip">' + U.icon('spark', 'ic-xs') + hip + '</span>' : '') + '<span class="hs-txt">' + txt + '</span></div>';
@@ -3963,6 +6037,7 @@ EDUC.SEED = (function () {
     render: function (id) {
       var t = turmasStats().filter(function (x) { return x.id === id; })[0];
       if (!t) return { titulo: 'Turma', body: '<p>Turma não encontrada.</p>' };
+      if (t.live && E.turmaAtiva) E.turmaAtiva.set(t.id);
       var b = '<a class="back-link" href="#/gestao">' + U.icon('back', 'ic-xs') + 'Painel da gestão</a>';
       b += gHead(t.nome, Q.prof(t.prof).nome + ' · ' + t.alunos + ' alunos · 2026', 'painel');
       var is4B = id === '4B';
@@ -3995,19 +6070,39 @@ EDUC.SEED = (function () {
     on: { go: function (el) { E.app.go(el.getAttribute('data-href')); } }
   };
 
-  /* ================= 8. Aluno (visão gestão) ================= */
+  /* ================= 8. Aluno (visão gestão + aba Fechamento editável) ================= */
   var revelados = {}, gFiltro = { id: null, f: 'todas' };
+  var fechGestaoHandlers = E.fechamentoUI.handlers(function () {
+    return { alunoId: E.app.params[0], role: 'gestao', actorName: 'Marta Azevedo' };
+  });
+  var bolGestaoHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
+
   V.gAluno = {
     perfil: 'gestao',
-    render: function (id) {
+    render: function (id, subTab) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno', body: '<p>Aluno não encontrado.</p>' };
       if (gFiltro.id !== id) gFiltro = { id: id, f: 'todas' };
+      var aba = subTab === 'fechamento' ? 'fechamento' : (subTab === 'notas' ? 'notas' : 'visao');
       var regs = Q.regsAluno(id), masc = !revelados[id];
       var nSens = regs.filter(function (r) { return r.dim === 'sau'; }).length + a.atencoes.length;
+      var fStatus = E.fechamento.get(a.id).status;
+
       var b = '<a class="back-link" href="#/gestao/turma/' + a.turma + '">' + U.icon('back', 'ic-xs') + Q.turma(a.turma).nome + '</a>';
-      b += gHead(U.esc(a.nome), Q.turma(a.turma).nome + ' · na escola desde ' + a.desde + ' · visão gestão (somente leitura)', 'painel');
-      if (nSens) b += '<div class="banner sens">' + U.icon('lock') + '<span><b>Este aluno tem ' + U.plural(nSens, 'dado sensível', 'dados sensíveis') + ' de saúde.</b> ' + (masc ? 'Ficam ocultos por padrão; ao mostrar, o acesso é registrado no log de privacidade.' : 'Visíveis nesta sessão — acesso registrado em nome de Marta Azevedo.') + '</span>' + (masc ? '<button type="button" class="btn sm" data-act="revelar">' + U.icon('eye') + 'Mostrar dados sensíveis</button>' : '<a class="link sm" href="#/gestao/lgpd">Ver registro de acessos</a>') + '</div>';
+      b += gHead(
+        U.esc(a.nome),
+        Q.turma(a.turma).nome + ' · na escola desde ' + a.desde + (aba === 'fechamento' ? ' · fechamento (edição e publicação habilitadas)' : (aba === 'notas' ? ' · boletim · Ensino Fundamental I' : ' · perfil do aluno')),
+        'painel'
+      );
+
+      // Abas internas do Perfil do Aluno na Gestão
+      b += '<nav class="subtabs wide-subtabs" aria-label="Seções do aluno">' +
+        '<a href="#/gestao/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Visão geral e linha do tempo</a>' +
+        '<a href="#/gestao/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Boletim / Notas</a>' +
+        '<a href="#/gestao/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fechamento (3º trimestre)<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
+        '</nav>';
+
+      if (nSens && aba === 'visao') b += '<div class="banner sens">' + U.icon('lock') + '<span><b>Este aluno tem ' + U.plural(nSens, 'dado sensível', 'dados sensíveis') + ' de saúde.</b> ' + (masc ? 'Ficam ocultos por padrão; ao mostrar, o acesso é registrado no log de privacidade.' : 'Visíveis nesta sessão — acesso registrado em nome de Marta Azevedo.') + '</span>' + (masc ? '<button type="button" class="btn sm" data-act="revelar">' + U.icon('eye') + 'Mostrar dados sensíveis</button>' : '<a class="link sm" href="#/gestao/lgpd">Ver registro de acessos</a>') + '</div>';
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var s = Q.sinais(id);
       b += '<div class="g-aluno"><div class="ga-side">';
@@ -4037,24 +6132,32 @@ EDUC.SEED = (function () {
       b += ui.funcionaCard(a);
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
       b += '</div><div class="ga-main">';
-      var intsAl = Q.interacoesAluno(a.id);
-      if (intsAl.length) {
-        b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
-          '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
-            var isFam = it.origem === 'responsavel';
-            var autor = isFam
-              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
-              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
-            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
-              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
-              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
-          }).join('') + '</div></section>';
+
+      if (aba === 'fechamento') {
+        b += E.fechamentoUI.render(a.id, { role: 'gestao', actorName: 'Marta Azevedo', canEdit: true });
+      } else if (aba === 'notas') {
+        b += E.notasUI.renderBoletim(a.id, { role: 'gestao', canEdit: true });
+      } else {
+        var intsAl = Q.interacoesAluno(a.id);
+        if (intsAl.length) {
+          b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
+            '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
+              var isFam = it.origem === 'responsavel';
+              var autor = isFam
+                ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+                : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
+              return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+                '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+                '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+            }).join('') + '</div></section>';
+        }
+        b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
+        b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section>';
       }
-      b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
-      b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section></div></div>';
-      return { titulo: a.nome, body: b };
+      b += '</div></div>';
+      return { titulo: a.nome + (aba === 'fechamento' ? ' · Fechamento' : (aba === 'notas' ? ' · Boletim' : '')), body: b };
     },
-    on: {
+    on: Object.assign({
       revelar: function () {
         var id = E.app.params[0], a = Q.aluno(id);
         revelados[id] = true;
@@ -4068,7 +6171,8 @@ EDUC.SEED = (function () {
         document.getElementById('tlFiltros').innerHTML = ui.filtros(regs, gFiltro.f);
         document.getElementById('tlList').innerHTML = ui.timelineLista(a, regs, gFiltro.f, { mascarar: !revelados[a.id] });
       }
-    }
+    }, fechGestaoHandlers.on, bolGestaoHandlers.on),
+    input: Object.assign({}, fechGestaoHandlers.input)
   };
 
   /* ================= 9. Privacidade e LGPD ================= */
@@ -4370,7 +6474,6 @@ EDUC.SEED = (function () {
       var ints = Q.interacoesAluno(al.id);
       var naoLidos = Q.naoLidosComunicados(al.id, resp.id);
       var pa = al.turma === '4B' ? Q.resumoPresencaAluno(al.id) : null;
-      var fech = al.turma === '4B' ? Q.fechamento(al.id) : null;
 
       var b = portalBanner(ses);
 
@@ -4396,6 +6499,14 @@ EDUC.SEED = (function () {
         '<span class="pb-ic">' + U.icon('feed') + '</span>' +
         '<span class="pb-txt"><small>Mural de postagens (fotos, vídeos e docs)</small><span><b>' + U.plural(postsVis.length, 'postagem visível', 'postagens visíveis') + '</b>' + (privAl ? ' · ' + U.plural(privAl, 'privada de ' + U.primeiro(al.nome), 'privadas de ' + U.primeiro(al.nome)) : '') + '</span></span>' +
         U.icon('chev', 'chev') + '</a>';
+
+      // Acesso rápido ao Boletim Escolar (BNCC Fundamental I)
+      var bolResumo = E.notas.boletimAluno(al.id);
+      b += '<a class="pres-banner ' + (bolResumo.disciplinasAbaixo ? 'pend' : 'ok') + '" href="#/portal/notas">' +
+        '<span class="pb-ic">' + U.icon('grade') + '</span>' +
+        '<span class="pb-txt"><small>Notas e Boletim · Ensino Fundamental I</small><span><b>Média geral ' + E.notas.formatNota(bolResumo.mediaGeral) + '</b>' +
+        (bolResumo.disciplinasAbaixo ? ' · ' + U.plural(bolResumo.disciplinasAbaixo, 'disciplina abaixo da média', 'disciplinas abaixo da média') : ' · todas as disciplinas na média') +
+        '</span></span>' + U.icon('chev', 'chev') + '</a>';
 
       // Resumo de frequência (para 4º B)
       if (pa && pa.dias) {
@@ -4425,13 +6536,16 @@ EDUC.SEED = (function () {
         '<div class="row2"><button type="button" class="btn primary" data-act="enviarHome">' + U.icon('send') + 'Enviar</button><a class="btn ghost" href="#/portal/chat">' + U.icon('msg') + 'Abrir chat</a></div>' +
         '</div></section>';
 
-      // Devolutiva do trimestre (quando concluída pela professora)
-      if (fech && fech.status === 'concluido') {
-        var textoDev = fech.devolutiva || E.sintese.devolutiva(al.id);
-        b += '<section class="card"><div class="card-h"><h3>' + U.icon('clip') + 'Devolutiva do 3º trimestre</h3><span class="status s-ok">Disponível</span></div>' +
-          '<p class="muted sm">Enviada por Prof.ª Helena Duarte em ' + U.dataBR(fech.data) + '. Dados sensíveis de saúde não são expostos em relatórios.</p>' +
-          '<details class="used"><summary>Ler devolutiva completa</summary><div class="dev-read">' + U.esc(textoDev).replace(/\n/g, '<br>') + '</div></details></section>';
-      }
+      // Atalho do Fechamento do 3º trimestre (vinculado ao aluno ativo)
+      var fechRec = E.fechamento.get(al.id);
+      var jaCiente = (fechRec.ciencia_por || []).some(function (c) { return c.responsavel_id === resp.id; });
+      b += '<a class="pres-banner ' + (fechRec.status === 'concluido' ? (jaCiente ? 'ok' : 'pend') : 'mural-banner') + '" href="#/portal/fechamento">' +
+        '<span class="pb-ic">' + U.icon('clip') + '</span>' +
+        '<span class="pb-txt"><small>Fechamento · ' + U.esc(S.escola.trimestre.nome) + '</small><span>' +
+        (fechRec.status === 'concluido'
+          ? (jaCiente ? '<b>Publicado · ciência confirmada</b>' : '<b>Relatório disponível · toque para ler e confirmar ciência</b>')
+          : '<b>Em elaboração pela professora</b> · prazo 18/12') +
+        '</span></span>' + U.icon('chev', 'chev') + '</a>';
 
       return {
         titulo: U.esc(al.nome),
@@ -4619,6 +6733,47 @@ EDUC.SEED = (function () {
       portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
       portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
     },
+    input: {
+      plEmail: function (el) { V.portalLogin.input.plEmail(el); },
+      plPin: function (el) { V.portalLogin.input.plPin(el); }
+    }
+  };
+
+  /* ================= 5. Fechamento (visão do responsável — somente leitura + ciência auditada) ================= */
+  var fechRespHandlers = E.fechamentoUI.handlers(function () {
+    var ses = E.auth.atual();
+    return { alunoId: ses ? ses.aluno.id : null, role: 'responsavel' };
+  });
+
+  V.portalFechamento = {
+    perfil: 'aluno', tab: 'fechamento',
+    render: function () {
+      var ses = exigirSessao();
+      if (!ses) return V.portalLogin.render();
+      var al = ses.aluno, resp = ses.responsavel, vinc = ses.vinculo;
+
+      var b = portalBanner(ses);
+      b += E.fechamentoUI.render(al.id, { role: 'responsavel', ses: ses, canEdit: false });
+
+      return {
+        titulo: 'Fechamento',
+        sub: U.esc(al.nome) + ' · ' + U.esc(resp.nome) + ' (' + U.esc(vinc.parentesco) + ')',
+        back: '#/portal',
+        body: b,
+        explain: {
+          passo: 'Interpretar',
+          hip: ['Somente leitura + Auditoria', 'o responsável consulta o fechamento consolidado do aluno ativo e confirma ciência com registro de ID e vínculo.'],
+          titulo: 'Fechamento na Sessão Aluno',
+          texto: 'Os dados carregam automaticamente para o <b>aluno selecionado</b>. Se <b>Cláudia</b> alternar entre <b>Lucas</b> e <b>Mariana</b>, o fechamento troca na hora sem precisar selecionar aluno. Ao confirmar ciência, a escola vê exatamente qual responsável visualizou.'
+        }
+      };
+    },
+    on: Object.assign({
+      portalTrocarResp: function () { E.app.go('#/portal/login'); },
+      portalSelAluno: function (el) { V.portalHome.on.portalSelAluno(el); },
+      portalEntrarForm: function () { V.portalLogin.on.portalEntrarForm(); },
+      portalEntrarRapido: function (el) { V.portalLogin.on.portalEntrarRapido(el); }
+    }, fechRespHandlers.on),
     input: {
       plEmail: function (el) { V.portalLogin.input.plEmail(el); },
       plPin: function (el) { V.portalLogin.input.plPin(el); }
@@ -5188,6 +7343,289 @@ EDUC.SEED = (function () {
 })();
 
 </script>
+  <script>/* js/views-login.js */
+/* e-DUC · Tela de Login Unificada (Professor, Aluno/Responsáveis e Gestão) + Seletor de Aluno Vinculado */
+(function () {
+  'use strict';
+  var E = window.EDUC, U = E.u, Q = E.q, S = E.SEED;
+  var V = E.views = E.views || {};
+
+  var PERFIS = [
+    {
+      id: 'prof',
+      titulo: 'Professor',
+      sub: 'Turma, notas e mural',
+      icon: 'users',
+      placeholder: 'helena.duarte@horizontes.edu.br',
+      cta: 'Entrar como Professor',
+      dica: 'Acesso ao diário de classe, presença, notas em lote, registros e mural da turma.'
+    },
+    {
+      id: 'aluno',
+      titulo: 'Aluno',
+      sub: 'Acesso para Responsáveis',
+      icon: 'home',
+      placeholder: 'claudia.ferreira@familia.horizontes.edu.br',
+      cta: 'Entrar como Responsável',
+      dica: 'Utilizado exclusivamente pelos responsáveis legais. Todas as interações registram quem acessou.'
+    },
+    {
+      id: 'gestao',
+      titulo: 'Gestão',
+      sub: 'Painel escolar e currículo',
+      icon: 'chart',
+      placeholder: 'marta.azevedo@horizontes.edu.br',
+      cta: 'Entrar na Gestão',
+      dica: 'Visão geral das turmas, média escolar, disciplinas opcionais, vínculos e auditoria LGPD.'
+    }
+  ];
+
+  var ls = {
+    role: 'prof',
+    ident: '',
+    senha: '',
+    lembrar: false,
+    verSenha: false,
+    erro: ''
+  };
+
+  function perfilMeta(id) {
+    for (var i = 0; i < PERFIS.length; i++) if (PERFIS[i].id === id) return PERFIS[i];
+    return PERFIS[0];
+  }
+
+  function contasDemoPorRole(role) {
+    if (role === 'prof' || role === 'gestao') {
+      return (S.usuarios || []).filter(function (u) { return u.role === role; }).map(function (u) {
+        return { id: u.id, nome: u.nome, sub: u.cargo, email: u.email, badge: null };
+      });
+    }
+    var destaque = ['resp_claudia', 'resp_ricardo', 'resp_debora'];
+    return destaque.map(function (rid) {
+      var r = Q.responsavel(rid);
+      if (!r) return null;
+      var als = Q.alunosDoResponsavel(r.id);
+      var resumo = als.map(function (x) { return U.primeiro(x.aluno.nome) + ' (' + x.vinculo.parentesco + ')'; }).join(' · ');
+      return {
+        id: r.id,
+        nome: r.nome,
+        sub: resumo,
+        email: r.email,
+        badge: als.length > 1 ? (als.length + ' alunos · escolhe ao entrar') : '1 aluno · entrada direta'
+      };
+    }).filter(Boolean);
+  }
+
+  function renderSelecaoAluno(ses) {
+    var resp = ses.responsavel;
+    var b = '<div class="login-shell" data-login-role="aluno">';
+    b += '<section class="login-card login-picker" aria-labelledby="lgPickTitle">';
+    b += '<div class="lg-brand"><img class="lg-logo" src="' + (E.LOGO_URL || '/assets/aistudio/image_310c95bf.png') + '" alt="e-DUC"><span class="lg-school">Colégio Horizonte</span></div>';
+
+    b += '<div class="lg-step-badge">' + U.icon('shield', 'ic-xs') + '<span>Responsável autenticado · <code class="sig-id">' + U.esc(resp.id) + '</code></span></div>';
+    b += '<h1 id="lgPickTitle" class="lg-title">Olá, ' + U.esc(U.primeiro(resp.nome)) + '!</h1>';
+    b += '<p class="lg-sub">Encontramos <b>' + ses.alunosVinculados.length + ' alunos vinculados</b> à sua conta (<b>' + U.esc(resp.nome) + '</b>). Escolha qual perfil deseja abrir agora:</p>';
+
+    if (ls.erro) {
+      b += '<div class="banner sens lg-err">' + U.icon('alert') + '<span>' + U.esc(ls.erro) + '</span></div>';
+    }
+
+    b += '<div class="lg-kid-list">';
+    ses.alunosVinculados.forEach(function (x) {
+      var t = Q.turma(x.aluno.turma);
+      b += '<button type="button" class="lg-kid-btn" data-act="lgEscolherAluno" data-id="' + x.aluno.id + '">' +
+        U.avatar(x.aluno, 'md') +
+        '<span class="lg-kid-info"><b>' + U.esc(x.aluno.nome) + '</b>' +
+        '<small>' + U.esc(t ? t.nome : x.aluno.turma) + ' · Vínculo: ' + U.esc(x.vinculo.parentesco) + '</small></span>' +
+        '<span class="lg-kid-go">' + U.icon('chev') + '</span></button>';
+    });
+    b += '</div>';
+
+    b += '<div class="lg-audit-note">' + U.icon('shield', 'ic-xs') +
+      '<span>Você poderá alternar entre seus alunos a qualquer momento dentro da sessão, mantendo todas as ações auditadas em seu nome.</span></div>';
+
+    b += '<button type="button" class="btn ghost block" data-act="lgCancelarEscolha">' + U.icon('logout', 'ic-xs') + 'Sair e voltar para o login</button>';
+    b += '</section></div>';
+    return { titulo: 'Selecionar aluno', doc: 'Selecionar aluno', body: b };
+  }
+
+  function renderFormulario() {
+    var meta = perfilMeta(ls.role);
+    var demos = contasDemoPorRole(ls.role);
+
+    var b = '<div class="login-shell" data-login-role="' + ls.role + '">';
+    b += '<section class="login-card" aria-labelledby="lgTitle">';
+    b += '<div class="lg-accent-bar" aria-hidden="true"></div>';
+
+    b += '<div class="lg-brand">' +
+      '<img class="lg-logo" src="' + (E.LOGO_URL || '/assets/aistudio/image_310c95bf.png') + '" alt="e-DUC">' +
+      '<span class="lg-school">Colégio Horizonte · Gestão do desenvolvimento do aluno</span>' +
+      '</div>';
+
+    b += '<div class="lg-head"><h1 id="lgTitle" class="lg-title">Acesse sua conta</h1>' +
+      '<p class="lg-sub">Selecione seu perfil para entrar no ambiente adequado.</p></div>';
+
+    // Seletor visual de perfil (3 opções: Professor, Aluno [Responsáveis], Gestão)
+    b += '<div class="lg-roles" role="tablist" aria-label="Selecionar perfil de acesso">';
+    PERFIS.forEach(function (p) {
+      var on = ls.role === p.id;
+      b += '<button type="button" role="tab" aria-selected="' + on + '" class="lg-role' + (on ? ' on' : '') + '" data-role="' + p.id + '" data-act="lgSelRole" data-r="' + p.id + '">' +
+        '<span class="lgr-ic">' + U.icon(p.icon) + '</span>' +
+        '<span class="lgr-txt"><b>' + p.titulo + '</b><small>' + p.sub + '</small></span>' +
+        '</button>';
+    });
+    b += '</div>';
+
+    b += '<p class="lg-role-hint">' + U.icon('shield', 'ic-xs') + '<span>' + meta.dica + '</span></p>';
+
+    if (ls.erro) {
+      b += '<div class="banner sens lg-err" role="alert">' + U.icon('alert') + '<span>' + U.esc(ls.erro) + '</span></div>';
+    }
+
+    // Formulário de credenciais
+    b += '<form class="lg-form" id="lgForm" novalidate>';
+    b += '<label class="lbl first" for="lgIdent">E-mail ou usuário</label>' +
+      '<input id="lgIdent" class="inp" type="text" autocomplete="username" data-in="lgIdent" placeholder="' + U.esc(meta.placeholder) + '" value="' + U.esc(ls.ident) + '">';
+
+    b += '<label class="lbl" for="lgSenha">Senha</label>' +
+      '<div class="lg-pwd-wrap">' +
+      '<input id="lgSenha" class="inp" type="' + (ls.verSenha ? 'text' : 'password') + '" autocomplete="current-password" data-in="lgSenha" placeholder="Digite sua senha (demo: 1234)" value="' + U.esc(ls.senha) + '">' +
+      '<button type="button" class="lg-pwd-eye" data-act="lgToggleSenha" aria-label="' + (ls.verSenha ? 'Ocultar senha' : 'Mostrar senha') + '">' + U.icon('eye', 'ic-xs') + '</button>' +
+      '</div>';
+
+    b += '<label class="lg-remember">' +
+      '<input type="checkbox" data-chg="lgLembrar"' + (ls.lembrar ? ' checked' : '') + '>' +
+      '<span>Lembrar acesso neste dispositivo</span></label>';
+
+    b += '<button type="submit" class="btn primary block lg-submit" data-act="lgEntrar">' + U.icon('check') + meta.cta + '</button>';
+    b += '</form>';
+
+    // Acesso rápido de demonstração para o perfil selecionado
+    b += '<div class="lg-demo-sep"><span>Acesso rápido · Demonstração (' + meta.titulo + ')</span></div>';
+    b += '<div class="lg-demo-list">';
+    demos.forEach(function (d) {
+      b += '<button type="button" class="lg-demo-btn" data-act="lgDemo" data-id="' + d.id + '">' +
+        '<span class="lgd-main"><b>' + U.esc(d.nome) + '</b><small>' + U.esc(d.sub) + '</small></span>' +
+        (d.badge ? '<span class="lgd-badge">' + U.esc(d.badge) + '</span>' : '<span class="lgd-go">' + U.icon('chev', 'ic-xs') + '</span>') +
+        '</button>';
+    });
+    b += '</div>';
+
+    b += '</section></div>';
+    return { titulo: 'Entrar', doc: 'Login', body: b };
+  }
+
+  function finalizarLogin(res) {
+    if (!res.ok) {
+      ls.erro = res.erro;
+      E.app.render({ keepScroll: true });
+      return;
+    }
+    ls.erro = '';
+    ls.senha = '';
+    if (res.precisaEscolherAluno) {
+      E.app.render();
+      return;
+    }
+    var ses = res.sessao;
+    var nome = ses && ses.user ? ses.user.nome : 'Usuário';
+    E.app.go(res.redirect);
+    E.app.toast(U.icon('check') + ' Bem-vindo(a), ' + U.esc(nome) + '.');
+  }
+
+  E.loginUI = {
+    setRole: function (r) {
+      if (r === 'prof' || r === 'aluno' || r === 'gestao') {
+        ls.role = r;
+        ls.erro = '';
+      }
+    },
+    limpar: function () {
+      ls = { role: 'prof', ident: '', senha: '', lembrar: false, verSenha: false, erro: '' };
+    }
+  };
+
+  V.login = {
+    perfil: 'login',
+    render: function () {
+      var ses = E.auth.sessao();
+      if (ses && ses.role === 'aluno' && ses.pendenteSelecaoAluno) {
+        return renderSelecaoAluno(ses);
+      }
+      return renderFormulario();
+    },
+    mount: function (stage) {
+      var form = stage.querySelector('#lgForm');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var res = E.auth.autenticar({
+            role: ls.role,
+            identificador: ls.ident,
+            senha: ls.senha,
+            lembrar: ls.lembrar
+          });
+          finalizarLogin(res);
+        });
+      }
+    },
+    on: {
+      lgSelRole: function (el) {
+        var r = el.getAttribute('data-r');
+        if (!r || r === ls.role) return;
+        ls.role = r;
+        ls.erro = '';
+        E.app.render({ keepScroll: true });
+      },
+      lgToggleSenha: function () {
+        ls.verSenha = !ls.verSenha;
+        E.app.render({ keepScroll: true });
+      },
+      lgLembrar: function (el) {
+        ls.lembrar = !!el.checked;
+      },
+      lgEntrar: function (el, e) {
+        if (e) e.preventDefault();
+        var res = E.auth.autenticar({
+          role: ls.role,
+          identificador: ls.ident,
+          senha: ls.senha,
+          lembrar: ls.lembrar
+        });
+        finalizarLogin(res);
+      },
+      lgDemo: function (el) {
+        var id = el.getAttribute('data-id');
+        var res = E.auth.autenticarDemo(ls.role, id, ls.lembrar);
+        finalizarLogin(res);
+      },
+      lgEscolherAluno: function (el) {
+        var alunoId = el.getAttribute('data-id');
+        var res = E.auth.confirmarAlunoLogin(alunoId);
+        if (!res.ok) {
+          ls.erro = res.erro;
+          E.app.render({ keepScroll: true });
+          return;
+        }
+        ls.erro = '';
+        E.app.go(res.redirect);
+        E.app.toast(U.icon('check') + ' Sessão aberta para ' + U.esc(res.sessao.aluno.nome) + '.');
+      },
+      lgCancelarEscolha: function () {
+        E.auth.sair();
+        ls.role = 'aluno';
+        ls.erro = '';
+        E.app.render();
+      }
+    },
+    input: {
+      lgIdent: function (el) { ls.ident = el.value; if (ls.erro) ls.erro = ''; },
+      lgSenha: function (el) { ls.senha = el.value; if (ls.erro) ls.erro = ''; }
+    }
+  };
+})();
+
+</script>
   <script>/* js/app.js */
 /* e-DUC · roteador por hash, layout (moldura de celular / painel largo) e eventos */
 (function () {
@@ -5195,14 +7633,15 @@ EDUC.SEED = (function () {
   var E = window.EDUC, U = E.u;
 
   var ROTAS = [
+    ['login', /^\/login$/],
+    ['portalLogin', /^\/portal\/login$/],
     ['turma', /^\/turma$/],
     ['muralProf', /^\/mural(?:\/([\w-]+))?$/],
     ['presenca', /^\/presenca(?:\/(\d{4}-\d{2}-\d{2}))?$/],
+    ['notasProf', /^\/notas$/],
     ['registrar', /^\/registrar(?:\/([\w-]+))?$/],
     ['lote', /^\/lote$/],
-    ['aluno', /^\/aluno\/([\w-]+)$/],
-    ['fechamento', /^\/fechamento$/],
-    ['fechamentoAluno', /^\/fechamento\/([\w-]+)$/],
+    ['aluno', /^\/aluno\/([\w-]+)(?:\/(fechamento|notas))?$/],
     ['passagem', /^\/passagem$/],
     ['prepLista', /^\/passagem\/preparar$/],
     ['prepAluno', /^\/passagem\/preparar\/([\w-]+)$/],
@@ -5210,57 +7649,92 @@ EDUC.SEED = (function () {
     ['dossie', /^\/dossie\/([\w-]+)$/],
     ['gestao', /^\/gestao$/],
     ['muralGestao', /^\/gestao\/mural$/],
+    ['notasGestao', /^\/gestao\/notas$/],
     ['gTurma', /^\/gestao\/turma\/([\w-]+)$/],
-    ['gAluno', /^\/gestao\/aluno\/([\w-]+)$/],
+    ['gAluno', /^\/gestao\/aluno\/([\w-]+)(?:\/(fechamento|notas))?$/],
     ['lgpd', /^\/gestao\/lgpd$/],
-    ['portalLogin', /^\/portal\/login$/],
     ['muralAluno', /^\/portal\/mural$/],
+    ['portalNotas', /^\/portal\/notas$/],
     ['portalChat', /^\/portal\/chat$/],
     ['portalFreq', /^\/portal\/frequencia$/],
+    ['portalFechamento', /^\/portal\/fechamento$/],
     ['portalHome', /^\/portal$/],
     ['teste', /^\/teste$/]
   ];
 
   var PASSOS = ['Registrar', 'Preservar', 'Interpretar', 'Agir'];
-  var ROTEIRO = [
-    ['#/turma', 'Minha turma'],
-    ['#/mural', 'Mural da turma (postagens)'],
-    ['#/presenca', 'Registro de presença (chamada)'],
-    ['#/registrar', 'Registro rápido (3 toques)'],
-    ['#/lote', 'Registro em lote'],
-    ['#/aluno/lucas', 'Linha do tempo do Lucas'],
-    ['#/fechamento/lucas', 'Fechamento e devolutiva'],
-    ['#/passagem/preparar/lucas', 'Preparar dossiê (4º B)'],
-    ['#/passagem/2027', 'Minha turma de 2027'],
-    ['#/portal/login', 'Sessão Aluno (responsáveis)'],
-    ['#/gestao', 'Painel da gestão'],
-    ['#/gestao/mural', 'Mural da escola (gestão)'],
-    ['#/gestao/lgpd', 'Privacidade e LGPD'],
-    ['#/teste', 'Modo teste (tempos)']
-  ];
+  var ROTEIRO_POR_PERFIL = {
+    prof: [
+      ['#/turma', 'Minha turma'],
+      ['#/mural', 'Mural da turma (postagens)'],
+      ['#/presenca', 'Registro de presença (chamada)'],
+      ['#/notas', 'Notas em lote · Diário de classe'],
+      ['#/registrar', 'Registro rápido (3 toques)'],
+      ['#/lote', 'Registro em lote'],
+      ['#/aluno/lucas', 'Perfil do Lucas (Visão geral)'],
+      ['#/aluno/lucas/notas', 'Boletim do Lucas'],
+      ['#/aluno/lucas/fechamento', 'Fechamento no perfil do Lucas'],
+      ['#/passagem/preparar/lucas', 'Preparar dossiê (4º B)'],
+      ['#/passagem/2027', 'Minha turma de 2027']
+    ],
+    aluno: [
+      ['#/portal', 'Início da sessão Aluno'],
+      ['#/portal/mural', 'Mural de postagens'],
+      ['#/portal/notas', 'Notas e Boletim'],
+      ['#/portal/chat', 'Chat e comunicados'],
+      ['#/portal/frequencia', 'Frequência e justificativas'],
+      ['#/portal/fechamento', 'Fechamento pedagógico']
+    ]
+  };
 
-  var app = E.app = { view: null, nome: null, params: [], ultimoProf: '#/turma' };
+  var app = E.app = { view: null, nome: null, params: [], ultimoProf: '#/turma', _pendingToast: null };
   E.views = E.views || {};
 
   function parse() {
-    var h = (location.hash || '').replace(/^#/, '') || '/turma';
+    var h = (location.hash || '').replace(/^#/, '') || '/login';
     for (var i = 0; i < ROTAS.length; i++) {
       var m = h.match(ROTAS[i][1]);
       if (m) return { nome: ROTAS[i][0], params: m.slice(1) };
     }
-    return { nome: 'turma', params: [] };
+    return { nome: 'login', params: [] };
+  }
+
+  function replaceHash(hash) {
+    try {
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+    } catch (err) {
+      if (location.hash !== hash) location.hash = hash;
+    }
   }
 
   app.go = function (hash) { if (location.hash === hash) app.render(); else location.hash = hash; };
 
-  function topbar(perfil) {
-    return '<div class="brand"><span class="logo">e<span>-</span>DUC</span><span class="tagline">plataforma de gestão do desenvolvimento do aluno</span></div>' +
-      '<div class="pswitch" role="group" aria-label="Perfil">' +
-      '<button type="button" data-act="perfil" data-p="prof" class="' + (perfil === 'prof' ? 'on' : '') + '" aria-pressed="' + (perfil === 'prof') + '">' + U.icon('users') + '<span>Professora</span></button>' +
-      '<button type="button" data-act="perfil" data-p="gestao" class="' + (perfil === 'gestao' ? 'on' : '') + '" aria-pressed="' + (perfil === 'gestao') + '">' + U.icon('chart') + '<span>Gestão</span></button>' +
-      '<button type="button" data-act="perfil" data-p="aluno" class="' + (perfil === 'aluno' ? 'on' : '') + '" aria-pressed="' + (perfil === 'aluno') + '">' + U.icon('home') + '<span>Aluno</span></button>' +
+  E.LOGO_URL = '/assets/aistudio/image_310c95bf.png';
+
+  function topbar(perfil, ses) {
+    var homeHref = ses && !ses.pendenteSelecaoAluno ? E.auth.homePorRole(ses.role) : '#/login';
+    var brand = '<a class="brand" href="' + homeHref + '" aria-label="e-DUC — início"><span class="brand-logo-wrap"><img class="brand-logo" src="' + E.LOGO_URL + '" alt="e-DUC"></span><span class="tagline">plataforma de gestão do desenvolvimento do aluno</span></a>';
+
+    if (!ses || perfil === 'login') {
+      return brand +
+        '<div class="top-spacer" aria-hidden="true"></div>' +
+        '<div class="top-right"><span class="school">Colégio Horizonte</span><button type="button" class="btn-ghost sm" data-act="restaurar" title="Apagar o que foi feito nesta demonstração e voltar aos dados originais">' + U.icon('reset') + '<span>Restaurar dados</span></button></div>';
+    }
+
+    var roleIcon = ses.role === 'gestao' ? 'chart' : (ses.role === 'aluno' ? 'home' : 'users');
+    var subInfo = ses.role === 'aluno' && ses.aluno
+      ? ('Responsável · ' + U.primeiro(ses.aluno.nome))
+      : (ses.user.cargo || ses.roleLabel);
+
+    return brand +
+      '<div class="top-session" aria-label="Sessão ativa">' +
+      '<span class="ts-badge ts-' + ses.role + '">' + U.icon(roleIcon, 'ic-xs') + '<span>' + U.esc(ses.roleLabel) + '</span></span>' +
+      '<div class="ts-user"><b>' + U.esc(ses.user.nome) + '</b><small>' + U.esc(subInfo) + '</small></div>' +
       '</div>' +
-      '<div class="top-right"><span class="school">Colégio Horizonte</span><button type="button" class="btn-ghost sm" data-act="restaurar" title="Apagar o que foi feito nesta demonstração e voltar aos dados originais">' + U.icon('reset') + '<span>Restaurar dados</span></button></div>';
+      '<div class="top-right">' +
+      '<button type="button" class="btn-logout" data-act="sair" title="Encerrar sessão atual e voltar para a tela de login">' + U.icon('logout', 'ic-xs') + '<span>Sair / Trocar Perfil</span></button>' +
+      '<button type="button" class="btn-ghost sm top-reset" data-act="restaurar" title="Restaurar dados originais do protótipo">' + U.icon('reset') + '<span class="sr-sm">Restaurar</span></button>' +
+      '</div>';
   }
 
   function tabbar(ativo) {
@@ -5268,7 +7742,7 @@ EDUC.SEED = (function () {
       ['turma', '#/turma', 'users', 'Turma'],
       ['presenca', '#/presenca', 'calendar', 'Presença'],
       ['registrar', '#/registrar', 'plus', 'Registrar'],
-      ['fechamento', '#/fechamento', 'clip', 'Fechamento'],
+      ['notas', '#/notas', 'grade', 'Notas'],
       ['passagem', '#/passagem', 'swap', 'Passagem']
     ];
     return t.map(function (x) {
@@ -5280,50 +7754,128 @@ EDUC.SEED = (function () {
   function tabbarAluno(ativo) {
     var ses = E.auth && E.auth.atual();
     var naoLidos = ses ? E.q.naoLidosComunicados(ses.aluno.id, ses.responsavel.id) : 0;
+    var fechPendCiencia = false;
+    if (ses && E.fechamento) {
+      var fr = E.fechamento.get(ses.aluno.id);
+      fechPendCiencia = fr.status === 'concluido' && !(fr.ciencia_por || []).some(function (c) { return c.responsavel_id === ses.responsavel.id; });
+    }
     var t = [
       ['inicio', '#/portal', 'home', 'Início'],
       ['mural', '#/portal/mural', 'feed', 'Mural'],
+      ['notas', '#/portal/notas', 'grade', 'Notas'],
       ['chat', '#/portal/chat', 'msg', 'Chat'],
-      ['freq', '#/portal/frequencia', 'calendar', 'Frequência']
+      ['fechamento', '#/portal/fechamento', 'clip', 'Fechamento']
     ];
     return t.map(function (x) {
-      var badge = x[0] === 'chat' && naoLidos ? '<i class="tab-badge">' + naoLidos + '</i>' : '';
+      var badge = x[0] === 'chat' && naoLidos
+        ? '<i class="tab-badge">' + naoLidos + '</i>'
+        : (x[0] === 'fechamento' && fechPendCiencia ? '<i class="tab-badge">1</i>' : '');
       return '<a href="' + x[1] + '" class="tab' + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
         '<span class="tab-ic">' + U.icon(x[2]) + badge + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
     }).join('');
   }
 
-  function explain(ex, perfil) {
+  function explain(ex, perfil, ses) {
     if (!ex) return '';
-    var ses = perfil === 'aluno' && E.auth ? E.auth.atual() : null;
     var kicker = perfil === 'aluno'
-      ? (ses ? 'Perfil Aluno · ' + U.esc(ses.responsavel.nome) + ' (' + U.esc(ses.vinculo.parentesco) + ')' : 'Perfil Aluno · Acesso exclusivo via Responsáveis')
-      : 'Perfil Professora · Prof.ª Helena Duarte, 4º ano B';
+      ? (ses && ses.responsavel ? 'Perfil Aluno · ' + U.esc(ses.responsavel.nome) + ' (' + U.esc(ses.vinculo ? ses.vinculo.parentesco : 'Responsável') + ')' : 'Perfil Aluno · Acesso via Responsáveis')
+      : ('Perfil Professor · ' + U.esc(ses && ses.user ? (ses.user.nome + ' (' + ses.user.cargo + ')') : 'Prof.ª Helena Duarte, 4º ano B'));
+    var lista = ROTEIRO_POR_PERFIL[perfil] || [];
     var h = '<div class="ex-card">';
     h += '<div class="ex-kicker">' + kicker + '</div>';
     h += '<ol class="steps">' + PASSOS.map(function (p) { return '<li class="' + (p === ex.passo ? 'on' : '') + '">' + p + '</li>'; }).join('') + '</ol>';
     h += '<h2>' + ex.titulo + '</h2><p>' + ex.texto + '</p>';
     if (ex.hip) h += '<div class="ex-hip">' + U.icon('spark') + '<span><b>' + ex.hip[0] + ':</b> ' + ex.hip[1] + '</span></div>';
-    h += '</div><div class="ex-card ex-roteiro"><div class="ex-kicker">Roteiro de demonstração</div><ol>' +
-      ROTEIRO.map(function (r) { return '<li><a href="' + r[0] + '">' + r[1] + '</a></li>'; }).join('') + '</ol></div>';
+    h += '</div><div class="ex-card ex-roteiro"><div class="ex-kicker">Atalhos da sessão (' + (perfil === 'aluno' ? 'Aluno' : 'Professor') + ')</div><ol>' +
+      lista.map(function (r) { return '<li><a href="' + r[0] + '">' + r[1] + '</a></li>'; }).join('') + '</ol>' +
+      '<button type="button" class="btn ghost sm block" style="margin-top:10px" data-act="sair">' + U.icon('logout', 'ic-xs') + 'Sair / Trocar Perfil</button></div>';
     return h;
+  }
+
+  /* Guarda de Rotas (RBAC): impede acesso sem login e bloqueia acesso cruzado entre perfis */
+  function resolverRotaProtegida(r) {
+    var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+
+    // #/portal/login legado redireciona para Login unificado com perfil Aluno pré-selecionado
+    if (r.nome === 'portalLogin') {
+      if (ses) E.auth.sair();
+      if (E.loginUI) E.loginUI.setRole('aluno');
+      replaceHash('#/login');
+      return { rota: { nome: 'login', params: [] }, ses: null, aviso: null };
+    }
+
+    // 1. Usuário não autenticado -> exige login antes de qualquer sessão
+    if (!ses) {
+      var tentouProtegida = r.nome !== 'login';
+      replaceHash('#/login');
+      return {
+        rota: { nome: 'login', params: [] },
+        ses: null,
+        aviso: tentouProtegida ? 'Faça login para acessar o sistema.' : null
+      };
+    }
+
+    // 2. Responsável com múltiplos filhos ainda não selecionou o aluno -> permanece na etapa de seleção
+    if (ses.role === 'aluno' && ses.pendenteSelecaoAluno) {
+      replaceHash('#/login');
+      return { rota: { nome: 'login', params: [] }, ses: ses, aviso: null };
+    }
+
+    // 3. Usuário já autenticado tentando abrir #/login -> vai para seu próprio painel
+    if (r.nome === 'login') {
+      var home = E.auth.homePorRole(ses.role);
+      replaceHash(home);
+      return { rota: parse(), ses: ses, aviso: null };
+    }
+
+    // 4. Validação de isolamento por perfil (RBAC)
+    var vAlvo = E.views[r.nome];
+    var perfilAlvo = vAlvo ? vAlvo.perfil : null;
+    var permitido = perfilAlvo === ses.role || (perfilAlvo === 'apoio' && (ses.role === 'prof' || ses.role === 'gestao'));
+    if (!vAlvo || !permitido) {
+      E.store.logAcesso(
+        'Acesso negado a rota de outro perfil',
+        location.hash || ('#/' + r.nome),
+        false,
+        ses.user ? ses.user.nome : 'Usuário',
+        ses.roleLabel,
+        { negado: true, responsavel_id: ses.responsavel ? ses.responsavel.id : null }
+      );
+      var destino = E.auth.homePorRole(ses.role);
+      replaceHash(destino);
+      return {
+        rota: parse(),
+        ses: ses,
+        aviso: 'Acesso restrito ao perfil ' + ses.roleLabel + '. Use "Sair / Trocar Perfil" para entrar em outra conta.'
+      };
+    }
+
+    return { rota: r, ses: ses, aviso: null };
   }
 
   app.render = function (opt) {
     opt = opt || {};
-    var r = parse();
+    var parsed = parse();
+    var guard = resolverRotaProtegida(parsed);
+    var r = guard.rota;
+    var ses = guard.ses;
+
     var mudouRota = !app.view || app.nome !== r.nome || app.params.join('/') !== r.params.join('/');
-    var v = E.views[r.nome] || E.views.turma;
+    var v = E.views[r.nome] || E.views.login;
     if (app.view && app.view !== v && app.view.leave) app.view.leave();
     app.view = v; app.nome = r.nome; app.params = r.params;
     var perfil = v.perfil;
     if (perfil === 'prof') app.ultimoProf = location.hash || '#/turma';
-    document.getElementById('topbar').innerHTML = topbar(perfil === 'apoio' ? app.perfilAnterior || 'prof' : perfil);
-    if (perfil !== 'apoio') app.perfilAnterior = perfil;
+    document.getElementById('topbar').innerHTML = topbar(perfil === 'apoio' ? (ses ? ses.role : 'prof') : perfil, ses);
+    if (perfil !== 'apoio' && perfil !== 'login') app.perfilAnterior = perfil;
     var out = v.render.apply(v, r.params) || {};
     var stage = document.getElementById('stage');
     var scrollEl;
-    if (perfil === 'prof' || perfil === 'aluno') {
+
+    if (perfil === 'login') {
+      stage.innerHTML = '<div class="login-stage"><div class="login-stage-in">' + out.body + '</div><div class="toast-area wide-toast"></div></div>';
+      if (!opt.keepScroll) window.scrollTo(0, 0);
+    } else if (perfil === 'prof' || perfil === 'aluno') {
       var prevBody = stage.querySelector('.app-body');
       var prevScroll = prevBody && !mudouRota ? prevBody.scrollTop : 0;
       if (!stage.querySelector('.prof-stage')) {
@@ -5342,21 +7894,26 @@ EDUC.SEED = (function () {
       body.className = 'app-body' + (out.bodyClass ? ' ' + out.bodyClass : '');
       var nav = stage.querySelector('.tabbar');
       var esconderNav = perfil === 'aluno' && (v.semTabbar || !(E.auth && E.auth.atual()));
-      nav.className = 'tabbar' + (perfil === 'aluno' ? ' tabbar-4' : '') + (esconderNav ? ' hidden' : '');
+      nav.className = 'tabbar' + (esconderNav ? ' hidden' : '');
       nav.innerHTML = esconderNav ? '' : (perfil === 'aluno' ? tabbarAluno(v.tab) : tabbar(v.tab));
-      stage.querySelector('.explain').innerHTML = explain(out.explain, perfil);
+      stage.querySelector('.explain').innerHTML = explain(out.explain, perfil, ses);
       body.scrollTop = opt.keepScroll ? prevScroll : 0;
       scrollEl = body;
     } else {
       stage.innerHTML = '<div class="wide ' + (perfil === 'apoio' ? 'apoio' : 'gestao') + '"><div class="wide-in">' + out.body + '</div><div class="toast-area wide-toast"></div></div>';
       if (!opt.keepScroll) window.scrollTo(0, 0);
     }
+
     document.title = (out.doc || out.titulo || 'e-DUC').replace(/<[^>]+>/g, '') + ' · e-DUC (protótipo)';
     document.body.setAttribute('data-perfil', perfil);
     if (v.mount) v.mount(stage, scrollEl);
     var sc = scrollEl ? scrollEl.scrollTop : 0;
     stage.querySelectorAll('textarea.autogrow').forEach(ajustar);
     if (scrollEl) scrollEl.scrollTop = sc;
+
+    if (guard.aviso) {
+      app.toast(U.icon('lock') + ' ' + U.esc(guard.aviso));
+    }
   };
 
   function ajustar(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
@@ -5375,20 +7932,25 @@ EDUC.SEED = (function () {
 
   /* Ações globais */
   var GLOBAL = {
-    perfil: function (el) {
-      var p = el.getAttribute('data-p');
-      if (p === 'gestao') app.go('#/gestao');
-      else if (p === 'aluno') app.go(E.auth && E.auth.atual() ? '#/portal' : '#/portal/login');
-      else { var u = app.ultimoProf && app.ultimoProf.indexOf('#/') === 0 ? app.ultimoProf : '#/turma'; app.go(u.indexOf('#/registrar/') === 0 ? '#/registrar' : u); }
+    sair: function () {
+      var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+      var ultimoRole = ses ? ses.role : 'prof';
+      if (E.auth) E.auth.sair();
+      if (E.loginUI) E.loginUI.setRole(ultimoRole);
+      app.go('#/login');
+      app.toast(U.icon('logout') + ' Sessão encerrada. Escolha um perfil para entrar.');
     },
     restaurar: function () {
-      if (!window.confirm('Restaurar os dados originais do protótipo?\n\nRegistros, fechamentos, dossiês e tempos feitos nesta demonstração serão apagados.')) return;
+      if (!window.confirm('Restaurar os dados originais do protótipo?\n\nRegistros, fechamentos, dossiês e sessão atual serão apagados.')) return;
       E.store.reset();
       if (E.reg) E.reg.limpar();
       if (E.pres) E.pres.limpar();
       if (E.portal) E.portal.limpar();
       if (E.mural) E.mural.limpar();
-      app.render();
+      if (E.fechamentoUI) E.fechamentoUI.limpar();
+      if (E.notasUI) E.notasUI.limpar();
+      if (E.loginUI) E.loginUI.limpar();
+      app.go('#/login');
       app.toast(U.icon('check') + ' Dados originais restaurados.');
     }
   };
@@ -5421,7 +7983,10 @@ EDUC.SEED = (function () {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-act][tabindex]')) { e.preventDefault(); e.target.click(); }
     });
     window.addEventListener('hashchange', function () { app.render(); });
-    if (!location.hash) { try { history.replaceState(null, '', '#/turma'); } catch (err) { /* file:// em alguns navegadores */ } }
+    if (!location.hash) {
+      var sesIni = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+      replaceHash(sesIni && !sesIni.pendenteSelecaoAluno ? E.auth.homePorRole(sesIni.role) : '#/login');
+    }
     app.render();
   }
 

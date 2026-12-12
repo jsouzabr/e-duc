@@ -126,7 +126,8 @@
     video: '<rect x="3" y="6" width="13.5" height="12" rx="2.2"/><path d="M16.5 10.5l4.5-2.8v8.6l-4.5-2.8z"/>',
     paperclip: '<path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>'
+    feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>',
+    grade: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v6"/>'
   };
   U.icon = function (n, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -149,6 +150,12 @@
       interacoes: U.clone(S.interacoes),
       posts: U.clone(S.posts),
       postAttachments: U.clone(S.postAttachments),
+      gradeConfig: U.clone(S.gradeConfig),
+      subjects: U.clone(S.subjects),
+      grades: U.clone(S.grades),
+      gradeViews: U.clone(S.gradeViews),
+      turmaAtiva: '4B',
+      sessao: null,
       sessaoAluno: { responsavel_id: null, aluno_id: null, autenticado_em: null },
       testLog: [],
       participante: '',
@@ -166,6 +173,12 @@
           if (!s.interacoes) s.interacoes = U.clone(S.interacoes);
           if (!s.posts) s.posts = U.clone(S.posts);
           if (!s.postAttachments) s.postAttachments = U.clone(S.postAttachments);
+          if (!s.gradeConfig) s.gradeConfig = U.clone(S.gradeConfig);
+          if (!s.subjects) s.subjects = U.clone(S.subjects);
+          if (!s.grades) s.grades = U.clone(S.grades);
+          if (!s.gradeViews) s.gradeViews = U.clone(S.gradeViews);
+          if (!s.turmaAtiva) s.turmaAtiva = '4B';
+          if (typeof s.sessao === 'undefined') s.sessao = null;
           if (!s.sessaoAluno) s.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
           store.state = s;
           return;
@@ -179,7 +192,29 @@
     var raw = JSON.stringify(store.state);
     try { window.localStorage.setItem(KEY, raw); } catch (e) { store.persistente = false; memoria = raw; }
   };
-  store.reset = function () { store.state = novoEstado(); store.save(); };
+
+  /* Contexto global da turma ativa (controlado pelo cabeçalho superior) */
+  E.turmaAtiva = {
+    get: function (role) {
+      if (role === 'professora' || role === 'prof') {
+        var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+        if (ses && ses.role === 'prof' && ses.user && ses.user.turma) return ses.user.turma;
+        return '4B';
+      }
+      return (store.state && store.state.turmaAtiva) || '4B';
+    },
+    set: function (turmaId) {
+      if (turmaId !== '4B' && turmaId !== '4A') return;
+      if (!store.state) return;
+      store.state.turmaAtiva = turmaId;
+      store.save();
+    }
+  };
+  store.reset = function () {
+    if (E.auth && E.auth._limparMemoria) E.auth._limparMemoria();
+    store.state = novoEstado();
+    store.save();
+  };
   store.novoId = function () { store.state.seq += 1; return 'n' + store.state.seq + '_' + Date.now().toString(36); };
   store.logAcesso = function (acao, alvo, sensivel, quem, perfil, extra) {
     extra = extra || {};
@@ -372,74 +407,307 @@
     }).length;
   };
 
-  /* ---------- Controle de Acesso e Sessão do Perfil "Aluno" (via Responsável) ---------- */
-  var auth = E.auth = {};
+  /* ---------- Controle de Acesso Unificado (AuthContext · Professor, Aluno/Responsável, Gestão) ---------- */
+  var ROLE_INFO = {
+    prof:   { id: 'prof',   label: 'Professor',  home: '#/turma' },
+    aluno:  { id: 'aluno',  label: 'Aluno',      home: '#/portal' },
+    gestao: { id: 'gestao', label: 'Gestão',     home: '#/gestao' }
+  };
+
+  function buscarUsuarioPorCred(ident) {
+    var q = String(ident || '').trim().toLowerCase();
+    if (!q) return null;
+    var users = S.usuarios || [];
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      if (u.id.toLowerCase() === q || (u.usuario && u.usuario.toLowerCase() === q) || u.email.toLowerCase() === q) {
+        return { role: u.role, conta: u };
+      }
+    }
+    var resps = S.responsaveis || [];
+    for (var j = 0; j < resps.length; j++) {
+      var r = resps[j];
+      if (r.id.toLowerCase() === q || r.email.toLowerCase() === q || r.nome.toLowerCase() === q) {
+        return { role: 'aluno', conta: r };
+      }
+    }
+    return null;
+  }
+
+  var auth = E.auth = { ROLE_INFO: ROLE_INFO };
+  var memSessao = null; // sessão em memória quando "Lembrar acesso" não está marcado
+
+  auth._limparMemoria = function () { memSessao = null; };
+
+  function rawSessao() {
+    if (memSessao) return memSessao;
+    if (store.state && store.state.sessao && store.state.sessao.role) return store.state.sessao;
+    return null;
+  }
+
+  function gravarSessao(raw, lembrar) {
+    memSessao = raw ? U.clone(raw) : null;
+    if (!store.state) return;
+    if (raw && lembrar) {
+      store.state.sessao = U.clone(raw);
+    } else {
+      store.state.sessao = null;
+    }
+    if (raw && raw.role === 'aluno' && raw.responsavel_id) {
+      store.state.sessaoAluno = {
+        responsavel_id: raw.responsavel_id,
+        aluno_id: raw.aluno_id || null,
+        autenticado_em: raw.autenticado_em
+      };
+    } else {
+      store.state.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
+    }
+    store.save();
+  }
+
+  auth.homePorRole = function (role) {
+    return (ROLE_INFO[role] && ROLE_INFO[role].home) || '#/login';
+  };
+
   auth.assinatura = function (resp, vinculo, aluno) {
     return resp.nome + ' — ' + vinculo.parentesco + ' de ' + aluno.nome;
   };
+
+  auth.sessao = function () {
+    var raw = rawSessao();
+    if (!raw || !ROLE_INFO[raw.role]) return null;
+    if (raw.role === 'prof' || raw.role === 'gestao') {
+      var users = S.usuarios || [];
+      var u = null;
+      for (var i = 0; i < users.length; i++) { if (users[i].id === raw.user_id) { u = users[i]; break; } }
+      if (!u || !u.ativo || u.role !== raw.role) return null;
+      return {
+        autenticado: true,
+        role: u.role,
+        roleLabel: ROLE_INFO[u.role].label,
+        user: { id: u.id, nome: u.nome, email: u.email, cargo: u.cargo, turma: u.turma },
+        responsavel: null,
+        aluno: null,
+        vinculo: null,
+        alunosVinculados: [],
+        pendenteSelecaoAluno: false,
+        lembrar: !!raw.lembrar,
+        autenticado_em: raw.autenticado_em
+      };
+    }
+    if (raw.role === 'aluno') {
+      var resp = Q.responsavel(raw.responsavel_id);
+      if (!resp || !resp.ativo) return null;
+      var vinculados = Q.alunosDoResponsavel(resp.id);
+      if (!vinculados.length) return null;
+      var escolhido = null;
+      if (!raw.pendenteSelecaoAluno && raw.aluno_id) {
+        for (var j = 0; j < vinculados.length; j++) {
+          if (vinculados[j].aluno.id === raw.aluno_id) { escolhido = vinculados[j]; break; }
+        }
+      }
+      var pendente = !!raw.pendenteSelecaoAluno || !escolhido;
+      return {
+        autenticado: true,
+        role: 'aluno',
+        roleLabel: 'Aluno (Responsável)',
+        user: { id: resp.id, nome: resp.nome, email: resp.email, cargo: escolhido ? ('Responsável · ' + escolhido.vinculo.parentesco) : 'Responsável legal', turma: escolhido ? escolhido.aluno.turma : null },
+        responsavel: resp,
+        aluno: escolhido ? escolhido.aluno : null,
+        vinculo: escolhido ? escolhido.vinculo : null,
+        alunosVinculados: vinculados,
+        assinatura: escolhido ? auth.assinatura(resp, escolhido.vinculo, escolhido.aluno) : null,
+        pendenteSelecaoAluno: pendente,
+        lembrar: !!raw.lembrar,
+        autenticado_em: raw.autenticado_em
+      };
+    }
+    return null;
+  };
+
+  /* Compatibilidade com módulos da sessão Aluno: só retorna sessão ativa quando role === 'aluno' e aluno já selecionado */
   auth.atual = function () {
-    var ses = store.state && store.state.sessaoAluno;
-    if (!ses || !ses.responsavel_id) return null;
-    var resp = Q.responsavel(ses.responsavel_id);
-    if (!resp) return null;
-    var vinculados = Q.alunosDoResponsavel(resp.id);
-    if (!vinculados.length) return null;
-    var escolhido = null;
-    for (var i = 0; i < vinculados.length; i++) {
-      if (vinculados[i].aluno.id === ses.aluno_id) { escolhido = vinculados[i]; break; }
-    }
-    if (!escolhido) {
-      escolhido = vinculados[0];
-      ses.aluno_id = escolhido.aluno.id;
-      store.save();
-    }
+    var s = auth.sessao();
+    if (!s || s.role !== 'aluno' || s.pendenteSelecaoAluno || !s.aluno) return null;
     return {
-      responsavel: resp,
-      aluno: escolhido.aluno,
-      vinculo: escolhido.vinculo,
-      alunosVinculados: vinculados,
-      assinatura: auth.assinatura(resp, escolhido.vinculo, escolhido.aluno)
+      responsavel: s.responsavel,
+      aluno: s.aluno,
+      vinculo: s.vinculo,
+      alunosVinculados: s.alunosVinculados,
+      assinatura: s.assinatura
     };
   };
-  auth.login = function (identificador, pin, alunoPreferido) {
-    var resp = Q.responsavel(identificador) || Q.responsavelPorEmail(identificador);
-    if (!resp) return { ok: false, erro: 'Responsável não encontrado. Confira o e-mail ou escolha um perfil abaixo.' };
-    if (pin != null && String(pin).trim() !== '' && String(pin).trim() !== resp.pin) {
-      store.logAcesso('Tentativa de login com PIN inválido', resp.email, false, resp.nome, 'Responsável', { responsavel_id: resp.id, negado: true });
-      return { ok: false, erro: 'PIN incorreto. No protótipo, o PIN de demonstração é 1234.' };
+
+  auth.autenticar = function (opts) {
+    opts = opts || {};
+    var role = opts.role;
+    var ident = String(opts.identificador || '').trim();
+    var senha = String(opts.senha == null ? '' : opts.senha).trim();
+    var lembrar = !!opts.lembrar;
+    var modoDemo = !!opts.demo;
+    var alunoPreferido = opts.alunoPreferido || null;
+
+    if (!ROLE_INFO[role]) return { ok: false, erro: 'Selecione um perfil de acesso válido.' };
+    if (!ident) return { ok: false, erro: 'Informe seu e-mail ou usuário para continuar.' };
+    if (!modoDemo && !senha) return { ok: false, erro: 'Informe sua senha ou PIN de acesso.' };
+
+    var achado = buscarUsuarioPorCred(ident);
+    if (!achado) {
+      store.logAcesso('Tentativa de login com usuário inexistente', ident, false, 'Visitante', ROLE_INFO[role].label, { negado: true });
+      return { ok: false, erro: 'Credenciais não encontradas. Verifique o e-mail/usuário informado ou utilize o acesso de demonstração.' };
     }
-    var vinculados = Q.alunosDoResponsavel(resp.id);
+
+    // Validação estrita de perfil (RBAC)
+    if (achado.role !== role) {
+      store.logAcesso(
+        'Tentativa de login em perfil incompatível — negado',
+        achado.conta.email + ' (tentou ' + ROLE_INFO[role].label + ', pertence a ' + ROLE_INFO[achado.role].label + ')',
+        false,
+        achado.conta.nome,
+        ROLE_INFO[role].label,
+        { negado: true }
+      );
+      return {
+        ok: false,
+        erro: 'Esta conta pertence ao perfil ' + ROLE_INFO[achado.role].label + '. Selecione "' + ROLE_INFO[achado.role].label + '" acima para entrar.'
+      };
+    }
+
+    var conta = achado.conta;
+    if (!modoDemo && senha !== conta.pin) {
+      store.logAcesso(
+        'Tentativa de login com senha incorreta',
+        conta.email,
+        false,
+        conta.nome,
+        ROLE_INFO[role].label,
+        role === 'aluno' ? { responsavel_id: conta.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Senha incorreta. Para demonstração, utilize 1234.' };
+    }
+
+    var agora = S.HOJE + 'T' + U.agoraHora();
+
+    if (role === 'prof' || role === 'gestao') {
+      gravarSessao({
+        role: role,
+        user_id: conta.id,
+        lembrar: lembrar,
+        autenticado_em: agora
+      }, lembrar);
+      if (role === 'prof' && conta.turma && E.turmaAtiva) E.turmaAtiva.set(conta.turma);
+      store.logAcesso('Login autenticado (' + ROLE_INFO[role].label + ')', conta.cargo || ROLE_INFO[role].label, false, conta.nome, ROLE_INFO[role].label);
+      return { ok: true, redirect: ROLE_INFO[role].home, sessao: auth.sessao() };
+    }
+
+    // Perfil Aluno (Responsáveis)
+    var vinculados = Q.alunosDoResponsavel(conta.id);
     if (!vinculados.length) return { ok: false, erro: 'Nenhum aluno vinculado a este responsável.' };
-    var alvo = vinculados[0];
+
+    var escolhido = null;
     if (alunoPreferido) {
       for (var i = 0; i < vinculados.length; i++) {
-        if (vinculados[i].aluno.id === alunoPreferido) { alvo = vinculados[i]; break; }
+        if (vinculados[i].aluno.id === alunoPreferido) { escolhido = vinculados[i]; break; }
       }
+      if (!escolhido) {
+        return { ok: false, erro: 'O aluno informado não está vinculado a este responsável.' };
+      }
+    } else if (vinculados.length === 1) {
+      escolhido = vinculados[0];
     }
-    store.state.sessaoAluno = {
-      responsavel_id: resp.id,
-      aluno_id: alvo.aluno.id,
-      autenticado_em: S.HOJE + 'T' + U.agoraHora()
-    };
-    store.save();
+
+    var precisaEscolher = !escolhido && vinculados.length > 1;
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: conta.id,
+      aluno_id: escolhido ? escolhido.aluno.id : null,
+      pendenteSelecaoAluno: precisaEscolher,
+      lembrar: lembrar,
+      autenticado_em: agora
+    }, lembrar);
+
+    if (precisaEscolher) {
+      store.logAcesso(
+        'Login autenticado — aguardando seleção de aluno vinculado',
+        vinculados.length + ' alunos vinculados',
+        false,
+        conta.nome,
+        'Responsável',
+        { responsavel_id: conta.id }
+      );
+      return { ok: true, precisaEscolherAluno: true, redirect: '#/login', sessao: auth.sessao() };
+    }
+
     store.logAcesso(
       'Acessou sessão Aluno (login autenticado)',
-      alvo.aluno.nome + ' (' + Q.turma(alvo.aluno.turma).nome + ')',
+      escolhido.aluno.nome + ' (' + Q.turma(escolhido.aluno.turma).nome + ')',
+      false,
+      conta.nome,
+      'Responsável · ' + escolhido.vinculo.parentesco,
+      { responsavel_id: conta.id }
+    );
+    return { ok: true, precisaEscolherAluno: false, redirect: '#/portal', sessao: auth.sessao() };
+  };
+
+  auth.autenticarDemo = function (role, userId, lembrar) {
+    return auth.autenticar({ role: role, identificador: userId, demo: true, lembrar: !!lembrar });
+  };
+
+  auth.confirmarAlunoLogin = function (alunoId) {
+    var raw = rawSessao();
+    if (!raw || raw.role !== 'aluno' || !raw.responsavel_id) {
+      return { ok: false, erro: 'Sessão de responsável não autenticada.' };
+    }
+    var resp = Q.responsavel(raw.responsavel_id);
+    var v = Q.vinculo(raw.responsavel_id, alunoId);
+    var al = Q.aluno(alunoId);
+    if (!resp || !v || !al) {
+      store.logAcesso('Tentativa de selecionar aluno não vinculado — negado', String(alunoId || ''), false, resp ? resp.nome : 'Responsável', 'Responsável', { responsavel_id: raw.responsavel_id, negado: true });
+      return { ok: false, erro: 'Acesso negado: este aluno não está vinculado ao seu perfil.' };
+    }
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: resp.id,
+      aluno_id: al.id,
+      pendenteSelecaoAluno: false,
+      lembrar: !!raw.lembrar,
+      autenticado_em: raw.autenticado_em || (S.HOJE + 'T' + U.agoraHora())
+    }, !!raw.lembrar);
+    store.logAcesso(
+      'Selecionou aluno vinculado após login',
+      al.nome + ' (' + Q.turma(al.turma).nome + ')',
       false,
       resp.nome,
-      'Responsável · ' + alvo.vinculo.parentesco,
+      'Responsável · ' + v.parentesco,
       { responsavel_id: resp.id }
     );
-    return { ok: true, sessao: auth.atual() };
+    return { ok: true, redirect: '#/portal', sessao: auth.sessao() };
   };
-  auth.logout = function () {
-    var cur = auth.atual();
-    if (cur) {
-      store.logAcesso('Encerrou sessão Aluno', cur.aluno.nome, false, cur.responsavel.nome, 'Responsável · ' + cur.vinculo.parentesco, { responsavel_id: cur.responsavel.id });
+
+  /* Compatibilidade direta para chamadas legadas de login de responsável */
+  auth.login = function (identificador, pin, alunoPreferido) {
+    return auth.autenticar({
+      role: 'aluno',
+      identificador: identificador,
+      senha: pin == null || String(pin).trim() === '' ? '1234' : pin,
+      alunoPreferido: alunoPreferido || null,
+      lembrar: false
+    });
+  };
+
+  auth.sair = function () {
+    var s = auth.sessao();
+    if (s) {
+      if (s.role === 'aluno' && s.responsavel) {
+        store.logAcesso('Encerrou sessão Aluno', s.aluno ? s.aluno.nome : 'Seleção de aluno', false, s.responsavel.nome, s.vinculo ? ('Responsável · ' + s.vinculo.parentesco) : 'Responsável', { responsavel_id: s.responsavel.id });
+      } else if (s.user) {
+        store.logAcesso('Encerrou sessão (' + s.roleLabel + ')', s.user.cargo || s.roleLabel, false, s.user.nome, s.roleLabel);
+      }
     }
-    store.state.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
-    store.save();
+    gravarSessao(null, false);
   };
+  auth.logout = auth.sair;
+
   auth.selecionarAluno = function (alunoId) {
     var cur = auth.atual();
     if (!cur) return { ok: false, erro: 'Sessão não autenticada.' };
@@ -449,8 +717,15 @@
       store.logAcesso('Tentativa de acesso a aluno não vinculado — negado', alunoId, false, cur.responsavel.nome, 'Responsável', { responsavel_id: cur.responsavel.id, negado: true });
       return { ok: false, erro: 'Acesso negado: este aluno não está vinculado ao seu perfil de responsável.' };
     }
-    store.state.sessaoAluno.aluno_id = alunoId;
-    store.save();
+    var raw = rawSessao() || {};
+    gravarSessao({
+      role: 'aluno',
+      responsavel_id: cur.responsavel.id,
+      aluno_id: alunoId,
+      pendenteSelecaoAluno: false,
+      lembrar: !!raw.lembrar,
+      autenticado_em: raw.autenticado_em || (S.HOJE + 'T' + U.agoraHora())
+    }, !!raw.lembrar);
     store.logAcesso(
       'Alternou visualização para aluno vinculado',
       al.nome + ' (' + Q.turma(al.turma).nome + ')',
@@ -724,5 +999,511 @@
     store.logAcesso(acaoTxt, alvoTxt, false, authorName, perfilLog, role === 'responsavel' ? { responsavel_id: authorId } : null);
 
     return { ok: true, post: post };
+  };
+
+  /* ---------- Fechamento do Período (vinculado ao aluno_id + RBAC + Ciência Auditada) ---------- */
+  var fechSvc = E.fechamento = {};
+
+  function garantirFechamento(alunoId) {
+    store.state.fechamentos = store.state.fechamentos || {};
+    if (!store.state.fechamentos[alunoId]) {
+      store.state.fechamentos[alunoId] = {
+        status: 'pendente',
+        data: null,
+        sintese: null,
+        devolutiva: null,
+        publicado_por: null,
+        publicado_role: null,
+        ciencia_por: []
+      };
+    }
+    var f = store.state.fechamentos[alunoId];
+    if (!Array.isArray(f.ciencia_por)) f.ciencia_por = [];
+    return f;
+  }
+
+  fechSvc.get = function (alunoId) {
+    var raw = (store.state.fechamentos || {})[alunoId];
+    if (!raw) {
+      return { status: 'pendente', data: null, sintese: null, devolutiva: null, publicado_por: null, publicado_role: null, ciencia_por: [] };
+    }
+    if (!Array.isArray(raw.ciencia_por)) raw.ciencia_por = [];
+    return raw;
+  };
+
+  function validarEditorFechamento(actor, alunoId) {
+    var role = actor && actor.role;
+    if (role !== 'professora' && role !== 'gestao') {
+      var ses = auth.atual();
+      store.logAcesso(
+        'Tentativa de editar/publicar fechamento sem permissão — negado',
+        alunoId,
+        false,
+        ses ? ses.responsavel.nome : 'Usuário sem permissão',
+        ses ? ('Responsável · ' + ses.vinculo.parentesco) : 'Desconhecido',
+        ses ? { responsavel_id: ses.responsavel.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: apenas Professora e Gestão podem editar ou publicar o fechamento.' };
+    }
+    var al = Q.aluno(alunoId);
+    if (!al) return { ok: false, erro: 'Aluno não encontrado.' };
+    return {
+      ok: true,
+      aluno: al,
+      nome: (actor && actor.nome) || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte'),
+      perfil: role === 'gestao' ? 'Direção' : 'Professora',
+      role: role
+    };
+  }
+
+  fechSvc.salvarRascunho = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirFechamento(alunoId);
+    if (typeof payload.sintese === 'string') {
+      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+    }
+    if (typeof payload.devolutiva === 'string') {
+      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+    }
+    if (f.status !== 'concluido') f.status = 'revisao';
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    f.atualizado_por = check.nome;
+    store.save();
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.publicar = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirFechamento(alunoId);
+    if (typeof payload.sintese === 'string') {
+      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+    }
+    if (typeof payload.devolutiva === 'string') {
+      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+    }
+    f.status = 'concluido';
+    f.data = S.HOJE;
+    f.publicado_por = check.nome;
+    f.publicado_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    store.logAcesso(
+      'Publicou fechamento do 3º trimestre',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.reabrir = function (alunoId, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    var f = garantirFechamento(alunoId);
+    f.status = 'revisao';
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    store.logAcesso(
+      'Reabriu fechamento do 3º trimestre para edição',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.resetCampo = function (alunoId, campo, actor) {
+    var check = validarEditorFechamento(actor, alunoId);
+    if (!check.ok) return check;
+    var f = garantirFechamento(alunoId);
+    if (campo === 'sintese') f.sintese = null;
+    if (campo === 'devolutiva') f.devolutiva = null;
+    store.save();
+    return { ok: true, fechamento: f };
+  };
+
+  fechSvc.confirmarCiencia = function (alunoId) {
+    var ses = auth.atual();
+    if (!ses) return { ok: false, erro: 'Faça login como responsável para confirmar ciência.' };
+    if (ses.aluno.id !== alunoId || !Q.vinculo(ses.responsavel.id, alunoId)) {
+      store.logAcesso(
+        'Tentativa de confirmar ciência de fechamento sem vínculo — negado',
+        alunoId,
+        false,
+        ses.responsavel.nome,
+        'Responsável',
+        { responsavel_id: ses.responsavel.id, negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: aluno não vinculado à sessão ativa.' };
+    }
+    var f = garantirFechamento(alunoId);
+    if (f.status !== 'concluido') {
+      return { ok: false, erro: 'O fechamento ainda não foi publicado pela escola.' };
+    }
+    var ja = f.ciencia_por.some(function (c) { return c.responsavel_id === ses.responsavel.id; });
+    if (!ja) {
+      f.ciencia_por.push({
+        responsavel_id: ses.responsavel.id,
+        nome: ses.responsavel.nome,
+        parentesco: ses.vinculo.parentesco,
+        quando: S.HOJE + 'T' + U.agoraHora()
+      });
+      store.save();
+      store.logAcesso(
+        'Confirmou ciência do fechamento (3º trimestre)',
+        ses.aluno.nome + ' (' + Q.turma(ses.aluno.turma).nome + ')',
+        false,
+        ses.responsavel.nome,
+        'Responsável · ' + ses.vinculo.parentesco,
+        { responsavel_id: ses.responsavel.id }
+      );
+    }
+    return { ok: true, fechamento: f, jaConfirmado: ja };
+  };
+
+  /* ---------- Notas e Avaliações (BNCC Fundamental I + RBAC + Ciência Auditada) ---------- */
+  var notasSvc = E.notas = {};
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+
+  notasSvc.config = function () {
+    var cfg = (store.state && store.state.gradeConfig) || S.gradeConfig;
+    var isTri = cfg.regime === 'trimestre';
+    return {
+      regime: isTri ? 'trimestre' : 'bimestre',
+      mediaAprovacao: Number(cfg.mediaAprovacao) || 6.0,
+      pesos: cfg.pesos || { prova: 0.5, trabalho: 0.3, participacao: 0.2 },
+      periodos: isTri ? [1, 2, 3] : [1, 2, 3, 4],
+      rotuloCurto: isTri ? 'T' : 'B',
+      rotuloLongo: isTri ? 'Trimestre' : 'Bimestre'
+    };
+  };
+
+  notasSvc.periodoNome = function (p) {
+    var cfg = notasSvc.config();
+    return p + 'º ' + cfg.rotuloLongo;
+  };
+
+  notasSvc.disciplinas = function (incluirInativas) {
+    var list = (store.state && store.state.subjects) || S.subjects;
+    return list
+      .filter(function (d) { return incluirInativas ? true : !!d.active; })
+      .slice()
+      .sort(function (a, b) { return a.order - b.order; });
+  };
+
+  notasSvc.disciplina = function (id) {
+    var list = (store.state && store.state.subjects) || S.subjects;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  };
+
+  notasSvc.parseNota = function (val) {
+    if (val === null || val === undefined) return { ok: true, empty: true, value: null };
+    var s = String(val).trim().replace(',', '.');
+    if (s === '') return { ok: true, empty: true, value: null };
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(s)) return { ok: false, empty: false, value: null };
+    var n = parseFloat(s);
+    if (isNaN(n) || n < 0 || n > 10) return { ok: false, empty: false, value: null };
+    return { ok: true, empty: false, value: r1(n) };
+  };
+
+  notasSvc.formatNota = function (n) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    return Number(n).toFixed(1).replace('.', ',');
+  };
+
+  notasSvc.calcularMedia = function (rec) {
+    if (!rec) return null;
+    if (rec.nota_consolidada !== null && rec.nota_consolidada !== undefined && !isNaN(rec.nota_consolidada)) {
+      return r1(Number(rec.nota_consolidada));
+    }
+    var pesos = notasSvc.config().pesos;
+    var campos = [
+      ['prova', pesos.prova || 0.5],
+      ['trabalho', pesos.trabalho || 0.3],
+      ['participacao', pesos.participacao || 0.2]
+    ];
+    var soma = 0, pesoTot = 0;
+    campos.forEach(function (c) {
+      var v = rec[c[0]];
+      if (v !== null && v !== undefined && !isNaN(v)) {
+        soma += Number(v) * c[1];
+        pesoTot += c[1];
+      }
+    });
+    if (!pesoTot) return null;
+    return r1(soma / pesoTot);
+  };
+
+  notasSvc.nivelNota = function (n) {
+    if (n === null || n === undefined || isNaN(n)) return 'vazio';
+    var cut = notasSvc.config().mediaAprovacao;
+    if (n < cut - 1.0) return 'crit';
+    if (n < cut) return 'att';
+    return 'ok';
+  };
+
+  notasSvc.nota = function (alunoId, subjectId, period) {
+    var list = (store.state && store.state.grades) || [];
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (g.aluno_id === alunoId && g.subject_id === subjectId && g.period === period) return g;
+    }
+    return null;
+  };
+
+  notasSvc.viewsAluno = function (alunoId) {
+    return ((store.state && store.state.gradeViews) || [])
+      .filter(function (v) { return v.aluno_id === alunoId; })
+      .slice()
+      .sort(function (a, b) { return a.viewed_at < b.viewed_at ? 1 : -1; });
+  };
+
+  notasSvc.boletimAluno = function (alunoId) {
+    var cfg = notasSvc.config();
+    var subs = notasSvc.disciplinas(false);
+    var linhas = [];
+    var somaGeral = 0, countGeral = 0, abaixoCount = 0;
+
+    subs.forEach(function (sub) {
+      var porPeriodo = {};
+      var somaSub = 0, countSub = 0;
+      cfg.periodos.forEach(function (p) {
+        var rec = notasSvc.nota(alunoId, sub.id, p);
+        var m = rec ? (rec.media_periodo != null ? rec.media_periodo : notasSvc.calcularMedia(rec)) : null;
+        porPeriodo[p] = { rec: rec, media: m, nivel: notasSvc.nivelNota(m) };
+        if (m !== null) { somaSub += m; countSub++; }
+      });
+      var mediaFinal = countSub ? r1(somaSub / countSub) : null;
+      var nivelFinal = notasSvc.nivelNota(mediaFinal);
+      if (mediaFinal !== null) {
+        somaGeral += mediaFinal;
+        countGeral++;
+        if (mediaFinal < cfg.mediaAprovacao) abaixoCount++;
+      }
+      linhas.push({
+        subject: sub,
+        periodos: porPeriodo,
+        mediaFinal: mediaFinal,
+        nivelFinal: nivelFinal,
+        abaixoMedia: mediaFinal !== null && mediaFinal < cfg.mediaAprovacao
+      });
+    });
+
+    var mediaGeral = countGeral ? r1(somaGeral / countGeral) : null;
+    return {
+      alunoId: alunoId,
+      config: cfg,
+      linhas: linhas,
+      mediaGeral: mediaGeral,
+      disciplinasAbaixo: abaixoCount,
+      views: notasSvc.viewsAluno(alunoId)
+    };
+  };
+
+  notasSvc.resumoTurma = function (turmaId, subjectId, period) {
+    var alunos = Q.alunosTurma(turmaId);
+    var cut = notasSvc.config().mediaAprovacao;
+    var soma = 0, lancados = 0, abaixo = 0;
+    alunos.forEach(function (a) {
+      var g = notasSvc.nota(a.id, subjectId, period);
+      if (g && g.media_periodo !== null && g.media_periodo !== undefined) {
+        lancados++;
+        soma += g.media_periodo;
+        if (g.media_periodo < cut) abaixo++;
+      }
+    });
+    return {
+      total: alunos.length,
+      lancados: lancados,
+      media: lancados ? r1(soma / lancados) : null,
+      abaixo: abaixo
+    };
+  };
+
+  notasSvc.atualizarConfig = function (patch, actor) {
+    if (!actor || actor.role !== 'gestao') {
+      store.logAcesso('Tentativa de alterar configuração de notas sem permissão — negado', 'Configuração de notas', false, actor && actor.nome ? actor.nome : 'Usuário', 'Sem permissão', { negado: true });
+      return { ok: false, erro: 'Apenas a Gestão pode alterar a média de aprovação ou o regime de períodos.' };
+    }
+    patch = patch || {};
+    var cfg = store.state.gradeConfig;
+    if (patch.regime === 'bimestre' || patch.regime === 'trimestre') cfg.regime = patch.regime;
+    if (patch.mediaAprovacao !== undefined) {
+      var m = parseFloat(patch.mediaAprovacao);
+      if (isNaN(m) || m < 4.0 || m > 8.0) return { ok: false, erro: 'Média de aprovação deve ficar entre 4,0 e 8,0.' };
+      cfg.mediaAprovacao = r1(m);
+    }
+    store.save();
+    store.logAcesso(
+      'Atualizou regra de avaliação (' + (cfg.regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ' · média ' + notasSvc.formatNota(cfg.mediaAprovacao) + ')',
+      'Colégio Horizonte',
+      false,
+      actor.nome || 'Marta Azevedo',
+      'Direção'
+    );
+    return { ok: true, config: notasSvc.config() };
+  };
+
+  notasSvc.toggleDisciplina = function (subjectId, actor) {
+    if (!actor || actor.role !== 'gestao') {
+      store.logAcesso('Tentativa de alterar grade curricular sem permissão — negado', subjectId, false, actor && actor.nome ? actor.nome : 'Usuário', 'Sem permissão', { negado: true });
+      return { ok: false, erro: 'Apenas a Gestão pode ativar ou desativar disciplinas opcionais.' };
+    }
+    var sub = notasSvc.disciplina(subjectId);
+    if (!sub) return { ok: false, erro: 'Disciplina não encontrada.' };
+    if (!sub.optional) return { ok: false, erro: sub.name + ' é obrigatória pela BNCC no Ensino Fundamental I.' };
+    sub.active = !sub.active;
+    store.save();
+    store.logAcesso(
+      (sub.active ? 'Ativou' : 'Desativou') + ' disciplina opcional: ' + sub.name,
+      'Grade Curricular · Fundamental I',
+      false,
+      actor.nome || 'Marta Azevedo',
+      'Direção'
+    );
+    return { ok: true, subject: sub };
+  };
+
+  /* Salvamento em lote (estilo diário de classe): exclusivo para Professora e Gestão */
+  notasSvc.salvarLote = function (turmaId, subjectId, period, entradas, actor) {
+    var role = actor && actor.role;
+    if (role !== 'professora' && role !== 'gestao') {
+      var ses = auth.atual();
+      store.logAcesso(
+        'Tentativa de lançar/editar notas sem permissão — negado',
+        turmaId + ' · ' + subjectId,
+        false,
+        ses ? ses.responsavel.nome : 'Usuário',
+        ses ? ('Responsável · ' + ses.vinculo.parentesco) : 'Sem permissão',
+        ses ? { responsavel_id: ses.responsavel.id, negado: true } : { negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: apenas Professora e Gestão podem lançar ou editar notas.' };
+    }
+    var sub = notasSvc.disciplina(subjectId);
+    if (!sub) return { ok: false, erro: 'Disciplina inválida.' };
+    var p = parseInt(period, 10);
+    if (isNaN(p) || p < 1 || p > 4) return { ok: false, erro: 'Período inválido.' };
+
+    var teacherId = (actor && actor.id) || (role === 'gestao' ? 'marta' : 'helena');
+    var teacherName = (actor && actor.nome) || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte');
+    var agora = S.HOJE + 'T' + U.agoraHora();
+    var validados = [];
+
+    for (var i = 0; i < (entradas || []).length; i++) {
+      var ent = entradas[i];
+      var al = Q.aluno(ent.aluno_id);
+      if (!al || al.turma !== turmaId) continue;
+
+      if (ent.modo === 'consolidada') {
+        var pc = notasSvc.parseNota(ent.nota_consolidada);
+        if (!pc.ok) return { ok: false, erro: 'Nota inválida para ' + al.nome + '. Use valores entre 0,0 e 10,0.' };
+        validados.push({ aluno: al, empty: pc.empty, modo: 'consolidada', nota_consolidada: pc.value, prova: null, trabalho: null, participacao: null, media: pc.value });
+      } else {
+        var pp = notasSvc.parseNota(ent.prova);
+        var pt = notasSvc.parseNota(ent.trabalho);
+        var pa = notasSvc.parseNota(ent.participacao);
+        if (!pp.ok || !pt.ok || !pa.ok) {
+          return { ok: false, erro: 'Nota parcial inválida para ' + al.nome + '. Use valores entre 0,0 e 10,0.' };
+        }
+        var isEmpty = pp.empty && pt.empty && pa.empty;
+        var calc = isEmpty ? null : notasSvc.calcularMedia({ prova: pp.value, trabalho: pt.value, participacao: pa.value });
+        validados.push({ aluno: al, empty: isEmpty, modo: 'parcial', nota_consolidada: null, prova: pp.value, trabalho: pt.value, participacao: pa.value, media: calc });
+      }
+    }
+
+    store.state.grades = store.state.grades || [];
+    var salvos = 0;
+    validados.forEach(function (v) {
+      var idx = -1;
+      for (var j = 0; j < store.state.grades.length; j++) {
+        var g = store.state.grades[j];
+        if (g.aluno_id === v.aluno.id && g.subject_id === subjectId && g.period === p) { idx = j; break; }
+      }
+      if (v.empty) {
+        if (idx >= 0) store.state.grades.splice(idx, 1);
+        return;
+      }
+      var novo = {
+        id: idx >= 0 ? store.state.grades[idx].id : store.novoId(),
+        aluno_id: v.aluno.id,
+        turma_id: turmaId,
+        subject_id: subjectId,
+        period: p,
+        prova: v.prova,
+        trabalho: v.trabalho,
+        participacao: v.participacao,
+        nota_consolidada: v.nota_consolidada,
+        media_periodo: v.media,
+        teacher_id: teacherId,
+        teacher_name: teacherName,
+        teacher_role: role,
+        updated_at: agora
+      };
+      if (idx >= 0) store.state.grades[idx] = novo;
+      else store.state.grades.push(novo);
+      salvos++;
+    });
+
+    store.save();
+    var turma = Q.turma(turmaId);
+    store.logAcesso(
+      'Lançou notas em lote (' + sub.name + ' · ' + notasSvc.periodoNome(p) + ' · ' + U.plural(salvos, 'aluno', 'alunos') + ')',
+      turma ? turma.nome : turmaId,
+      false,
+      teacherName,
+      role === 'gestao' ? 'Direção' : 'Professora'
+    );
+    return { ok: true, salvos: salvos, updated_at: agora };
+  };
+
+  /* Ciência auditada do boletim pelo responsável logado */
+  notasSvc.confirmarCiencia = function (alunoId, periodScope) {
+    var ses = auth.atual();
+    if (!ses) return { ok: false, erro: 'Faça login como responsável para confirmar ciência.' };
+    if (ses.aluno.id !== alunoId || !Q.vinculo(ses.responsavel.id, alunoId)) {
+      store.logAcesso(
+        'Tentativa de confirmar ciência de boletim sem vínculo — negado',
+        alunoId,
+        false,
+        ses.responsavel.nome,
+        'Responsável',
+        { responsavel_id: ses.responsavel.id, negado: true }
+      );
+      return { ok: false, erro: 'Acesso negado: este aluno não está vinculado à sessão ativa.' };
+    }
+    var scope = periodScope || ('Boletim 2026 (' + (notasSvc.config().regime === 'bimestre' ? 'Bimestral' : 'Trimestral') + ')');
+    store.state.gradeViews = store.state.gradeViews || [];
+    var ja = store.state.gradeViews.some(function (v) {
+      return v.aluno_id === alunoId && v.responsavel_id === ses.responsavel.id && v.period_scope === scope;
+    });
+    if (!ja) {
+      store.state.gradeViews.unshift({
+        id: store.novoId(),
+        aluno_id: alunoId,
+        responsavel_id: ses.responsavel.id,
+        responsavel_nome: ses.responsavel.nome,
+        parentesco: ses.vinculo.parentesco,
+        period_scope: scope,
+        viewed_at: S.HOJE + 'T' + U.agoraHora()
+      });
+      store.save();
+      store.logAcesso(
+        'Confirmou ciência do boletim escolar (' + scope + ')',
+        ses.aluno.nome + ' (' + Q.turma(ses.aluno.turma).nome + ')',
+        false,
+        ses.responsavel.nome,
+        'Responsável · ' + ses.vinculo.parentesco,
+        { responsavel_id: ses.responsavel.id }
+      );
+    }
+    return { ok: true, jaConfirmado: ja, views: notasSvc.viewsAluno(alunoId) };
   };
 })();

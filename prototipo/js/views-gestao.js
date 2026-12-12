@@ -7,7 +7,7 @@
 
   function gHead(titulo, sub, ativo, extra) {
     return '<div class="g-head"><div><div class="kicker">Perfil Gestão · Marta Azevedo, diretora</div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' +
-      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
+      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/notas" class="' + (ativo === 'notas' ? 'on' : '') + '">' + U.icon('grade') + 'Notas</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
   }
   function hipStrip(passo, hip, txt) {
     return '<div class="hip-strip"><span class="hs-step">' + passo + '</span>' + (hip ? '<span class="hs-hip">' + U.icon('spark', 'ic-xs') + hip + '</span>' : '') + '<span class="hs-txt">' + txt + '</span></div>';
@@ -96,6 +96,7 @@
     render: function (id) {
       var t = turmasStats().filter(function (x) { return x.id === id; })[0];
       if (!t) return { titulo: 'Turma', body: '<p>Turma não encontrada.</p>' };
+      if (t.live && E.turmaAtiva) E.turmaAtiva.set(t.id);
       var b = '<a class="back-link" href="#/gestao">' + U.icon('back', 'ic-xs') + 'Painel da gestão</a>';
       b += gHead(t.nome, Q.prof(t.prof).nome + ' · ' + t.alunos + ' alunos · 2026', 'painel');
       var is4B = id === '4B';
@@ -128,19 +129,39 @@
     on: { go: function (el) { E.app.go(el.getAttribute('data-href')); } }
   };
 
-  /* ================= 8. Aluno (visão gestão) ================= */
+  /* ================= 8. Aluno (visão gestão + aba Fechamento editável) ================= */
   var revelados = {}, gFiltro = { id: null, f: 'todas' };
+  var fechGestaoHandlers = E.fechamentoUI.handlers(function () {
+    return { alunoId: E.app.params[0], role: 'gestao', actorName: 'Marta Azevedo' };
+  });
+  var bolGestaoHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
+
   V.gAluno = {
     perfil: 'gestao',
-    render: function (id) {
+    render: function (id, subTab) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno', body: '<p>Aluno não encontrado.</p>' };
       if (gFiltro.id !== id) gFiltro = { id: id, f: 'todas' };
+      var aba = subTab === 'fechamento' ? 'fechamento' : (subTab === 'notas' ? 'notas' : 'visao');
       var regs = Q.regsAluno(id), masc = !revelados[id];
       var nSens = regs.filter(function (r) { return r.dim === 'sau'; }).length + a.atencoes.length;
+      var fStatus = E.fechamento.get(a.id).status;
+
       var b = '<a class="back-link" href="#/gestao/turma/' + a.turma + '">' + U.icon('back', 'ic-xs') + Q.turma(a.turma).nome + '</a>';
-      b += gHead(U.esc(a.nome), Q.turma(a.turma).nome + ' · na escola desde ' + a.desde + ' · visão gestão (somente leitura)', 'painel');
-      if (nSens) b += '<div class="banner sens">' + U.icon('lock') + '<span><b>Este aluno tem ' + U.plural(nSens, 'dado sensível', 'dados sensíveis') + ' de saúde.</b> ' + (masc ? 'Ficam ocultos por padrão; ao mostrar, o acesso é registrado no log de privacidade.' : 'Visíveis nesta sessão — acesso registrado em nome de Marta Azevedo.') + '</span>' + (masc ? '<button type="button" class="btn sm" data-act="revelar">' + U.icon('eye') + 'Mostrar dados sensíveis</button>' : '<a class="link sm" href="#/gestao/lgpd">Ver registro de acessos</a>') + '</div>';
+      b += gHead(
+        U.esc(a.nome),
+        Q.turma(a.turma).nome + ' · na escola desde ' + a.desde + (aba === 'fechamento' ? ' · fechamento (edição e publicação habilitadas)' : (aba === 'notas' ? ' · boletim · Ensino Fundamental I' : ' · perfil do aluno')),
+        'painel'
+      );
+
+      // Abas internas do Perfil do Aluno na Gestão
+      b += '<nav class="subtabs wide-subtabs" aria-label="Seções do aluno">' +
+        '<a href="#/gestao/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Visão geral e linha do tempo</a>' +
+        '<a href="#/gestao/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Boletim / Notas</a>' +
+        '<a href="#/gestao/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fechamento (3º trimestre)<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
+        '</nav>';
+
+      if (nSens && aba === 'visao') b += '<div class="banner sens">' + U.icon('lock') + '<span><b>Este aluno tem ' + U.plural(nSens, 'dado sensível', 'dados sensíveis') + ' de saúde.</b> ' + (masc ? 'Ficam ocultos por padrão; ao mostrar, o acesso é registrado no log de privacidade.' : 'Visíveis nesta sessão — acesso registrado em nome de Marta Azevedo.') + '</span>' + (masc ? '<button type="button" class="btn sm" data-act="revelar">' + U.icon('eye') + 'Mostrar dados sensíveis</button>' : '<a class="link sm" href="#/gestao/lgpd">Ver registro de acessos</a>') + '</div>';
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var s = Q.sinais(id);
       b += '<div class="g-aluno"><div class="ga-side">';
@@ -170,24 +191,32 @@
       b += ui.funcionaCard(a);
       b += '<section class="card"><div class="card-h"><h3>Evolução por dimensão</h3></div>' + E.charts.evolucaoAluno(a, regs) + '</section>';
       b += '</div><div class="ga-main">';
-      var intsAl = Q.interacoesAluno(a.id);
-      if (intsAl.length) {
-        b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
-          '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
-            var isFam = it.origem === 'responsavel';
-            var autor = isFam
-              ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
-              : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
-            return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
-              '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
-              '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
-          }).join('') + '</div></section>';
+
+      if (aba === 'fechamento') {
+        b += E.fechamentoUI.render(a.id, { role: 'gestao', actorName: 'Marta Azevedo', canEdit: true });
+      } else if (aba === 'notas') {
+        b += E.notasUI.renderBoletim(a.id, { role: 'gestao', canEdit: true });
+      } else {
+        var intsAl = Q.interacoesAluno(a.id);
+        if (intsAl.length) {
+          b += '<section class="card"><div class="card-h"><h3>' + U.icon('msg') + 'Interações auditadas com responsáveis</h3><span class="muted sm">' + intsAl.length + '</span></div>' +
+            '<div class="audit-feed">' + intsAl.slice().reverse().map(function (it) {
+              var isFam = it.origem === 'responsavel';
+              var autor = isFam
+                ? 'Enviado por: <b>' + U.esc(it.responsavel_nome) + '</b> — ' + U.esc(it.parentesco) + ' de ' + U.esc(a.nome) + ' <code class="sig-id">' + U.esc(it.responsavel_id) + '</code>'
+                : U.esc(it.autora_nome || 'Escola') + (it.lido_por && it.lido_por.length ? ' · lido por ' + it.lido_por.map(function (l) { return '<b>' + U.esc(l.nome) + '</b> (' + U.esc(l.parentesco) + ' · ' + U.esc(l.responsavel_id) + ')'; }).join(', ') : '');
+              return '<div class="af-item ' + (isFam ? 'from-fam' : 'from-esc') + '">' +
+                '<div class="af-top"><span class="af-tag">' + (it.tipo === 'justificativa' ? 'Justificativa' : (it.tipo === 'comunicado' ? 'Comunicado' : 'Mensagem')) + '</span><time>' + U.dataCurta(it.data) + (it.hora ? ' · ' + it.hora : '') + '</time></div>' +
+                '<p>' + U.esc(it.texto) + '</p><small>' + autor + '</small></div>';
+            }).join('') + '</div></section>';
+        }
+        b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
+        b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section>';
       }
-      b += '<section class="card"><div class="card-h"><h3>Linha do tempo</h3><span class="muted sm">' + a.hist[0].ano + '–2026</span></div>';
-      b += '<div id="tlFiltros">' + ui.filtros(regs, gFiltro.f) + '</div><div id="tlList">' + ui.timelineLista(a, regs, gFiltro.f, { mascarar: masc }) + '</div></section></div></div>';
-      return { titulo: a.nome, body: b };
+      b += '</div></div>';
+      return { titulo: a.nome + (aba === 'fechamento' ? ' · Fechamento' : (aba === 'notas' ? ' · Boletim' : '')), body: b };
     },
-    on: {
+    on: Object.assign({
       revelar: function () {
         var id = E.app.params[0], a = Q.aluno(id);
         revelados[id] = true;
@@ -201,7 +230,8 @@
         document.getElementById('tlFiltros').innerHTML = ui.filtros(regs, gFiltro.f);
         document.getElementById('tlList').innerHTML = ui.timelineLista(a, regs, gFiltro.f, { mascarar: !revelados[a.id] });
       }
-    }
+    }, fechGestaoHandlers.on, bolGestaoHandlers.on),
+    input: Object.assign({}, fechGestaoHandlers.input)
   };
 
   /* ================= 9. Privacidade e LGPD ================= */

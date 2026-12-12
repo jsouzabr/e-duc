@@ -418,11 +418,28 @@ EDUC.SEED = (function () {
 
   minimos4A.forEach(function (m) { var r = m[9]; R(m[0], r[0], 'patricia', r[1], r[2], r[3]); });
 
-  /* ---------------- Fechamentos do 3º trimestre (4º B) ---------------- */
+  /* ---------------- Fechamentos do 3º trimestre (4º B e 4º A) ---------------- */
   var fechamentos = {};
   ['alice', 'bernardo', 'cecilia', 'isabela', 'laura', 'manuela', 'olivia', 'valentina', 'yasmin'].forEach(function (id) {
-    fechamentos[id] = { status: 'concluido', data: '2026-12-01', sintese: null, devolutiva: null };
+    fechamentos[id] = {
+      status: 'concluido',
+      data: '2026-12-01',
+      sintese: null,
+      devolutiva: null,
+      publicado_por: 'Prof.ª Helena Duarte',
+      publicado_role: 'professora',
+      ciencia_por: []
+    };
   });
+  fechamentos.mariana = {
+    status: 'concluido',
+    data: '2026-12-02',
+    sintese: null,
+    devolutiva: null,
+    publicado_por: 'Prof.ª Patrícia Moura',
+    publicado_role: 'professora',
+    ciencia_por: []
+  };
 
   /* ---------------- Dossiês de passagem ---------------- */
   // (a) Preparo da Helena (4º B → 2027): status inicial
@@ -764,16 +781,124 @@ EDUC.SEED = (function () {
     }
   ];
 
+  /* ---------------- Notas e Avaliações (Ensino Fundamental I · BNCC) ---------------- */
+  var gradeConfig = {
+    regime: 'bimestre', // 'bimestre' (1..4) ou 'trimestre' (1..3)
+    mediaAprovacao: 6.0,
+    pesos: { prova: 0.5, trabalho: 0.3, participacao: 0.2 }
+  };
+
+  var subjects = [
+    { id: 'port',  name: 'Língua Portuguesa', shortName: 'Português',   area: 'Linguagens',           optional: false, active: true, order: 1 },
+    { id: 'mat',   name: 'Matemática',        shortName: 'Matemática',  area: 'Matemática',           optional: false, active: true, order: 2 },
+    { id: 'cien',  name: 'Ciências',          shortName: 'Ciências',    area: 'Ciências da Natureza', optional: false, active: true, order: 3 },
+    { id: 'hist',  name: 'História',          shortName: 'História',    area: 'Ciências Humanas',     optional: false, active: true, order: 4 },
+    { id: 'geo',   name: 'Geografia',         shortName: 'Geografia',   area: 'Ciências Humanas',     optional: false, active: true, order: 5 },
+    { id: 'art',   name: 'Arte',              shortName: 'Arte',        area: 'Linguagens',           optional: false, active: true, order: 6 },
+    { id: 'edfis', name: 'Educação Física',   shortName: 'Ed. Física',  area: 'Linguagens',           optional: false, active: true, order: 7 },
+    { id: 'rel',   name: 'Ensino Religioso',  shortName: 'Ens. Relig.', area: 'Ensino Religioso',     optional: true,  active: true, order: 8 },
+    { id: 'ing',   name: 'Língua Inglesa',    shortName: 'Inglês',      area: 'Linguagens',           optional: true,  active: true, order: 9 }
+  ];
+
+  // Gera notas realistas (1º, 2º e 3º Bimestres lançados; 4º Bimestre pronto para lançamento em lote)
+  var grades = [];
+  var gSeq = 1;
+  function round1(n) { return Math.round(Math.max(0, Math.min(10, n)) * 10) / 10; }
+  function hashNum(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) % 1000;
+  }
+
+  // Perfis pedagógicos específicos para alunos-chave da demonstração (mantendo coerência com os registros)
+  var PERFIL_NOTAS = {
+    lucas:     { port: [5.8, 7.2, 8.1], mat: [7.6, 8.4, 8.9], cien: [8.0, 8.3, 8.6], hist: [7.4, 7.8, 8.0], geo: [7.2, 7.5, 7.9], art: [8.8, 9.0, 9.2], edfis: [8.5, 8.8, 9.0], rel: [8.2, 8.5, 8.6], ing: [7.0, 7.5, 8.0] },
+    pedro:     { port: [5.5, 5.4, 5.8], mat: [4.8, 5.2, 5.5], cien: [6.4, 6.6, 6.8], hist: [6.2, 6.0, 6.5], geo: [6.0, 6.3, 6.4], art: [7.5, 7.8, 8.0], edfis: [8.8, 9.0, 9.2], rel: [7.2, 7.4, 7.5], ing: [5.6, 5.8, 6.0] },
+    valentina: { port: [8.8, 9.0, 9.2], mat: [8.2, 8.5, 8.7], cien: [8.6, 8.9, 9.1], hist: [8.4, 8.6, 8.8], geo: [8.2, 8.5, 8.6], art: [9.0, 9.2, 9.4], edfis: [8.5, 8.7, 8.8], rel: [9.0, 9.1, 9.2], ing: [8.4, 8.8, 9.0] },
+    mariana:   { port: [5.4, 5.8, 6.6], mat: [6.8, 7.1, 7.4], cien: [7.8, 8.0, 8.3], hist: [7.2, 7.5, 7.7], geo: [7.0, 7.2, 7.5], art: [9.4, 9.6, 9.8], edfis: [8.0, 8.2, 8.4], rel: [8.5, 8.6, 8.8], ing: [6.5, 6.8, 7.2] },
+    samuel:    { port: [6.2, 5.8, 5.5], mat: [5.4, 5.0, 5.2], cien: [6.8, 6.5, 6.4], hist: [6.5, 6.2, 6.3], geo: [6.4, 6.1, 6.2], art: [7.2, 7.4, 7.5], edfis: [8.0, 8.2, 8.0], rel: [7.4, 7.5, 7.6], ing: [5.8, 5.6, 5.9] },
+    gael:      { port: [5.6, 5.9, 5.7], mat: [6.2, 6.0, 6.4], cien: [6.8, 7.0, 7.2], hist: [6.5, 6.8, 7.0], geo: [6.4, 6.6, 6.8], art: [7.8, 8.0, 8.2], edfis: [8.4, 8.6, 8.8], rel: [7.5, 7.6, 7.8], ing: [6.0, 6.2, 6.4] }
+  };
+
+  var DATAS_PERIODO = { 1: '2026-04-17T16:20', 2: '2026-06-26T15:40', 3: '2026-09-25T16:10' };
+
+  alunos.forEach(function (al) {
+    var profId = al.turma === '4A' ? 'patricia' : 'helena';
+    var profNome = professoras[profId].nome;
+    var perf = PERFIL_NOTAS[al.id];
+    var baseAl = 6.2 + (hashNum(al.id) % 28) / 10; // 6.2 a 8.9
+    if (al.id === 'rafael' || al.id === 'davi') baseAl = 5.5;
+
+    subjects.forEach(function (sub) {
+      for (var per = 1; per <= 3; per++) {
+        var alvo;
+        if (perf && perf[sub.id]) {
+          alvo = perf[sub.id][per - 1];
+        } else {
+          var delta = ((hashNum(al.id + '_' + sub.id + '_' + per) % 19) - 9) / 10; // -0.9 a +0.9
+          var bonusArteEd = (sub.id === 'art' || sub.id === 'edfis' || sub.id === 'rel') ? 0.6 : 0;
+          alvo = round1(baseAl + delta + bonusArteEd + (per - 1) * 0.15);
+        }
+        var prova = round1(alvo - 0.3 + ((hashNum(al.id + sub.id + per + 'p') % 7) - 3) / 10);
+        var trab  = round1(alvo + 0.2);
+        var part  = round1(alvo + 0.4);
+        var media = round1(prova * 0.5 + trab * 0.3 + part * 0.2);
+        grades.push({
+          id: 'g_' + (gSeq++),
+          aluno_id: al.id,
+          turma_id: al.turma,
+          subject_id: sub.id,
+          period: per,
+          prova: prova,
+          trabalho: trab,
+          participacao: part,
+          nota_consolidada: null,
+          media_periodo: media,
+          teacher_id: profId,
+          teacher_name: profNome,
+          teacher_role: 'professora',
+          updated_at: DATAS_PERIODO[per]
+        });
+      }
+    });
+  });
+
+  // Registro auditado de ciência do boletim por responsáveis
+  var gradeViews = [
+    {
+      id: 'gv_1',
+      aluno_id: 'lucas',
+      responsavel_id: 'resp_ricardo',
+      responsavel_nome: 'Ricardo Ferreira',
+      parentesco: 'Pai',
+      period_scope: '3º Bimestre · 2026',
+      viewed_at: '2026-10-02T19:15'
+    }
+  ];
+
+  // Contas de demonstração para os perfis Professor e Gestão (dados fictícios)
+  var usuarios = [
+    { id: 'helena',   role: 'prof',   nome: 'Prof.ª Helena Duarte',  usuario: 'helena',   email: 'helena.duarte@horizontes.edu.br',  cargo: 'Professora · 4º ano B',    turma: '4B', pin: '1234', ativo: true },
+    { id: 'patricia', role: 'prof',   nome: 'Prof.ª Patrícia Nunes', usuario: 'patricia', email: 'patricia.nunes@horizontes.edu.br', cargo: 'Professora · 4º ano A',    turma: '4A', pin: '1234', ativo: true },
+    { id: 'marta',    role: 'gestao', nome: 'Marta Azevedo',         usuario: 'marta',    email: 'marta.azevedo@horizontes.edu.br',  cargo: 'Diretora',                 turma: null, pin: '1234', ativo: true },
+    { id: 'silvia',   role: 'gestao', nome: 'Sílvia Rangel',         usuario: 'silvia',   email: 'silvia.rangel@horizontes.edu.br',  cargo: 'Coordenadora Pedagógica',  turma: null, pin: '1234', ativo: true }
+  ];
+
   return {
     HOJE: HOJE, escola: escola, professoras: professoras, turmas: turmas,
     serieSemanas: serieSemanas, serieDimensoes: serieDimensoes,
     alunos: alunos, registros: registros, fechamentos: fechamentos,
     dossiesPrep: dossiesPrep, dossies2027: dossies2027, acessos: acessos,
     presencas: presencas,
+    usuarios: usuarios,
     responsaveis: responsaveis,
     alunoResponsaveis: alunoResponsaveis,
     interacoes: interacoes,
     posts: posts,
-    postAttachments: postAttachments
+    postAttachments: postAttachments,
+    gradeConfig: gradeConfig,
+    subjects: subjects,
+    grades: grades,
+    gradeViews: gradeViews
   };
 })();

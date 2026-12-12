@@ -342,22 +342,72 @@
 
   /* ================= 4. Aluno · linha do tempo ================= */
   var tlFiltro = { id: null, f: 'todas', respTexto: '' };
+  var fechProfHandlers = E.fechamentoUI.handlers(function () {
+    return { alunoId: E.app.params[0], role: 'professora', actorName: 'Prof.ª Helena Duarte' };
+  });
+  var bolProfHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
+
   V.aluno = {
     perfil: 'prof', tab: 'turma',
-    render: function (id) {
+    render: function (id, subTab) {
       var a = Q.aluno(id);
       if (!a) return { titulo: 'Aluno não encontrado', back: '#/turma', body: '<p class="empty">Aluno não encontrado.</p>' };
       if (tlFiltro.id !== id) tlFiltro = { id: id, f: 'todas', respTexto: '' };
       var regs = Q.regsAluno(id);
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var minha = a.turma === TURMA;
+      var aba = subTab === 'fechamento' ? 'fechamento' : (subTab === 'notas' ? 'notas' : 'visao');
+      var fStatus = E.fechamento.get(a.id).status;
+
       var b = '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
         '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
+
+      // Navegação interna do Perfil do Aluno (Visão geral | Notas | Fechamento | Mural)
+      b += '<nav class="subtabs" aria-label="Seções do aluno">' +
+        '<a href="#/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Geral</a>' +
+        '<a href="#/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Notas</a>' +
+        '<a href="#/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fech.<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
+        (minha ? '<a href="#/mural/' + a.id + '">' + U.icon('feed', 'ic-xs') + 'Mural</a>' : '') +
+        '</nav>';
+
+      if (aba === 'notas') {
+        b += E.notasUI.renderBoletim(a.id, { role: 'professora', canEdit: minha });
+        return {
+          titulo: U.esc(a.nome),
+          sub: 'Boletim · Ensino Fundamental I',
+          back: minha ? '#/turma' : '#/passagem/2027',
+          body: b,
+          explain: {
+            passo: 'Interpretar',
+            hip: ['Visão integrada de notas', 'o boletim do aluno fica junto ao histórico pedagógico e exibe quem da família já confirmou leitura.'],
+            titulo: 'Boletim do aluno',
+            texto: 'Exibe todas as disciplinas ativas do Ensino Fundamental I, as médias por período, a média final e a trilha de ciência dos responsáveis. Para editar notas em lote da turma, toque em <b>Abrir diário de notas</b> ou na aba <b>Notas</b>.'
+          }
+        };
+      }
+
+      if (aba === 'fechamento') {
+        b += E.fechamentoUI.render(a.id, { role: 'professora', actorName: 'Prof.ª Helena Duarte', canEdit: minha });
+        return {
+          titulo: U.esc(a.nome),
+          sub: 'Fechamento · ' + S.escola.trimestre.nome,
+          back: minha ? '#/turma' : '#/passagem/2027',
+          body: b,
+          explain: {
+            passo: 'Interpretar',
+            hip: ['H3 + Contexto do aluno', 'o fechamento fica aninhado dentro do perfil do aluno, carregando seus dados automaticamente sem telas isoladas.'],
+            titulo: 'Fechamento dentro do perfil do aluno',
+            texto: 'A professora edita a síntese sugerida e a devolutiva à família diretamente na aba <b>Fechamento</b> do aluno. Ao clicar em <b>Publicar fechamento</b>, o resumo fica disponível em modo somente leitura na sessão <b>Aluno</b> para os responsáveis confirmarem ciência.'
+          }
+        };
+      }
+
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>' + (a.hist.length > 1 ? 'anos' : 'ano') + '</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (minha) {
-        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/fechamento/' + a.id + '">' + U.icon('clip') + 'Fechamento</a></div>';
-        b += '<a class="btn ghost block" style="margin-top:0;margin-bottom:12px" href="#/mural/' + a.id + '">' + U.icon('feed') + 'Abrir mural privado de ' + U.esc(U.primeiro(a.nome)) + '</a>';
-      } else b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/aluno/' + a.id + '/fechamento">' + U.icon('clip') + 'Fechamento</a></div>';
+      } else {
+        b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
+      }
       b += ui.atencoesCard(a);
       if (minha) {
         var pa = Q.resumoPresencaAluno(a.id);
@@ -403,11 +453,11 @@
       b += '<div id="tlFiltros">' + ui.filtros(regs, tlFiltro.f) + '</div>';
       b += '<div id="tlList">' + ui.timelineLista(a, regs, tlFiltro.f) + '</div>';
       return {
-        titulo: U.esc(a.nome), sub: 'Linha do tempo · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
-        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Linha do tempo longitudinal', texto: 'Tudo o que foi registrado sobre o aluno desde que entrou na escola, agrupado por ano, turma e professora. A seção <b>Interações da família</b> mostra exatamente qual responsável (nome, parentesco e ID) enviou cada mensagem ou leu cada comunicado.' }
+        titulo: U.esc(a.nome), sub: 'Perfil do aluno · ' + a.hist[0].ano + '–2026', back: minha ? '#/turma' : '#/passagem/2027', body: b,
+        explain: { passo: 'Preservar', hip: ['H2', 'o histórico preservado é útil quando o aluno muda de turma e de professora.'], titulo: 'Perfil do aluno e abas internas', texto: 'Tudo do aluno fica concentrado aqui: <b>Visão geral</b> (linha do tempo, frequência e interações da família), <b>Fechamento</b> (edição e publicação do 3º trimestre) e <b>Mural</b> privado.' }
       };
     },
-    on: {
+    on: Object.assign({
       filtro: function (el) {
         tlFiltro.f = el.getAttribute('data-f');
         var a = Q.aluno(tlFiltro.id), regs = Q.regsAluno(a.id);
@@ -422,104 +472,11 @@
         E.app.toast(U.icon('check') + ' Mensagem enviada aos responsáveis vinculados.');
         E.app.render({ keepScroll: true });
       }
-    },
-    input: {
+    }, fechProfHandlers.on, bolProfHandlers.on),
+    input: Object.assign({
       profRespTxt: function (el) { tlFiltro.respTexto = el.value; }
-    }
+    }, fechProfHandlers.input)
   };
-
-  /* ================= 5. Fechamento do período ================= */
-  var fechUI = { filtro: 'pendentes' };
-  V.fechamento = {
-    perfil: 'prof', tab: 'fechamento',
-    render: function () {
-      var alunos = Q.alunosTurma(TURMA), t = S.escola.trimestre;
-      var concl = alunos.filter(function (a) { return Q.fechamento(a.id).status === 'concluido'; }).length;
-      var b = '<section class="card sum"><div class="sum-row"><div><div class="kpi">' + concl + '<span class="kpi-of">/' + alunos.length + '</span></div><div class="kpi-lbl">fechamentos concluídos</div></div>' +
-        '<div class="sum-side">' + t.nome + '<br><span class="muted">' + U.dataCurta(t.ini) + ' a ' + U.dataCurta(t.fim) + ' · prazo 18/12</span></div></div>' + E.charts.barra(concl / alunos.length, 'teal') + '</section>';
-      b += '<p class="lead sm">Para cada aluno, o e-DUC monta uma <b>síntese sugerida</b> a partir dos registros do trimestre. Você revisa, edita e gera a devolutiva para a família.</p>';
-      var nPend = alunos.length - concl;
-      b += '<div class="seg"><button type="button" data-act="fechFiltro" data-f="pendentes" class="' + (fechUI.filtro === 'pendentes' ? 'on' : '') + '">A fazer (' + nPend + ')</button><button type="button" data-act="fechFiltro" data-f="concluidos" class="' + (fechUI.filtro === 'concluidos' ? 'on' : '') + '">Concluídos (' + concl + ')</button></div>';
-      b += '<ul class="alist">';
-      alunos.forEach(function (a) {
-        var f = Q.fechamento(a.id), p = E.sintese.regsPeriodo(a.id);
-        var isC = f.status === 'concluido';
-        if ((fechUI.filtro === 'pendentes') === isC) return;
-        b += '<li class="arow"><a class="arow-main" href="#/fechamento/' + a.id + '">' + U.avatar(a) + '<span class="arow-txt"><b>' + U.esc(a.nome) + '</b><small>' + U.plural(p.usados.length, 'registro', 'registros') + ' no trimestre</small></span>' + ui.status(f.status) + U.icon('chev', 'chev') + '</a></li>';
-      });
-      b += '</ul>';
-      return {
-        titulo: 'Fechamento', sub: t.nome + ' · 4º ano B', body: b,
-        explain: { passo: 'Interpretar', hip: ['H3', 'a síntese sugerida a partir dos registros economiza tempo no fechamento do período.'], titulo: 'Fechamento do período', texto: 'Os registros do dia a dia viram matéria-prima do fechamento: a professora não começa da folha em branco. Comece pelo <b>Lucas Ferreira</b>.' }
-      };
-    },
-    on: { fechFiltro: function (el) { fechUI.filtro = el.getAttribute('data-f'); E.app.render({ keepScroll: true }); } }
-  };
-
-  var fechAberto = {};
-  V.fechamentoAluno = {
-    perfil: 'prof', tab: 'fechamento',
-    render: function (id) {
-      var a = Q.aluno(id);
-      if (!a) return { titulo: 'Aluno não encontrado', back: '#/fechamento', body: '' };
-      var f = Q.fechamento(id), p = E.sintese.regsPeriodo(id);
-      var sintese = f.sintese || E.sintese.sugerir(id);
-      var devol = f.devolutiva || E.sintese.devolutiva(id);
-      var concl = f.status === 'concluido';
-      var mostrarDev = fechAberto[id] || !!f.devolutiva || concl;
-      var profs = {}; p.usados.forEach(function (r) { profs[r.autora] = 1; });
-      var b = '<div class="rf-aluno">' + U.avatar(a, 'lg') + '<div><b>' + U.esc(a.nome) + '</b><small>' + S.escola.trimestre.nome + '</small></div>' + ui.status(f.status) + '</div>';
-      if (concl) b += '<div class="banner ok">' + U.icon('check') + '<span>Fechamento concluído em ' + U.dataBR(f.data) + '.</span><button type="button" class="link sm" data-act="reabrir">Reabrir</button></div>';
-      b += '<section class="card sint"><div class="card-h"><h3>' + U.icon('spark') + 'Síntese sugerida</h3>' + (f.sintese ? '<span class="tag-edit">editada</span>' : '') + '</div>';
-      b += '<p class="src">Montada a partir de <b>' + U.plural(p.usados.length, 'registro', 'registros') + '</b> do trimestre' + (p.usados.length ? ' (' + E.sintese.contagem(p.usados) + ')' : '') + ', de ' + U.plural(Object.keys(profs).length, 'professora', 'professoras') + '.' +
-        (p.saude.length ? ' ' + U.plural(p.saude.length, 'registro de saúde não entra', 'registros de saúde não entram') + ' na síntese.' : '') + '</p>';
-      b += '<textarea class="big autogrow" id="sintTxt" data-in="sintese" rows="11" ' + (concl ? 'readonly' : '') + ' aria-label="Síntese do período (editável)">' + U.esc(sintese) + '</textarea>';
-      b += '<p class="warn-line">' + U.icon('edit', 'ic-xs') + 'Sugestão automática: revise e edite antes de concluir. A responsabilidade pelo texto final é da professora.</p>';
-      b += '<details class="used"><summary>Ver os ' + p.usados.length + ' registros usados</summary><div class="used-list">' + p.usados.map(function (r) { return ui.regCard(r); }).join('') + '</div></details>';
-      if (!concl && f.sintese) b += '<button type="button" class="link sm" data-act="resetSint">Voltar ao texto sugerido</button>';
-      b += '</section>';
-      if (!mostrarDev) {
-        b += '<button type="button" class="btn primary block" data-act="gerarDev">' + U.icon('send') + 'Gerar devolutiva à família</button>';
-      } else {
-        b += '<section class="card dev"><div class="card-h"><h3>' + U.icon('home') + 'Devolutiva à família</h3>' + (f.devolutiva ? '<span class="tag-edit">editada</span>' : '') + '</div>';
-        b += '<p class="src">Para: <b>' + U.esc(a.resp) + '</b> (' + a.respRel + ') · personalizada com fatos do trimestre. Dados de saúde não entram automaticamente.</p>';
-        b += '<div class="msg-preview"><textarea class="big msg autogrow" id="devTxt" data-in="devolutiva" rows="14" ' + (concl ? 'readonly' : '') + ' aria-label="Texto da devolutiva (editável)">' + U.esc(devol) + '</textarea></div>';
-        b += '<div class="row2"><button type="button" class="btn ghost" data-act="copiar">' + U.icon('copy') + 'Copiar texto</button>' + (concl ? '' : '<button type="button" class="btn ghost" data-act="resetDev">' + U.icon('reset') + 'Texto sugerido</button>') + '</div>';
-        b += '</section>';
-      }
-      if (!concl) b += '<button type="button" class="btn primary block" data-act="concluir" ' + (mostrarDev ? '' : 'disabled') + '>' + U.icon('check') + 'Revisei — marcar como concluído</button>' + (mostrarDev ? '' : '<p class="hint center">Gere e revise a devolutiva para concluir.</p>');
-      return {
-        titulo: 'Fechamento', sub: U.esc(a.nome), back: '#/fechamento', body: b,
-        explain: { passo: 'Interpretar', hip: ['H3', 'a síntese sugerida a partir dos registros economiza tempo no fechamento do período.'], titulo: 'Síntese e devolutiva', texto: 'A síntese é montada a partir dos registros (a tela mostra quantos e quais). A devolutiva à família é personalizada — responde à queixa de comunicação “reativa e genérica” dos responsáveis. Tudo é editável; nada sai sem a revisão da professora.' }
-      };
-    },
-    on: {
-      gerarDev: function () { fechAberto[E.app.params[0]] = true; marcarRevisao(E.app.params[0]); E.app.render({ keepScroll: true }); setTimeout(function () { var d = document.getElementById('devTxt'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); },
-      resetSint: function () { var f = fech(E.app.params[0]); f.sintese = null; save(); E.app.render({ keepScroll: true }); },
-      resetDev: function () { var f = fech(E.app.params[0]); f.devolutiva = null; save(); E.app.render({ keepScroll: true }); },
-      copiar: function () {
-        var t = document.getElementById('devTxt');
-        var ok = function () { E.app.toast(U.icon('copy') + ' Texto copiado (envio pelo canal da escola).'); };
-        try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, ok); else { t.select(); document.execCommand('copy'); ok(); } } catch (e) { ok(); }
-      },
-      concluir: function () {
-        var id = E.app.params[0], f = fech(id);
-        var s = document.getElementById('sintTxt'), d = document.getElementById('devTxt');
-        if (s && s.value !== E.sintese.sugerir(id)) f.sintese = s.value;
-        if (d && d.value !== E.sintese.devolutiva(id)) f.devolutiva = d.value;
-        f.status = 'concluido'; f.data = S.HOJE; save();
-        E.app.toast(U.icon('check') + ' Fechamento de ' + U.primeiro(Q.aluno(id).nome) + ' concluído.');
-        E.app.render();
-      },
-      reabrir: function () { var f = fech(E.app.params[0]); f.status = 'revisao'; save(); E.app.render({ keepScroll: true }); }
-    },
-    input: {
-      sintese: function (el) { var id = E.app.params[0], f = fech(id); f.sintese = el.value === E.sintese.sugerir(id) ? null : el.value; marcarRevisao(id); },
-      devolutiva: function (el) { var id = E.app.params[0], f = fech(id); f.devolutiva = el.value === E.sintese.devolutiva(id) ? null : el.value; marcarRevisao(id); }
-    }
-  };
-  function fech(id) { if (!st().fechamentos[id]) st().fechamentos[id] = { status: 'pendente' }; return st().fechamentos[id]; }
-  function marcarRevisao(id) { var f = fech(id); if (f.status !== 'concluido') f.status = 'revisao'; save(); }
 
   /* ================= 6. Passagem de turma ================= */
   function dossieDe(id) { return S.dossies2027[id]; }

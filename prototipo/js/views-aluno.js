@@ -244,15 +244,18 @@
         '<div class="row2"><button type="button" class="btn primary" data-act="enviarHome">' + U.icon('send') + 'Enviar</button><a class="btn ghost" href="#/portal/chat">' + U.icon('msg') + 'Abrir chat</a></div>' +
         '</div></section>';
 
-      // Atalho do Fechamento do 3º trimestre (vinculado ao aluno ativo)
-      var fechRec = E.fechamento.get(al.id);
-      var jaCiente = (fechRec.ciencia_por || []).some(function (c) { return c.responsavel_id === resp.id; });
-      b += '<a class="pres-banner ' + (fechRec.status === 'concluido' ? (jaCiente ? 'ok' : 'pend') : 'mural-banner') + '" href="#/portal/fechamento">' +
+      // Atalho do Fechamento por bimestre (vinculado ao aluno ativo)
+      var fechTodos = E.fechamento.todos(al.id);
+      var fechPubs = fechTodos.filter(function (x) { return x.fechamento.status === 'concluido'; });
+      var fechPends = E.fechamento.pendentesCiencia(al.id, resp.id);
+      b += '<a class="pres-banner ' + (fechPends.length ? 'pend' : (fechPubs.length ? 'ok' : 'mural-banner')) + '" href="#/portal/fechamento">' +
         '<span class="pb-ic">' + U.icon('clip') + '</span>' +
-        '<span class="pb-txt"><small>Fechamento · ' + U.esc(S.escola.trimestre.nome) + '</small><span>' +
-        (fechRec.status === 'concluido'
-          ? (jaCiente ? '<b>Publicado · ciência confirmada</b>' : '<b>Relatório disponível · toque para ler e confirmar ciência</b>')
-          : '<b>Em elaboração pela professora</b> · prazo 18/12') +
+        '<span class="pb-txt"><small>Fechamento por bimestre · 2026</small><span>' +
+        (fechPends.length
+          ? '<b>' + U.plural(fechPends.length, 'bimestre aguardando ciência', 'bimestres aguardando ciência') + '</b> · ' + U.esc(fechPends.map(function (p) { return p.curto; }).join(', '))
+          : (fechPubs.length
+            ? '<b>' + U.plural(fechPubs.length, 'bimestre publicado', 'bimestres publicados') + ' · ciência confirmada</b>'
+            : '<b>Aguardando publicação dos bimestres</b>')) +
         '</span></span>' + U.icon('chev', 'chev') + '</a>';
 
       return {
@@ -470,9 +473,9 @@
         body: b,
         explain: {
           passo: 'Interpretar',
-          hip: ['Somente leitura + Auditoria', 'o responsável consulta o fechamento consolidado do aluno ativo e confirma ciência com registro de ID e vínculo.'],
-          titulo: 'Fechamento na Sessão Aluno',
-          texto: 'Os dados carregam automaticamente para o <b>aluno selecionado</b>. Se <b>Cláudia</b> alternar entre <b>Lucas</b> e <b>Mariana</b>, o fechamento troca na hora sem precisar selecionar aluno. Ao confirmar ciência, a escola vê exatamente qual responsável visualizou.'
+          hip: ['Fechamento bimestral auditado', 'o responsável navega entre o 1º, 2º, 3º, 4º Bimestre e Final em modo somente leitura e confirma ciência por bimestre.'],
+          titulo: 'Fechamento por bimestre na Sessão Aluno',
+          texto: 'Rascunhos da escola nunca ficam visíveis antes da publicação. Em cada bimestre publicado, o responsável registra ciência individual com nome, parentesco, ID e data.'
         }
       };
     },

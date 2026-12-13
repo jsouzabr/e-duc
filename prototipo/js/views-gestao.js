@@ -6,8 +6,17 @@
   function st() { return E.store.state; }
 
   function gHead(titulo, sub, ativo, extra) {
+    var rRes = E.risco && E.risco.resumoEscola ? E.risco.resumoEscola() : null;
+    var nRisco = rRes ? rRes.ativos : 0;
+    var riscoBadge = nRisco ? '<i class="g-tab-badge' + (rRes.criticos ? ' crit' : '') + '">' + nRisco + '</i>' : '';
     return '<div class="g-head"><div><div class="kicker">Perfil Gestão · Marta Azevedo, diretora</div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' +
-      '<nav class="g-tabs" aria-label="Gestão"><a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a><a href="#/gestao/notas" class="' + (ativo === 'notas' ? 'on' : '') + '">' + U.icon('grade') + 'Notas</a><a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a><a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a></nav></div>' + (extra || '');
+      '<nav class="g-tabs" aria-label="Gestão">' +
+      '<a href="#/gestao" class="' + (ativo === 'painel' ? 'on' : '') + '">' + U.icon('chart') + 'Painel</a>' +
+      '<a href="#/gestao/risco" class="' + (ativo === 'risco' ? 'on' : '') + '">' + U.icon('alert') + 'Sinais de Risco' + riscoBadge + '</a>' +
+      '<a href="#/gestao/notas" class="' + (ativo === 'notas' ? 'on' : '') + '">' + U.icon('grade') + 'Notas</a>' +
+      '<a href="#/gestao/mural" class="' + (ativo === 'mural' ? 'on' : '') + '">' + U.icon('feed') + 'Mural</a>' +
+      '<a href="#/gestao/lgpd" class="' + (ativo === 'lgpd' ? 'on' : '') + '">' + U.icon('shield') + 'Privacidade e LGPD</a>' +
+      '</nav></div>' + (extra || '');
   }
   function hipStrip(passo, hip, txt) {
     return '<div class="hip-strip"><span class="hs-step">' + passo + '</span>' + (hip ? '<span class="hs-hip">' + U.icon('spark', 'ic-xs') + hip + '</span>' : '') + '<span class="hs-txt">' + txt + '</span></div>';
@@ -52,7 +61,8 @@
       b += '<div class="kpi-card"><div class="kc-lbl">' + U.icon('users', 'ic-xs') + 'Adoção na semana</div><div class="kc-val">' + Math.round(ativas.length / ts.length * 100) + '%</div><div class="kc-sub">' + ativas.length + ' de ' + ts.length + ' professoras registraram</div>' + E.charts.barra(ativas.length / ts.length, 'teal') +
         (paradas.length ? '<div class="kc-alert">' + U.icon('alert', 'ic-xs') + 'Sem registros: ' + paradas.map(function (t) { return t.nome; }).join(', ') + '</div>' : '') + '</div>';
       b += '<div class="kpi-card"><div class="kc-lbl">' + U.icon('file', 'ic-xs') + 'Registros na semana</div><div class="kc-val">' + regs + '</div><div class="kc-sub">' + (varPct >= 0 ? '+' : '') + varPct + '% em relação à média das 4 semanas anteriores</div><div class="kc-foot">média de ' + U.num(regs / ativas.length, 1) + ' por turma ativa</div></div>';
-      b += '<div class="kpi-card att"><div class="kc-lbl">' + U.icon('alert', 'ic-xs') + 'Alunos com sinais de atenção</div><div class="kc-val">' + att + '</div><div class="kc-sub">2+ registros de atenção no trimestre ou saúde recente</div><a class="kc-link" href="#atencao">Ver lista</a></div>';
+      var riscoResumo = E.risco && E.risco.resumoEscola ? E.risco.resumoEscola() : { criticos: 0, atencao: 0, ativos: 0 };
+      b += '<div class="kpi-card att"><div class="kc-lbl">' + U.icon('alert', 'ic-xs') + 'Sinais de risco e evasão</div><div class="kc-val">' + riscoResumo.ativos + '</div><div class="kc-sub"><b>' + riscoResumo.criticos + '</b> críticos · <b>' + riscoResumo.atencao + '</b> em atenção (faltas/LDB)</div><a class="kc-link" href="#/gestao/risco">Abrir painel de risco</a></div>';
       b += '<div class="kpi-card"><div class="kc-lbl">' + U.icon('clip', 'ic-xs') + 'Fechamentos pendentes</div><div class="kc-val">' + (totAl - fech) + '</div><div class="kc-sub">de ' + totAl + ' alunos · 3º trimestre · prazo 18/12</div>' + E.charts.barra(fech / totAl, 'navy') + '<div class="kc-foot">Dossiês de passagem 2027 prontos: ' + doss + ' de ' + totAl + '</div></div>';
       b += '</div>';
 
@@ -132,7 +142,12 @@
   /* ================= 8. Aluno (visão gestão + aba Fechamento editável) ================= */
   var revelados = {}, gFiltro = { id: null, f: 'todas' };
   var fechGestaoHandlers = E.fechamentoUI.handlers(function () {
-    return { alunoId: E.app.params[0], role: 'gestao', actorName: 'Marta Azevedo' };
+    var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+    return {
+      alunoId: E.app.params[0],
+      role: 'gestao',
+      actorName: (ses && ses.user && ses.user.nome) || 'Marta Azevedo'
+    };
   });
   var bolGestaoHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
 
@@ -158,14 +173,19 @@
       b += '<nav class="subtabs wide-subtabs" aria-label="Seções do aluno">' +
         '<a href="#/gestao/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Visão geral e linha do tempo</a>' +
         '<a href="#/gestao/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Boletim / Notas</a>' +
-        '<a href="#/gestao/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fechamento (3º trimestre)<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
+        '<a href="#/gestao/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fechamento por bimestre<i class="st-dot st-' + fStatus + '" title="4º Bimestre: ' + U.esc(fStatus) + '"></i></a>' +
         '</nav>';
 
       if (nSens && aba === 'visao') b += '<div class="banner sens">' + U.icon('lock') + '<span><b>Este aluno tem ' + U.plural(nSens, 'dado sensível', 'dados sensíveis') + ' de saúde.</b> ' + (masc ? 'Ficam ocultos por padrão; ao mostrar, o acesso é registrado no log de privacidade.' : 'Visíveis nesta sessão — acesso registrado em nome de Marta Azevedo.') + '</span>' + (masc ? '<button type="button" class="btn sm" data-act="revelar">' + U.icon('eye') + 'Mostrar dados sensíveis</button>' : '<a class="link sm" href="#/gestao/lgpd">Ver registro de acessos</a>') + '</div>';
       var profs = {}; regs.forEach(function (r) { if (r.autora !== 'carla') profs[r.autora] = 1; });
       var s = Q.sinais(id);
       b += '<div class="g-aluno"><div class="ga-side">';
-      b += '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + Q.turma(a.turma).nome + ' · ' + Q.prof(Q.turma(a.turma).prof).nome + '</p><p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
+      var riscoAl = E.risco && E.risco.avaliarAluno ? E.risco.avaliarAluno(a.id) : null;
+      b += '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + Q.turma(a.turma).nome + ' · ' + Q.prof(Q.turma(a.turma).prof).nome + '</p><p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p>' +
+        (riscoAl && riscoAl.emAlerta
+          ? '<div class="risk-prof-bar ' + (riscoAl.nivel === 'CRITICO' ? 'rb-crit' : 'rb-att') + '" style="margin-top:8px"><div class="rpb-top"><span class="risk-pill ' + (riscoAl.nivel === 'CRITICO' ? 'rb-crit' : 'rb-att') + '">' + U.icon('alert', 'ic-xs') + U.esc(riscoAl.label) + '</span><span class="rpb-reason">' + U.esc(riscoAl.motivoPrincipal) + '</span><a class="link sm" href="#/gestao/risco">Gerenciar no painel de risco</a></div></div>'
+          : '') +
+        '</div></section>';
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>anos</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (s.length) b += '<div class="card att-signal">' + U.icon('alert') + '<div><b>Sinais de atenção</b>' + s.map(function (x) { return '<p>' + U.esc(x) + '</p>'; }).join('') + '</div></div>';
       if (a.turma === '4B') {
@@ -193,7 +213,9 @@
       b += '</div><div class="ga-main">';
 
       if (aba === 'fechamento') {
-        b += E.fechamentoUI.render(a.id, { role: 'gestao', actorName: 'Marta Azevedo', canEdit: true });
+        var sesG = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+        var nomeG = (sesG && sesG.user && sesG.user.nome) || 'Marta Azevedo';
+        b += E.fechamentoUI.render(a.id, { role: 'gestao', actorName: nomeG, canEdit: true });
       } else if (aba === 'notas') {
         b += E.notasUI.renderBoletim(a.id, { role: 'gestao', canEdit: true });
       } else {

@@ -343,7 +343,12 @@
   /* ================= 4. Aluno · linha do tempo ================= */
   var tlFiltro = { id: null, f: 'todas', respTexto: '' };
   var fechProfHandlers = E.fechamentoUI.handlers(function () {
-    return { alunoId: E.app.params[0], role: 'professora', actorName: 'Prof.ª Helena Duarte' };
+    var ses = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+    return {
+      alunoId: E.app.params[0],
+      role: 'professora',
+      actorName: (ses && ses.user && ses.user.nome) || 'Prof.ª Helena Duarte'
+    };
   });
   var bolProfHandlers = E.notasUI.boletimHandlers(function () { return E.app.params[0]; });
 
@@ -359,15 +364,16 @@
       var aba = subTab === 'fechamento' ? 'fechamento' : (subTab === 'notas' ? 'notas' : 'visao');
       var fStatus = E.fechamento.get(a.id).status;
 
-      var b = '<section class="card prof-card">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
-        '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></section>';
+      var riscoPerfilHtml = E.risco && E.risco.renderBadgeProf ? E.risco.renderBadgeProf(a.id, 'perfil') : '';
+      var b = '<section class="card prof-card prof-card-col"><div class="prof-card-top">' + U.avatar(a, 'xl') + '<div class="pc-txt"><h2>' + U.esc(a.nome) + '</h2><p>' + (minha ? '4º ano B' : '4º ano A → <b>5º ano A em 2027</b>') + ' · ' + (a.desde < 2026 ? 'na escola desde ' + a.desde : 'chegou em 2026') + '</p>' +
+        '<p class="muted sm">Responsável: ' + U.esc(a.resp) + ' (' + a.respRel + ')</p></div></div>' + riscoPerfilHtml + '</section>';
 
-      // Navegação interna do Perfil do Aluno (Visão geral | Notas | Fechamento | Mural)
-      b += '<nav class="subtabs" aria-label="Seções do aluno">' +
-        '<a href="#/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + 'Geral</a>' +
-        '<a href="#/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + 'Notas</a>' +
-        '<a href="#/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + 'Fech.<i class="st-dot st-' + fStatus + '" title="' + U.esc(fStatus) + '"></i></a>' +
-        (minha ? '<a href="#/mural/' + a.id + '">' + U.icon('feed', 'ic-xs') + 'Mural</a>' : '') +
+      // Navegação interna do Perfil do Aluno em Grid 2x2 (Geral | Notas | Fechamento | Mural)
+      b += '<nav class="subtabs' + (minha ? '' : ' subtabs-3') + '" aria-label="Seções do aluno">' +
+        '<a href="#/aluno/' + a.id + '" class="' + (aba === 'visao' ? 'on' : '') + '"' + (aba === 'visao' ? ' aria-current="page"' : '') + '>' + U.icon('timeline', 'ic-xs') + '<span class="subtab-lbl">Geral</span></a>' +
+        '<a href="#/aluno/' + a.id + '/notas" class="' + (aba === 'notas' ? 'on' : '') + '"' + (aba === 'notas' ? ' aria-current="page"' : '') + '>' + U.icon('grade', 'ic-xs') + '<span class="subtab-lbl">Notas</span></a>' +
+        '<a href="#/aluno/' + a.id + '/fechamento" class="' + (aba === 'fechamento' ? 'on' : '') + '"' + (aba === 'fechamento' ? ' aria-current="page"' : '') + '>' + U.icon('clip', 'ic-xs') + '<span class="subtab-lbl">Fechamento</span><i class="st-dot st-' + fStatus + '" title="4º Bimestre: ' + U.esc(fStatus) + '"></i></a>' +
+        (minha ? '<a href="#/mural/' + a.id + '">' + U.icon('feed', 'ic-xs') + '<span class="subtab-lbl">Mural</span></a>' : '') +
         '</nav>';
 
       if (aba === 'notas') {
@@ -387,24 +393,26 @@
       }
 
       if (aba === 'fechamento') {
-        b += E.fechamentoUI.render(a.id, { role: 'professora', actorName: 'Prof.ª Helena Duarte', canEdit: minha });
+        var sesProf = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+        var nomeProf = (sesProf && sesProf.user && sesProf.user.nome) || 'Prof.ª Helena Duarte';
+        b += E.fechamentoUI.render(a.id, { role: 'professora', actorName: nomeProf, canEdit: minha });
         return {
           titulo: U.esc(a.nome),
-          sub: 'Fechamento · ' + S.escola.trimestre.nome,
-          back: minha ? '#/turma' : '#/passagem/2027',
+          sub: 'Fechamento & Dossiê · 2026',
+          back: '#/turma',
           body: b,
           explain: {
             passo: 'Interpretar',
-            hip: ['H3 + Contexto do aluno', 'o fechamento fica aninhado dentro do perfil do aluno, carregando seus dados automaticamente sem telas isoladas.'],
-            titulo: 'Fechamento dentro do perfil do aluno',
-            texto: 'A professora edita a síntese sugerida e a devolutiva à família diretamente na aba <b>Fechamento</b> do aluno. Ao clicar em <b>Publicar fechamento</b>, o resumo fica disponível em modo somente leitura na sessão <b>Aluno</b> para os responsáveis confirmarem ciência.'
+            hip: ['Fechamento Final + Passagem unificados', 'o Fechamento Final concentra os Talentos Observados (cruzando notas, frequência, registros e pareceres) e o Dossiê de Transição (Preparar & Receber).'],
+            titulo: 'Fechamento bimestral, Dossiê e Talentos',
+            texto: 'Alterne entre o <b>1º ao 4º Bimestre</b> e o <b>Fechamento Final</b>. No Fechamento Final, revise os <b>Talentos Observados</b> gerados automaticamente, consolide o <b>Dossiê de Transição</b> para o próximo professor e publique o parecer final à família.'
           }
         };
       }
 
       b += '<div class="stat-row"><div><b>' + regs.length + '</b><span>registros</span></div><div><b>' + a.hist.length + '</b><span>' + (a.hist.length > 1 ? 'anos' : 'ano') + '</span></div><div><b>' + Object.keys(profs).length + '</b><span>professoras</span></div></div>';
       if (minha) {
-        b += '<div class="qa"><a class="btn primary" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a><a class="btn" href="#/aluno/' + a.id + '/fechamento">' + U.icon('clip') + 'Fechamento</a></div>';
+        b += '<div class="qa qa-single"><a class="btn primary block" href="#/registrar/' + a.id + '" data-act="startFlow" data-id="' + a.id + '">' + U.icon('plus') + 'Registrar</a></div>';
       } else {
         b += '<div class="note-info">' + U.icon('eye') + '<span>Acesso de leitura liberado pela coordenação para a passagem de turma 2027.</span></div>';
       }
@@ -725,10 +733,11 @@
         var it = presItem(iso, a.id);
         var isExc = it.s !== 'P';
         var hist = Q.resumoPresencaAluno(a.id);
-        var avisoFaltas = hist.faltas >= 2 ? '<span class="pres-warn">' + U.plural(hist.faltas, 'falta', 'faltas') + ' na semana</span>' : '';
+        var riskBadge = E.risco && E.risco.renderBadgeProf ? E.risco.renderBadgeProf(a.id, 'chamada') : '';
+        var avisoFaltas = !riskBadge && hist.faltas >= 2 ? '<span class="pres-warn">' + U.plural(hist.faltas, 'falta', 'faltas') + ' registradas</span>' : '';
         b += '<li class="pres-item st-' + it.s + '" data-nome="' + U.esc(a.nome.toLowerCase()) + '" data-exc="' + (isExc ? 1 : 0) + '">';
         b += '<div class="pres-row">';
-        b += '<a class="pres-al" href="#/aluno/' + a.id + '">' + U.avatar(a, 'sm') + '<span class="pres-txt"><b>' + U.esc(a.nome) + '</b>' + (avisoFaltas || '<small>' + E.PRES_STATUS[it.s].nome + (it.obs ? ' · ' + U.esc(it.obs) : '') + '</small>') + '</span></a>';
+        b += '<a class="pres-al" href="#/aluno/' + a.id + '">' + U.avatar(a, 'sm') + '<span class="pres-txt"><b>' + U.esc(a.nome) + '</b>' + (riskBadge || avisoFaltas || '<small>' + E.PRES_STATUS[it.s].nome + (it.obs ? ' · ' + U.esc(it.obs) : '') + '</small>') + '</span></a>';
         b += '<div class="pres-btns" role="group" aria-label="Presença de ' + U.esc(a.nome) + '">';
         ['P', 'F', 'A', 'J'].forEach(function (k) {
           var on = it.s === k;

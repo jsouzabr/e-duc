@@ -19,6 +19,7 @@
     ['turma2027', /^\/passagem\/2027$/],
     ['dossie', /^\/dossie\/([\w-]+)$/],
     ['gestao', /^\/gestao$/],
+    ['riscoGestao', /^\/gestao\/risco$/],
     ['muralGestao', /^\/gestao\/mural$/],
     ['notasGestao', /^\/gestao\/notas$/],
     ['gTurma', /^\/gestao\/turma\/([\w-]+)$/],
@@ -44,9 +45,7 @@
       ['#/lote', 'Registro em lote'],
       ['#/aluno/lucas', 'Perfil do Lucas (Visão geral)'],
       ['#/aluno/lucas/notas', 'Boletim do Lucas'],
-      ['#/aluno/lucas/fechamento', 'Fechamento no perfil do Lucas'],
-      ['#/passagem/preparar/lucas', 'Preparar dossiê (4º B)'],
-      ['#/passagem/2027', 'Minha turma de 2027']
+      ['#/aluno/lucas/fechamento', 'Fechamento & Dossiê Final (Lucas)']
     ],
     aluno: [
       ['#/portal', 'Início da sessão Aluno'],
@@ -114,7 +113,7 @@
       ['presenca', '#/presenca', 'calendar', 'Presença'],
       ['registrar', '#/registrar', 'plus', 'Registrar'],
       ['notas', '#/notas', 'grade', 'Notas'],
-      ['passagem', '#/passagem', 'swap', 'Passagem']
+      ['mural', '#/mural', 'feed', 'Mural']
     ];
     return t.map(function (x) {
       return '<a href="' + x[1] + '" class="tab' + (x[0] === 'registrar' ? ' tab-main' : '') + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
@@ -125,10 +124,9 @@
   function tabbarAluno(ativo) {
     var ses = E.auth && E.auth.atual();
     var naoLidos = ses ? E.q.naoLidosComunicados(ses.aluno.id, ses.responsavel.id) : 0;
-    var fechPendCiencia = false;
-    if (ses && E.fechamento) {
-      var fr = E.fechamento.get(ses.aluno.id);
-      fechPendCiencia = fr.status === 'concluido' && !(fr.ciencia_por || []).some(function (c) { return c.responsavel_id === ses.responsavel.id; });
+    var fechPendCount = 0;
+    if (ses && E.fechamento && E.fechamento.pendentesCiencia) {
+      fechPendCount = E.fechamento.pendentesCiencia(ses.aluno.id, ses.responsavel.id).length;
     }
     var t = [
       ['inicio', '#/portal', 'home', 'Início'],
@@ -140,7 +138,7 @@
     return t.map(function (x) {
       var badge = x[0] === 'chat' && naoLidos
         ? '<i class="tab-badge">' + naoLidos + '</i>'
-        : (x[0] === 'fechamento' && fechPendCiencia ? '<i class="tab-badge">1</i>' : '');
+        : (x[0] === 'fechamento' && fechPendCount ? '<i class="tab-badge">' + fechPendCount + '</i>' : '');
       return '<a href="' + x[1] + '" class="tab' + (ativo === x[0] ? ' on' : '') + '"' + (ativo === x[0] ? ' aria-current="page"' : '') + '>' +
         '<span class="tab-ic">' + U.icon(x[2]) + badge + '</span><span class="tab-lbl">' + x[3] + '</span></a>';
     }).join('');
@@ -320,6 +318,7 @@
       if (E.mural) E.mural.limpar();
       if (E.fechamentoUI) E.fechamentoUI.limpar();
       if (E.notasUI) E.notasUI.limpar();
+      if (E.riscoUI) E.riscoUI.limpar();
       if (E.loginUI) E.loginUI.limpar();
       app.go('#/login');
       app.toast(U.icon('check') + ' Dados originais restaurados.');

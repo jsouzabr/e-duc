@@ -24,7 +24,7 @@ def main():
         return "<script>/* " + m.group(1) + " */\n" + conteudo + "\n</script>"
 
     html, n_css = re.subn(r'<link rel="stylesheet" href="((?!https?:)[^"]+\.css)">', css, html)
-    html, n_js = re.subn(r'<script src="([^"]+\.js)"></script>', js, html)
+    html, n_js = re.subn(r'<script src="(js/[^"]+\.js)"></script>', js, html)
     html = html.replace("<title>e-DUC · Protótipo</title>",
                         "<title>e-DUC · Protótipo</title>\n  <!-- Arquivo gerado por build_single.py — edite os fontes em prototipo/ -->", 1)
     SAIDA.write_text(html, encoding="utf-8")

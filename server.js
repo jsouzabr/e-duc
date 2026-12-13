@@ -12,6 +12,12 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 
 app.use(express.static(PUBLIC_DIR));
 app.use(express.static(STATIC_DIR));
+app.get('/vendor/jspdf.umd.min.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
+});
+app.get('/vendor/jspdf.plugin.autotable.min.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js'));
+});
 
 app.use((_req, res) => {
   res.sendFile(path.join(STATIC_DIR, 'index.html'));

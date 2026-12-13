@@ -127,7 +127,10 @@
     paperclip: '<path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     feed: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12.5h9M7.5 16h5.5"/>',
-    grade: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v6"/>'
+    grade: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v6"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'
   };
   U.icon = function (n, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -154,6 +157,9 @@
       subjects: U.clone(S.subjects),
       grades: U.clone(S.grades),
       gradeViews: U.clone(S.gradeViews),
+      riscoConfig: U.clone(S.riscoConfig || {}),
+      riscoAcoes: U.clone(S.riscoAcoes || []),
+      riscoSilenciados: U.clone(S.riscoSilenciados || {}),
       turmaAtiva: '4B',
       sessao: null,
       sessaoAluno: { responsavel_id: null, aluno_id: null, autenticado_em: null },
@@ -177,9 +183,29 @@
           if (!s.subjects) s.subjects = U.clone(S.subjects);
           if (!s.grades) s.grades = U.clone(S.grades);
           if (!s.gradeViews) s.gradeViews = U.clone(S.gradeViews);
+          if (!s.riscoConfig) s.riscoConfig = U.clone(S.riscoConfig || {});
+          if (!s.riscoAcoes) s.riscoAcoes = U.clone(S.riscoAcoes || []);
+          if (!s.riscoSilenciados) s.riscoSilenciados = U.clone(S.riscoSilenciados || {});
           if (!s.turmaAtiva) s.turmaAtiva = '4B';
           if (typeof s.sessao === 'undefined') s.sessao = null;
           if (!s.sessaoAluno) s.sessaoAluno = { responsavel_id: null, aluno_id: null, autenticado_em: null };
+          /* Migração automática de fechamentos legados (formato plano por aluno) para mapa composto por bimestre */
+          if (!s.fechamentos || typeof s.fechamentos !== 'object') {
+            s.fechamentos = U.clone(S.fechamentos);
+          } else {
+            Object.keys(s.fechamentos).forEach(function (alId) {
+              var cur = s.fechamentos[alId];
+              if (cur && typeof cur.status === 'string') {
+                var baseSeed = S.fechamentos && S.fechamentos[alId] ? U.clone(S.fechamentos[alId]) : {};
+                cur.bimestre = '4';
+                cur.status_code = cur.status === 'concluido' ? 'PUBLISHED' : (cur.status === 'revisao' ? 'DRAFT' : 'PENDING');
+                if (typeof cur.observacoes !== 'string') cur.observacoes = '';
+                if (!cur.updated_by && cur.publicado_por) cur.updated_by = cur.publicado_por;
+                baseSeed['4'] = cur;
+                s.fechamentos[alId] = baseSeed;
+              }
+            });
+          }
           store.state = s;
           return;
         }
@@ -295,7 +321,9 @@
     var ultimo = todos.reduce(function (m, r) { return r.data > m ? r.data : m; }, '');
     return { regSemana: regs.length, comRegistro: Object.keys(com).length, atencao: atencao, ultimo: ultimo };
   };
-  Q.fechamento = function (id) { return store.state.fechamentos[id] || { status: 'pendente' }; };
+  Q.fechamento = function (id, bim) {
+    return E.fechamento ? E.fechamento.get(id, bim) : { status: 'pendente', status_code: 'PENDING', bimestre: bim || '4', ciencia_por: [] };
+  };
   Q.dossiePrep = function (id) { return store.state.dossiesPrep[id] || { status: 'rascunho' }; };
 
   /* ---------- Consultas de presença (chamada) ---------- */
@@ -886,6 +914,18 @@
       return [];
     }
 
+    if (filtros.turmaId && filtros.turmaId !== 'todas') {
+      lista = lista.filter(function (p) {
+        if (p.visibility_scope === 'ALL') {
+          return p.turma_id === filtros.turmaId || p.turma_id === 'escola';
+        }
+        if (p.target_student_id) {
+          var alAlvo = Q.aluno(p.target_student_id);
+          if (alAlvo) return alAlvo.turma === filtros.turmaId;
+        }
+        return p.turma_id === filtros.turmaId;
+      });
+    }
     if (filtros.scope && filtros.scope !== 'todos') {
       lista = lista.filter(function (p) { return p.visibility_scope === filtros.scope; });
     }
@@ -931,6 +971,8 @@
       targetStudentId = ses.aluno.id;
       turmaId = ses.aluno.turma;
     } else if (role === 'professora' || role === 'gestao') {
+      var sesEsc = auth.sessao ? auth.sessao() : null;
+      var turmaProf = opts.turma_id || (E.turmaAtiva ? E.turmaAtiva.get('professora') : '4B');
       scope = opts.visibility_scope === 'STUDENT_SPECIFIC' ? 'STUDENT_SPECIFIC' : 'ALL';
       if (scope === 'STUDENT_SPECIFIC') {
         var al = Q.aluno(opts.target_student_id);
@@ -939,10 +981,10 @@
         turmaId = al.turma;
       } else {
         targetStudentId = null;
-        turmaId = role === 'gestao' ? 'escola' : '4B';
+        turmaId = role === 'gestao' ? 'escola' : turmaProf;
       }
-      authorId = role === 'gestao' ? 'marta' : 'helena';
-      authorName = role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte';
+      authorId = role === 'gestao' ? 'marta' : (sesEsc && sesEsc.role === 'prof' && sesEsc.user ? sesEsc.user.id : 'helena');
+      authorName = role === 'gestao' ? 'Marta Azevedo' : (sesEsc && sesEsc.role === 'prof' && sesEsc.user ? sesEsc.user.nome : 'Prof.ª Helena Duarte');
     } else {
       return { ok: false, erro: 'Perfil sem permissão para publicar.' };
     }
@@ -1001,42 +1043,156 @@
     return { ok: true, post: post };
   };
 
-  /* ---------- Fechamento do Período (vinculado ao aluno_id + RBAC + Ciência Auditada) ---------- */
+  /* ---------- Fechamento por Bimestre (chave composta aluno_id + bimestre + RBAC + Ciência Auditada) ---------- */
   var fechSvc = E.fechamento = {};
 
-  function garantirFechamento(alunoId) {
-    store.state.fechamentos = store.state.fechamentos || {};
-    if (!store.state.fechamentos[alunoId]) {
-      store.state.fechamentos[alunoId] = {
-        status: 'pendente',
-        data: null,
-        sintese: null,
-        devolutiva: null,
-        publicado_por: null,
-        publicado_role: null,
-        ciencia_por: []
-      };
-    }
-    var f = store.state.fechamentos[alunoId];
-    if (!Array.isArray(f.ciencia_por)) f.ciencia_por = [];
-    return f;
-  }
+  fechSvc.BIMESTRE_ATUAL = '4';
+  fechSvc.PERIODOS = [
+    { id: '1', nome: '1º Bimestre', curto: '1º Bim', ini: '2026-02-02', fim: '2026-04-17', prazo: '17/04/2026', ordem: 1 },
+    { id: '2', nome: '2º Bimestre', curto: '2º Bim', ini: '2026-04-20', fim: '2026-06-30', prazo: '30/06/2026', ordem: 2 },
+    { id: '3', nome: '3º Bimestre', curto: '3º Bim', ini: '2026-08-03', fim: '2026-09-30', prazo: '30/09/2026', ordem: 3 },
+    { id: '4', nome: '4º Bimestre', curto: '4º Bim', ini: '2026-10-01', fim: '2026-12-18', prazo: '18/12/2026', ordem: 4 },
+    { id: 'FINAL', nome: 'Fechamento Final / Anual', curto: 'Final', ini: '2026-02-02', fim: '2026-12-18', prazo: '22/12/2026', ordem: 5, anual: true }
+  ];
 
-  fechSvc.get = function (alunoId) {
-    var raw = (store.state.fechamentos || {})[alunoId];
-    if (!raw) {
-      return { status: 'pendente', data: null, sintese: null, devolutiva: null, publicado_por: null, publicado_role: null, ciencia_por: [] };
-    }
-    if (!Array.isArray(raw.ciencia_por)) raw.ciencia_por = [];
-    return raw;
+  fechSvc.normalizarBim = function (bim) {
+    if (bim === null || typeof bim === 'undefined' || bim === '') return fechSvc.BIMESTRE_ATUAL;
+    var s = String(bim).trim().toUpperCase();
+    if (s === '1' || s === '2' || s === '3' || s === '4' || s === 'FINAL') return s;
+    return fechSvc.BIMESTRE_ATUAL;
   };
 
-  function validarEditorFechamento(actor, alunoId) {
+  fechSvc.periodoInfo = function (bim) {
+    var id = fechSvc.normalizarBim(bim);
+    for (var i = 0; i < fechSvc.PERIODOS.length; i++) {
+      if (fechSvc.PERIODOS[i].id === id) return fechSvc.PERIODOS[i];
+    }
+    return fechSvc.PERIODOS[3];
+  };
+
+  function statusParaCodigo(st) {
+    if (st === 'concluido') return 'PUBLISHED';
+    if (st === 'revisao') return 'DRAFT';
+    return 'PENDING';
+  }
+
+  function novoRegistroFechamento(alunoId, bim) {
+    return {
+      aluno_id: alunoId,
+      bimestre: bim,
+      status: 'pendente',
+      status_code: 'PENDING',
+      data: null,
+      sintese: null,
+      observacoes: '',
+      devolutiva: null,
+      updated_by: null,
+      updated_role: null,
+      atualizado_em: null,
+      publicado_por: null,
+      publicado_role: null,
+      ciencia_por: []
+    };
+  }
+
+  function normalizarRegistro(raw, alunoId, bim) {
+    if (!raw || typeof raw !== 'object') return novoRegistroFechamento(alunoId, bim);
+    if (!raw.aluno_id) raw.aluno_id = alunoId;
+    raw.bimestre = bim;
+    if (!raw.status) raw.status = 'pendente';
+    raw.status_code = statusParaCodigo(raw.status);
+    if (typeof raw.observacoes !== 'string') raw.observacoes = '';
+    if (!Array.isArray(raw.ciencia_por)) raw.ciencia_por = [];
+    if (!raw.updated_by && raw.atualizado_por) raw.updated_by = raw.atualizado_por;
+    if (!raw.updated_by && raw.publicado_por) raw.updated_by = raw.publicado_por;
+    if (!raw.updated_role && raw.publicado_role) raw.updated_role = raw.publicado_role;
+    return raw;
+  }
+
+  function garantirMapaAluno(alunoId) {
+    store.state.fechamentos = store.state.fechamentos || {};
+    var cur = store.state.fechamentos[alunoId];
+    if (!cur || typeof cur !== 'object' || typeof cur.status === 'string') {
+      var mapa = {};
+      if (cur && typeof cur.status === 'string') {
+        mapa[fechSvc.BIMESTRE_ATUAL] = cur;
+      }
+      store.state.fechamentos[alunoId] = mapa;
+    }
+    return store.state.fechamentos[alunoId];
+  }
+
+  function garantirFechamento(alunoId, bimestre) {
+    var bim = fechSvc.normalizarBim(bimestre);
+    var mapa = garantirMapaAluno(alunoId);
+    if (!mapa[bim]) {
+      mapa[bim] = novoRegistroFechamento(alunoId, bim);
+    }
+    return normalizarRegistro(mapa[bim], alunoId, bim);
+  }
+
+  fechSvc.get = function (alunoId, bimestre) {
+    var bim = fechSvc.normalizarBim(bimestre);
+    var mapa = (store.state.fechamentos || {})[alunoId];
+    if (!mapa || typeof mapa !== 'object') return novoRegistroFechamento(alunoId, bim);
+    if (typeof mapa.status === 'string') {
+      return bim === fechSvc.BIMESTRE_ATUAL
+        ? normalizarRegistro(mapa, alunoId, bim)
+        : novoRegistroFechamento(alunoId, bim);
+    }
+    var raw = mapa[bim];
+    if (!raw) return novoRegistroFechamento(alunoId, bim);
+    return normalizarRegistro(raw, alunoId, bim);
+  };
+
+  fechSvc.todos = function (alunoId) {
+    return fechSvc.PERIODOS.map(function (per) {
+      return { periodo: per, fechamento: fechSvc.get(alunoId, per.id) };
+    });
+  };
+
+  fechSvc.pendentesCiencia = function (alunoId, respId) {
+    if (!alunoId || !respId) return [];
+    return fechSvc.PERIODOS.filter(function (per) {
+      var f = fechSvc.get(alunoId, per.id);
+      if (f.status !== 'concluido') return false;
+      return !(f.ciencia_por || []).some(function (c) { return c.responsavel_id === respId; });
+    });
+  };
+
+  fechSvc.sinteseSugerida = function (alunoId, bimestre) {
+    var bim = fechSvc.normalizarBim(bimestre);
+    var al = Q.aluno(alunoId);
+    var nome = al ? U.primeiro(al.nome) : 'o estudante';
+    if (bim === '4') return E.sintese ? E.sintese.sugerir(alunoId) : '';
+    if (bim === 'FINAL') {
+      var bol = E.notas && al ? E.notas.boletimAluno(alunoId) : null;
+      var mg = bol && bol.mediaGeral !== null ? ('Média anual consolidada: ' + bol.mediaGeral.toFixed(1).replace('.', ',') + '.') : '';
+      return 'Consolidação anual de ' + nome + ' ao longo dos 4 bimestres de 2026. ' + mg + ' Evolução contínua nas competências de Língua Portuguesa, Matemática e participação em turma, pronta para transição ao próximo ano letivo.';
+    }
+    var info = fechSvc.periodoInfo(bim);
+    return 'Parecer pedagógico do ' + info.nome + ' de ' + nome + ': acompanhou as atividades propostas no período com participação consistente em sala, avanços nas habilidades previstas e boa integração com a turma.';
+  };
+
+  fechSvc.devolutivaSugerida = function (alunoId, bimestre) {
+    var bim = fechSvc.normalizarBim(bimestre);
+    var al = Q.aluno(alunoId);
+    var nome = al ? U.primeiro(al.nome) : 'o estudante';
+    var respNome = al ? al.resp : 'Família';
+    if (bim === '4') return E.sintese ? E.sintese.devolutiva(alunoId) : '';
+    var info = fechSvc.periodoInfo(bim);
+    if (bim === 'FINAL') {
+      return 'Olá, ' + respNome + ',\n\nCompartilhamos o fechamento anual de ' + nome + ' em 2026. Agradecemos a parceria da família ao longo dos quatro bimestres e parabenizamos ' + nome + ' pela dedicação e conquistas deste ano.\n\nCom carinho,\nEquipe pedagógica · e-DUC';
+    }
+    return 'Olá, ' + respNome + ',\n\nCompartilhamos a devolutiva do ' + info.nome + ' de ' + nome + '. Seguimos acompanhando seu percurso de aprendizagem de perto e permanecemos à disposição para conversar com a família sempre que precisarem.\n\nUm abraço,\nEquipe pedagógica · e-DUC';
+  };
+
+  function validarEditorFechamento(actor, alunoId, bimInfo) {
     var role = actor && actor.role;
     if (role !== 'professora' && role !== 'gestao') {
       var ses = auth.atual();
       store.logAcesso(
-        'Tentativa de editar/publicar fechamento sem permissão — negado',
+        'Tentativa de editar/publicar fechamento (' + (bimInfo ? bimInfo.nome : 'período') + ') sem permissão — negado',
         alunoId,
         false,
         ses ? ses.responsavel.nome : 'Usuário sem permissão',
@@ -1047,93 +1203,148 @@
     }
     var al = Q.aluno(alunoId);
     if (!al) return { ok: false, erro: 'Aluno não encontrado.' };
+    var sesGeral = E.auth && E.auth.sessao ? E.auth.sessao() : null;
+    var nomeAtor = (actor && actor.nome)
+      || (sesGeral && sesGeral.user && sesGeral.user.nome)
+      || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte');
     return {
       ok: true,
       aluno: al,
-      nome: (actor && actor.nome) || (role === 'gestao' ? 'Marta Azevedo' : 'Prof.ª Helena Duarte'),
+      nome: nomeAtor,
       perfil: role === 'gestao' ? 'Direção' : 'Professora',
       role: role
     };
   }
 
-  fechSvc.salvarRascunho = function (alunoId, payload, actor) {
-    var check = validarEditorFechamento(actor, alunoId);
+  fechSvc.salvarRascunho = function (alunoId, bimestre, payload, actor) {
+    /* Compatibilidade caso chamador antigo passe (alunoId, payload, actor) */
+    if (bimestre && typeof bimestre === 'object') {
+      actor = payload;
+      payload = bimestre;
+      bimestre = fechSvc.BIMESTRE_ATUAL;
+    }
+    var bim = fechSvc.normalizarBim(bimestre);
+    var info = fechSvc.periodoInfo(bim);
+    var check = validarEditorFechamento(actor, alunoId, info);
     if (!check.ok) return check;
     payload = payload || {};
-    var f = garantirFechamento(alunoId);
+    var f = garantirFechamento(alunoId, bim);
     if (typeof payload.sintese === 'string') {
-      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+      f.sintese = payload.sintese === fechSvc.sinteseSugerida(alunoId, bim) ? null : payload.sintese;
+    }
+    if (typeof payload.observacoes === 'string') {
+      f.observacoes = payload.observacoes;
     }
     if (typeof payload.devolutiva === 'string') {
-      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+      f.devolutiva = payload.devolutiva === fechSvc.devolutivaSugerida(alunoId, bim) ? null : payload.devolutiva;
     }
-    if (f.status !== 'concluido') f.status = 'revisao';
+    if (f.status !== 'concluido') {
+      f.status = 'revisao';
+      f.status_code = 'DRAFT';
+    }
     f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
     f.atualizado_por = check.nome;
     store.save();
-    return { ok: true, fechamento: f };
+    return { ok: true, fechamento: f, bimestre: bim };
   };
 
-  fechSvc.publicar = function (alunoId, payload, actor) {
-    var check = validarEditorFechamento(actor, alunoId);
+  fechSvc.publicar = function (alunoId, bimestre, payload, actor) {
+    if (bimestre && typeof bimestre === 'object') {
+      actor = payload;
+      payload = bimestre;
+      bimestre = fechSvc.BIMESTRE_ATUAL;
+    }
+    var bim = fechSvc.normalizarBim(bimestre);
+    var info = fechSvc.periodoInfo(bim);
+    var check = validarEditorFechamento(actor, alunoId, info);
     if (!check.ok) return check;
     payload = payload || {};
-    var f = garantirFechamento(alunoId);
+    var f = garantirFechamento(alunoId, bim);
     if (typeof payload.sintese === 'string') {
-      f.sintese = payload.sintese === E.sintese.sugerir(alunoId) ? null : payload.sintese;
+      f.sintese = payload.sintese === fechSvc.sinteseSugerida(alunoId, bim) ? null : payload.sintese;
+    }
+    if (typeof payload.observacoes === 'string') {
+      f.observacoes = payload.observacoes;
     }
     if (typeof payload.devolutiva === 'string') {
-      f.devolutiva = payload.devolutiva === E.sintese.devolutiva(alunoId) ? null : payload.devolutiva;
+      f.devolutiva = payload.devolutiva === fechSvc.devolutivaSugerida(alunoId, bim) ? null : payload.devolutiva;
     }
     f.status = 'concluido';
+    f.status_code = 'PUBLISHED';
     f.data = S.HOJE;
     f.publicado_por = check.nome;
     f.publicado_role = check.role;
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
     f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
     store.save();
     store.logAcesso(
-      'Publicou fechamento do 3º trimestre',
+      'Publicou fechamento · ' + info.nome,
       check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
       false,
       check.nome,
       check.perfil
     );
-    return { ok: true, fechamento: f };
+    return { ok: true, fechamento: f, bimestre: bim };
   };
 
-  fechSvc.reabrir = function (alunoId, actor) {
-    var check = validarEditorFechamento(actor, alunoId);
+  fechSvc.reabrir = function (alunoId, bimestre, actor) {
+    if (bimestre && typeof bimestre === 'object') {
+      actor = bimestre;
+      bimestre = fechSvc.BIMESTRE_ATUAL;
+    }
+    var bim = fechSvc.normalizarBim(bimestre);
+    var info = fechSvc.periodoInfo(bim);
+    var check = validarEditorFechamento(actor, alunoId, info);
     if (!check.ok) return check;
-    var f = garantirFechamento(alunoId);
+    var f = garantirFechamento(alunoId, bim);
     f.status = 'revisao';
+    f.status_code = 'DRAFT';
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
     f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
     store.save();
     store.logAcesso(
-      'Reabriu fechamento do 3º trimestre para edição',
+      'Reabriu fechamento · ' + info.nome + ' para edição',
       check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
       false,
       check.nome,
       check.perfil
     );
-    return { ok: true, fechamento: f };
+    return { ok: true, fechamento: f, bimestre: bim };
   };
 
-  fechSvc.resetCampo = function (alunoId, campo, actor) {
-    var check = validarEditorFechamento(actor, alunoId);
+  fechSvc.resetCampo = function (alunoId, bimestre, campo, actor) {
+    if (bimestre === 'sintese' || bimestre === 'devolutiva' || bimestre === 'observacoes') {
+      actor = campo;
+      campo = bimestre;
+      bimestre = fechSvc.BIMESTRE_ATUAL;
+    }
+    var bim = fechSvc.normalizarBim(bimestre);
+    var info = fechSvc.periodoInfo(bim);
+    var check = validarEditorFechamento(actor, alunoId, info);
     if (!check.ok) return check;
-    var f = garantirFechamento(alunoId);
+    var f = garantirFechamento(alunoId, bim);
     if (campo === 'sintese') f.sintese = null;
     if (campo === 'devolutiva') f.devolutiva = null;
+    if (campo === 'observacoes') f.observacoes = '';
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
     store.save();
-    return { ok: true, fechamento: f };
+    return { ok: true, fechamento: f, bimestre: bim };
   };
 
-  fechSvc.confirmarCiencia = function (alunoId) {
+  fechSvc.confirmarCiencia = function (alunoId, bimestre) {
+    var bim = fechSvc.normalizarBim(bimestre);
+    var info = fechSvc.periodoInfo(bim);
     var ses = auth.atual();
     if (!ses) return { ok: false, erro: 'Faça login como responsável para confirmar ciência.' };
     if (ses.aluno.id !== alunoId || !Q.vinculo(ses.responsavel.id, alunoId)) {
       store.logAcesso(
-        'Tentativa de confirmar ciência de fechamento sem vínculo — negado',
+        'Tentativa de confirmar ciência do fechamento (' + info.nome + ') sem vínculo — negado',
         alunoId,
         false,
         ses.responsavel.nome,
@@ -1142,9 +1353,9 @@
       );
       return { ok: false, erro: 'Acesso negado: aluno não vinculado à sessão ativa.' };
     }
-    var f = garantirFechamento(alunoId);
+    var f = garantirFechamento(alunoId, bim);
     if (f.status !== 'concluido') {
-      return { ok: false, erro: 'O fechamento ainda não foi publicado pela escola.' };
+      return { ok: false, erro: 'O fechamento do ' + info.nome + ' ainda não foi publicado pela escola.' };
     }
     var ja = f.ciencia_por.some(function (c) { return c.responsavel_id === ses.responsavel.id; });
     if (!ja) {
@@ -1152,19 +1363,528 @@
         responsavel_id: ses.responsavel.id,
         nome: ses.responsavel.nome,
         parentesco: ses.vinculo.parentesco,
-        quando: S.HOJE + 'T' + U.agoraHora()
+        quando: S.HOJE + 'T' + U.agoraHora(),
+        bimestre: bim
       });
       store.save();
       store.logAcesso(
-        'Confirmou ciência do fechamento (3º trimestre)',
+        'Confirmou ciência do fechamento (' + info.nome + ')',
         ses.aluno.nome + ' (' + Q.turma(ses.aluno.turma).nome + ')',
         false,
         ses.responsavel.nome,
         'Responsável · ' + ses.vinculo.parentesco,
-        { responsavel_id: ses.responsavel.id }
+        { responsavel_id: ses.responsavel.id, bimestre: bim }
       );
     }
-    return { ok: true, fechamento: f, jaConfirmado: ja };
+    return { ok: true, fechamento: f, bimestre: bim, jaConfirmado: ja };
+  };
+
+  /* ---------- Motor de Insights: Talentos e Potencialidades Observadas ---------- */
+  var talSvc = E.talentos = {};
+
+  var MAPA_DISC_TALENTO = {
+    mat: { titulo: 'Pensamento Lógico-Matemático', area: 'raciocínio lógico e resolução de problemas' },
+    port: { titulo: 'Expressão Escrita e Leitura', area: 'interpretação, leitura e produção textual' },
+    arte: { titulo: 'Expressão Artística e Criatividade', area: 'criatividade, sensibilidade estética e produção visual' },
+    cien: { titulo: 'Investigação Científica e Curiosidade', area: 'observação, hipóteses e curiosidade investigativa' },
+    hist: { titulo: 'Leitura Histórica e Senso Crítico', area: 'compreensão de contextos históricos e argumentação' },
+    geo: { titulo: 'Visão Espacial e Consciência Socioambiental', area: 'leitura de espaço, território e sustentabilidade' },
+    edfis: { titulo: 'Expressão Corporal e Espírito de Equipe', area: 'coordenação motora, movimento e cooperação' },
+    ing: { titulo: 'Abertura Linguística e Comunicação', area: 'aquisição de vocabulário e expressão em língua adicional' },
+    relig: { titulo: 'Diálogo Ético e Empatia', area: 'escuta respeitosa, valores e convivência' }
+  };
+
+  function fmtNotaBR(v) {
+    return (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1).replace('.', ',') : '—';
+  }
+
+  talSvc.analisarAuto = function (alunoId) {
+    var al = Q.aluno(alunoId);
+    if (!al) return { itens: [], fontes: { notasCount: 0, mediaGeral: null, freqPct: null, regsPositivos: 0, postsRel: 0, bimsAnalisados: 0 } };
+
+    var itens = [];
+    var usados = {};
+    function pushItem(obj) {
+      if (usados[obj.id]) return;
+      usados[obj.id] = true;
+      itens.push({
+        id: obj.id,
+        titulo: obj.titulo,
+        categoria: obj.categoria,
+        fonte: obj.fonte,
+        justificativa: obj.justificativa,
+        validado: true,
+        editado: false,
+        origem: 'auto'
+      });
+    }
+
+    /* 1. Cruzamento de Notas (desempenho por disciplina + evolução entre bimestres) */
+    var bol = E.notas && E.notas.boletimAluno ? E.notas.boletimAluno(alunoId) : null;
+    var notasValidas = [];
+    var maiorEvolucao = null;
+    if (bol && Array.isArray(bol.linhas)) {
+      bol.linhas.forEach(function (lin) {
+        if (lin.mediaFinal !== null && typeof lin.mediaFinal === 'number') {
+          var b1 = lin.periodos && lin.periodos[1] ? lin.periodos[1].media : null;
+          var b4 = lin.periodos && lin.periodos[4] ? lin.periodos[4].media : null;
+          if (b4 === null && lin.periodos && lin.periodos[3]) b4 = lin.periodos[3].media;
+          var delta = (typeof b1 === 'number' && typeof b4 === 'number') ? Math.round((b4 - b1) * 10) / 10 : 0;
+          var itemNota = { id: lin.subject.id, nome: lin.subject.name, media: lin.mediaFinal, delta: delta, b1: b1, b4: b4 };
+          notasValidas.push(itemNota);
+          if (delta >= 0.7 && (!maiorEvolucao || delta > maiorEvolucao.delta)) {
+            maiorEvolucao = itemNota;
+          }
+        }
+      });
+      notasValidas.sort(function (a, b) { return b.media - a.media; });
+      notasValidas.slice(0, 2).forEach(function (n, idx) {
+        if (idx === 0 || n.media >= 7.5) {
+          var map = MAPA_DISC_TALENTO[n.id] || { titulo: 'Destaque em ' + n.nome, area: 'domínio consistente em ' + n.nome };
+          var evolTxt = n.delta >= 0.5 ? (' e evolução de +' + fmtNotaBR(n.delta) + ' ponto(s) ao longo do ano') : ' com regularidade nos bimestres';
+          pushItem({
+            id: 'tal_nota_' + n.id,
+            titulo: map.titulo,
+            categoria: 'Notas',
+            fonte: n.nome + ' · média ' + fmtNotaBR(n.media),
+            justificativa: 'Destaque acadêmico em ' + n.nome + ' (média anual ' + fmtNotaBR(n.media) + ')' + evolTxt + ', evidenciando afinidade com ' + map.area + '.'
+          });
+        }
+      });
+      if (maiorEvolucao && !usados['tal_nota_' + maiorEvolucao.id]) {
+        pushItem({
+          id: 'tal_evol_' + maiorEvolucao.id,
+          titulo: 'Superação e Evolução Contínua',
+          categoria: 'Notas',
+          fonte: maiorEvolucao.nome + ' · +' + fmtNotaBR(maiorEvolucao.delta) + ' pts',
+          justificativa: 'Crescimento expressivo em ' + maiorEvolucao.nome + ' (de ' + fmtNotaBR(maiorEvolucao.b1) + ' para ' + fmtNotaBR(maiorEvolucao.b4) + '), mostrando resposta positiva às mediações pedagógicas.'
+        });
+      }
+    }
+
+    /* 2. Cruzamento de Frequência / Presença */
+    var pa = Q.resumoPresencaAluno ? Q.resumoPresencaAluno(alunoId) : null;
+    var freqPct = pa && pa.dias ? Math.round(pa.taxa * 100) : null;
+    if (pa && pa.dias && freqPct >= 88) {
+      pushItem({
+        id: 'tal_freq',
+        titulo: 'Assiduidade e Engajamento',
+        categoria: 'Frequência',
+        fonte: freqPct + '% de presença',
+        justificativa: 'Frequência de ' + freqPct + '% nos registros da chamada (' + pa.presentes + ' presenças' + (pa.faltas === 0 ? ', sem faltas' : ', ' + U.plural(pa.faltas, 'falta', 'faltas')) + '), sustentando continuidade nas aprendizagens.'
+      });
+    }
+
+    /* 3. Cruzamento de Registros Diários, "O que funciona" e Mural/Interações */
+    var regs = Q.regsAluno(alunoId).filter(function (r) { return r.dim !== 'sau'; });
+    var regsPos = regs.filter(function (r) { return Q.tom(r) === 'positivo'; });
+    var postsRel = (store.state.posts || []).filter(function (p) { return p.target_student_id === alunoId || (p.scope === 'SPECIFIC_STUDENT' && p.target_student_id === alunoId); });
+    var intsRel = Q.interacoesAluno ? Q.interacoesAluno(alunoId) : [];
+
+    var corpusQual = []
+      .concat(al.funciona || [])
+      .concat(regsPos.map(function (r) { return (r.nota || '') + ' ' + (r.marc || []).join(' '); }))
+      .concat(postsRel.map(function (p) { return p.content || ''; }));
+
+    /* 4. Cruzamento de Fechamentos Bimestrais (1º ao 4º Bimestre) */
+    var bimsComTexto = 0;
+    ['1', '2', '3', '4'].forEach(function (bId) {
+      var fb = fechSvc.get(alunoId, bId);
+      var txtB = [fb.sintese || '', fb.observacoes || '', fb.devolutiva || ''].join(' ').trim();
+      if (txtB) {
+        bimsComTexto += 1;
+        corpusQual.push(txtB);
+      }
+    });
+
+    var textoLower = corpusQual.join(' ').toLowerCase();
+    var padroesQual = [
+      {
+        id: 'tal_colab',
+        titulo: 'Liderança e Colaboração',
+        rx: /colabor|grupo|dupla|colega|ajud|mediaç|lider|compartilh|empatia|acolh/,
+        justBase: 'Participação colaborativa com colegas e boa condução em atividades em grupo/dupla'
+      },
+      {
+        id: 'tal_auton',
+        titulo: 'Autonomia e Organização',
+        rx: /autonom|iniciativ|organiza|sozinh|foco|rotina|persist|concentra/,
+        justBase: 'Iniciativa própria, cuidado na organização das tarefas e autonomia crescente no dia a dia'
+      },
+      {
+        id: 'tal_oral',
+        titulo: 'Comunicação e Oralidade',
+        rx: /oral|debate|roda|explic|apresent|argument|express|pergunt|fala/,
+        justBase: 'Facilidade para argumentar, expor ideias em roda e engajar a turma nas discussões'
+      },
+      {
+        id: 'tal_criat',
+        titulo: 'Criatividade e Curiosidade',
+        rx: /criativ|desenh|imagin|curios|invent|projeto|pesquis|explor/,
+        justBase: 'Olhar criativo e curiosidade ativa na proposição de soluções e projetos autorais'
+      }
+    ];
+
+    var qualAdicionados = 0;
+    padroesQual.forEach(function (pq) {
+      if (qualAdicionados >= 2) return;
+      if (pq.rx.test(textoLower)) {
+        var fontesTxt = [];
+        if (regsPos.length) fontesTxt.push(U.plural(regsPos.length, 'registro positivo', 'registros positivos'));
+        if (bimsComTexto) fontesTxt.push(U.plural(bimsComTexto, 'parecer bimestral', 'pareceres bimestrais'));
+        if (postsRel.length) fontesTxt.push(U.plural(postsRel.length, 'postagem no mural', 'postagens no mural'));
+        var detalheFunc = al.funciona && al.funciona.length ? (' Destaque recorrente: "' + U.semPonto(al.funciona[0]) + '".') : '.';
+        pushItem({
+          id: pq.id,
+          titulo: pq.titulo,
+          categoria: bimsComTexto >= 2 ? 'Registros & Fechamentos' : 'Registros & Mural',
+          fonte: fontesTxt.length ? fontesTxt.slice(0, 2).join(' · ') : 'Observação pedagógica',
+          justificativa: pq.justBase + ', confirmado nos registros do ano' + (bimsComTexto ? ' e nos fechamentos do 1º ao ' + bimsComTexto + 'º bimestre' : '') + detalheFunc
+        });
+        qualAdicionados += 1;
+      }
+    });
+
+    if (intsRel.length >= 2 && itens.length < 5) {
+      pushItem({
+        id: 'tal_fam',
+        titulo: 'Vínculo e Parceria Família-Escola',
+        categoria: 'Mural & Interações',
+        fonte: U.plural(intsRel.length + postsRel.length, 'interação registrada', 'interações registradas'),
+        justificativa: 'Acompanhamento ativo dos responsáveis no portal e no mural escolar, favorecendo combinados consistentes para a transição de ano.'
+      });
+    }
+
+    if (!itens.length) {
+      pushItem({
+        id: 'tal_geral',
+        titulo: 'Potencial em Desenvolvimento',
+        categoria: 'Fechamentos',
+        fonte: 'Síntese anual 2026',
+        justificativa: 'Percurso em construção ao longo do ano letivo; recomenda-se registrar e validar potencialidades específicas com a equipe pedagógica.'
+      });
+    }
+
+    return {
+      itens: itens.slice(0, 5),
+      fontes: {
+        notasCount: notasValidas.length,
+        mediaGeral: bol ? bol.mediaGeral : null,
+        freqPct: freqPct,
+        regsPositivos: regsPos.length,
+        postsRel: postsRel.length + intsRel.length,
+        bimsAnalisados: bimsComTexto
+      }
+    };
+  };
+
+  talSvc.listar = function (alunoId) {
+    var auto = talSvc.analisarAuto(alunoId);
+    var f = fechSvc.get(alunoId, 'FINAL');
+    if (Array.isArray(f.talentos)) {
+      return { itens: f.talentos, fontes: auto.fontes, personalizado: true };
+    }
+    return { itens: auto.itens, fontes: auto.fontes, personalizado: false };
+  };
+
+  function garantirTalentosSalvos(alunoId) {
+    var f = garantirFechamento(alunoId, 'FINAL');
+    if (!Array.isArray(f.talentos)) {
+      f.talentos = U.clone(talSvc.analisarAuto(alunoId).itens);
+    }
+    return f;
+  }
+
+  talSvc.alternarValidado = function (alunoId, talId, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    var f = garantirTalentosSalvos(alunoId);
+    var alvo = f.talentos.filter(function (t) { return t.id === talId; })[0];
+    if (!alvo) return { ok: false, erro: 'Insight não encontrado.' };
+    alvo.validado = !alvo.validado;
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    return { ok: true, item: alvo, lista: f.talentos };
+  };
+
+  talSvc.editar = function (alunoId, talId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    payload = payload || {};
+    var titulo = String(payload.titulo || '').trim();
+    var just = String(payload.justificativa || '').trim();
+    if (!titulo) return { ok: false, erro: 'Informe um título para o talento observado.' };
+    var f = garantirTalentosSalvos(alunoId);
+    var alvo = f.talentos.filter(function (t) { return t.id === talId; })[0];
+    if (!alvo) return { ok: false, erro: 'Insight não encontrado.' };
+    alvo.titulo = titulo;
+    alvo.justificativa = just || alvo.justificativa;
+    if (payload.categoria) alvo.categoria = String(payload.categoria).trim();
+    alvo.editado = true;
+    alvo.validado = true;
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    return { ok: true, item: alvo, lista: f.talentos };
+  };
+
+  talSvc.adicionar = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    payload = payload || {};
+    var titulo = String(payload.titulo || '').trim();
+    var just = String(payload.justificativa || '').trim();
+    if (!titulo) return { ok: false, erro: 'Informe o nome do talento ou potencialidade.' };
+    var f = garantirTalentosSalvos(alunoId);
+    var novo = {
+      id: 'tal_man_' + store.novoId(),
+      titulo: titulo,
+      categoria: String(payload.categoria || 'Observação Docente').trim(),
+      fonte: 'Adicionado por ' + check.nome,
+      justificativa: just || 'Potencialidade registrada diretamente pela equipe pedagógica no fechamento anual.',
+      validado: true,
+      editado: true,
+      origem: 'manual'
+    };
+    f.talentos.push(novo);
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    return { ok: true, item: novo, lista: f.talentos };
+  };
+
+  talSvc.remover = function (alunoId, talId, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    var f = garantirTalentosSalvos(alunoId);
+    f.talentos = f.talentos.filter(function (t) { return t.id !== talId; });
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    return { ok: true, lista: f.talentos };
+  };
+
+  talSvc.reanalisar = function (alunoId, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    var f = garantirFechamento(alunoId, 'FINAL');
+    var manuais = Array.isArray(f.talentos) ? f.talentos.filter(function (t) { return t.origem === 'manual'; }) : [];
+    f.talentos = U.clone(talSvc.analisarAuto(alunoId).itens).concat(manuais);
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.save();
+    return { ok: true, lista: f.talentos };
+  };
+
+  /* ---------- Dossiê de Transição e Encerramento (unificado ao Fechamento Final) ---------- */
+  fechSvc.transicaoMeta = function (alunoId) {
+    var al = Q.aluno(alunoId);
+    if (!al) return { origemTurma: '—', destinoTurma: '2027', profEntrega: 'Professora', profRecebe: 'Próxima professora' };
+    var is4B = al.turma === '4B';
+    return {
+      origemTurma: is4B ? '4º ano B (2026)' : '4º ano A (2026)',
+      destinoTurma: is4B ? '5º ano B (2027)' : '5º ano A (2027)',
+      profEntrega: is4B ? 'Prof.ª Helena Duarte' : 'Prof.ª Patrícia Nunes',
+      profRecebe: is4B ? 'Prof.ª Patrícia Nunes' : 'Prof.ª Helena Duarte',
+      isRecebimentoProfAtual: !is4B
+    };
+  };
+
+  function linhasParaTexto(v) {
+    if (Array.isArray(v)) return v.join('\n');
+    return typeof v === 'string' ? v : '';
+  }
+
+  fechSvc.getDossie = function (alunoId) {
+    var al = Q.aluno(alunoId);
+    var meta = fechSvc.transicaoMeta(alunoId);
+    var fFinal = fechSvc.get(alunoId, 'FINAL');
+    var saved = (fFinal && fFinal.dossie && typeof fFinal.dossie === 'object') ? fFinal.dossie : null;
+    var dPrep = (store.state.dossiesPrep || {})[alunoId] || {};
+    var dSeed2027 = (S.dossies2027 || {})[alunoId] || null;
+    var rAuto = (al && E.sintese && E.sintese.dossieRascunho) ? E.sintese.dossieRascunho(alunoId) : { resumo: '', funciona: [], atencoes: [], pendencias: [], saude: null, fontes: { n: 0, anos: [], profs: 0 } };
+    var base = dSeed2027 || rAuto;
+    var lidoLegacy = !!(store.state.lidos2027 && store.state.lidos2027[alunoId]);
+
+    var ciclo = 'em_preparacao';
+    if (saved && saved.ciclo_status) {
+      ciclo = saved.ciclo_status;
+    } else if (lidoLegacy) {
+      ciclo = 'recebido';
+    } else if (dPrep.status === 'pronto' || (al && al.turma === '4A' && dSeed2027)) {
+      ciclo = 'consolidado';
+    }
+
+    function pick(k, fallback) {
+      if (saved && typeof saved[k] === 'string') return saved[k];
+      if (typeof dPrep[k] === 'string') return dPrep[k];
+      return linhasParaTexto(fallback);
+    }
+
+    return {
+      ciclo_status: ciclo,
+      resumo: pick('resumo', base.resumo),
+      funciona: pick('funciona', base.funciona),
+      atencoes: pick('atencoes', base.atencoes),
+      pendencias: pick('pendencias', base.pendencias),
+      saude: pick('saude', base.saude || ''),
+      fontes: rAuto.fontes || { n: Q.regsAluno(alunoId).length, anos: ['2026'], profs: 1 },
+      consolidado_por: (saved && saved.consolidado_por) || (ciclo !== 'em_preparacao' ? meta.profEntrega : null),
+      consolidado_em: (saved && saved.consolidado_em) || dPrep.data || (al && al.turma === '4A' ? '2026-11-27' : null),
+      recebido_por: (saved && saved.recebido_por) || (lidoLegacy ? meta.profRecebe : null),
+      recebido_role: (saved && saved.recebido_role) || (lidoLegacy ? 'professora' : null),
+      recebido_em: (saved && saved.recebido_em) || (lidoLegacy ? S.HOJE : null),
+      atualizado_por: (saved && saved.atualizado_por) || null,
+      atualizado_em: (saved && saved.atualizado_em) || null,
+      meta: meta
+    };
+  };
+
+  function garantirDossieSalvo(alunoId) {
+    var f = garantirFechamento(alunoId, 'FINAL');
+    if (!f.dossie || typeof f.dossie !== 'object') {
+      var atual = fechSvc.getDossie(alunoId);
+      f.dossie = {
+        ciclo_status: atual.ciclo_status,
+        resumo: atual.resumo,
+        funciona: atual.funciona,
+        atencoes: atual.atencoes,
+        pendencias: atual.pendencias,
+        saude: atual.saude,
+        consolidado_por: atual.consolidado_por,
+        consolidado_em: atual.consolidado_em,
+        recebido_por: atual.recebido_por,
+        recebido_role: atual.recebido_role,
+        recebido_em: atual.recebido_em
+      };
+    }
+    return f;
+  }
+
+  fechSvc.salvarDossie = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirDossieSalvo(alunoId);
+    var d = f.dossie;
+    ['resumo', 'funciona', 'atencoes', 'pendencias', 'saude'].forEach(function (k) {
+      if (typeof payload[k] === 'string') d[k] = payload[k];
+    });
+    d.atualizado_por = check.nome;
+    d.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.state.dossiesPrep = store.state.dossiesPrep || {};
+    store.state.dossiesPrep[alunoId] = Object.assign(store.state.dossiesPrep[alunoId] || {}, {
+      status: d.ciclo_status === 'em_preparacao' ? 'rascunho' : 'pronto',
+      resumo: d.resumo,
+      funciona: d.funciona,
+      atencoes: d.atencoes,
+      pendencias: d.pendencias,
+      saude: d.saude
+    });
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = d.atualizado_em;
+    store.save();
+    return { ok: true, dossie: fechSvc.getDossie(alunoId) };
+  };
+
+  fechSvc.consolidarDossie = function (alunoId, payload, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    payload = payload || {};
+    var f = garantirDossieSalvo(alunoId);
+    if (!Array.isArray(f.talentos)) {
+      f.talentos = U.clone(talSvc.analisarAuto(alunoId).itens);
+    }
+    var d = f.dossie;
+    ['resumo', 'funciona', 'atencoes', 'pendencias', 'saude'].forEach(function (k) {
+      if (typeof payload[k] === 'string') d[k] = payload[k];
+    });
+    d.ciclo_status = 'consolidado';
+    d.consolidado_por = check.nome;
+    d.consolidado_em = S.HOJE;
+    d.atualizado_por = check.nome;
+    d.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.state.dossiesPrep = store.state.dossiesPrep || {};
+    store.state.dossiesPrep[alunoId] = Object.assign(store.state.dossiesPrep[alunoId] || {}, {
+      status: 'pronto',
+      data: S.HOJE,
+      resumo: d.resumo,
+      funciona: d.funciona,
+      atencoes: d.atencoes,
+      pendencias: d.pendencias,
+      saude: d.saude
+    });
+    if (f.status === 'pendente') {
+      f.status = 'revisao';
+      f.status_code = 'DRAFT';
+    }
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = d.atualizado_em;
+    store.save();
+    store.logAcesso(
+      'Consolidou Dossiê de Transição (Fechamento Final)',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, dossie: fechSvc.getDossie(alunoId) };
+  };
+
+  fechSvc.receberDossie = function (alunoId, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    var f = garantirDossieSalvo(alunoId);
+    var d = f.dossie;
+    if (d.ciclo_status === 'em_preparacao') {
+      return { ok: false, erro: 'Consolide o dossiê antes de confirmar o recebimento para o próximo ano.' };
+    }
+    d.ciclo_status = 'recebido';
+    d.recebido_por = check.nome;
+    d.recebido_role = check.role;
+    d.recebido_em = S.HOJE + 'T' + U.agoraHora();
+    store.state.lidos2027 = store.state.lidos2027 || {};
+    store.state.lidos2027[alunoId] = true;
+    f.updated_by = check.nome;
+    f.updated_role = check.role;
+    f.atualizado_em = d.recebido_em;
+    store.save();
+    store.logAcesso(
+      'Confirmou recebimento do Dossiê de Transição (2027)',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      !!(d.saude && d.saude.trim()),
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, dossie: fechSvc.getDossie(alunoId) };
+  };
+
+  fechSvc.reabrirDossie = function (alunoId, actor) {
+    var check = validarEditorFechamento(actor, alunoId, fechSvc.periodoInfo('FINAL'));
+    if (!check.ok) return check;
+    var f = garantirDossieSalvo(alunoId);
+    f.dossie.ciclo_status = 'em_preparacao';
+    f.dossie.atualizado_por = check.nome;
+    f.dossie.atualizado_em = S.HOJE + 'T' + U.agoraHora();
+    store.state.dossiesPrep = store.state.dossiesPrep || {};
+    if (store.state.dossiesPrep[alunoId]) store.state.dossiesPrep[alunoId].status = 'rascunho';
+    store.save();
+    store.logAcesso(
+      'Reabriu Dossiê de Transição para edição',
+      check.aluno.nome + ' (' + Q.turma(check.aluno.turma).nome + ')',
+      false,
+      check.nome,
+      check.perfil
+    );
+    return { ok: true, dossie: fechSvc.getDossie(alunoId) };
   };
 
   /* ---------- Notas e Avaliações (BNCC Fundamental I + RBAC + Ciência Auditada) ---------- */

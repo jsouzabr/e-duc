@@ -102,7 +102,20 @@
   }
 
   /* Opções de alunos para seletor de visibilidade STUDENT_SPECIFIC */
-  function opcoesAlunos(role, selecionado) {
+  function opcoesAlunos(role, selecionado, turmaId) {
+    if (role !== 'gestao') {
+      var tid = turmaId || (E.turmaAtiva ? E.turmaAtiva.get('professora') : '4B');
+      var tObj = Q.turma(tid);
+      var profObj = tObj && tObj.prof ? Q.prof(tObj.prof) : null;
+      var alunosT = Q.alunosTurma(tid);
+      var labelT = (tObj ? tObj.nome : tid) + (profObj ? ' · ' + profObj.nome : '');
+      var ht = '<optgroup label="' + U.esc(labelT) + '">';
+      alunosT.forEach(function (a) {
+        ht += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (' + U.esc(tObj ? tObj.nome.replace(' ano ', ' ') : tid) + ')</option>';
+      });
+      ht += '</optgroup>';
+      return ht;
+    }
     var al4B = Q.alunosTurma('4B');
     var al4A = Q.alunosTurma('4A');
     var h = '<optgroup label="4º ano B · Prof.ª Helena Duarte">';
@@ -110,13 +123,11 @@
       h += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (4º B)</option>';
     });
     h += '</optgroup>';
-    if (role === 'gestao') {
-      h += '<optgroup label="4º ano A · Prof.ª Patrícia Moura">';
-      al4A.forEach(function (a) {
-        h += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (4º A)</option>';
-      });
-      h += '</optgroup>';
-    }
+    h += '<optgroup label="4º ano A · Prof.ª Patrícia Moura">';
+    al4A.forEach(function (a) {
+      h += '<option value="' + a.id + '"' + (a.id === selecionado ? ' selected' : '') + '>' + U.esc(a.nome) + ' (4º A)</option>';
+    });
+    h += '</optgroup>';
     return h;
   }
 
@@ -126,6 +137,9 @@
     var draft = muralUI.drafts[role];
     var isResp = role === 'responsavel';
     var idPrefix = 'mc_' + role + '_';
+    var turmaId = ctx.turmaId || (role === 'professora' && E.turmaAtiva ? E.turmaAtiva.get('professora') : '4B');
+    var turmaObj = Q.turma(turmaId);
+    var turmaNome = turmaObj ? turmaObj.nome : '4º ano B';
 
     var h = '<section class="card mural-comp" aria-label="Criar nova postagem">';
     h += '<div class="card-h"><h3>' + U.icon('edit') + (isResp ? 'Compartilhar no mural de ' + U.esc(U.primeiro(ctx.ses.aluno.nome)) : 'Nova postagem no mural') + '</h3>' +
@@ -137,22 +151,26 @@
       h += '<div class="scope-box">' +
         '<span class="lbl first">Escopo de visibilidade <span class="req">*obrigatório</span></span>' +
         '<div class="seg tight" role="group" aria-label="Escopo de visibilidade">' +
-        '<button type="button" data-act="muralScope" data-scope="ALL" class="' + (!isPriv ? 'on' : '') + '" aria-pressed="' + (!isPriv) + '">' + U.icon('globe', 'ic-xs') + 'Turma / Todos</button>' +
+        '<button type="button" data-act="muralScope" data-scope="ALL" class="' + (!isPriv ? 'on' : '') + '" aria-pressed="' + (!isPriv) + '">' + U.icon('globe', 'ic-xs') + 'Para Todos</button>' +
         '<button type="button" data-act="muralScope" data-scope="STUDENT_SPECIFIC" class="' + (isPriv ? 'on' : '') + '" aria-pressed="' + isPriv + '">' + U.icon('lock', 'ic-xs') + 'Aluno específico</button>' +
         '</div>';
 
       if (isPriv) {
-        var alvo = Q.aluno(draft.targetStudentId) || Q.alunosTurma('4B')[0];
+        var alunosTurma = Q.alunosTurma(turmaId);
+        var alvo = Q.aluno(draft.targetStudentId);
+        if (!alvo || (role === 'professora' && alvo.turma !== turmaId)) {
+          alvo = alunosTurma[0] || Q.alunosTurma('4B')[0];
+        }
         if (alvo && draft.targetStudentId !== alvo.id) draft.targetStudentId = alvo.id;
         var respsAlvo = alvo ? Q.responsaveisDoAluno(alvo.id) : [];
         h += '<label class="lbl" for="' + idPrefix + 'alvo">Selecionar aluno destinatário</label>' +
-          '<select id="' + idPrefix + 'alvo" class="inp mural-sel" data-chg="muralAlvo">' + opcoesAlunos(role, draft.targetStudentId) + '</select>';
+          '<select id="' + idPrefix + 'alvo" class="inp mural-sel" data-chg="muralAlvo">' + opcoesAlunos(role, draft.targetStudentId, turmaId) + '</select>';
         h += '<div class="scope-hint priv">' + U.icon('lock', 'ic-xs') + '<span>Visível <b>apenas</b> para os responsáveis de <b>' + U.esc(alvo ? alvo.nome : '') + '</b>' +
           (respsAlvo.length ? ' (' + respsAlvo.map(function (x) { return U.esc(U.primeiro(x.responsavel.nome)) + ' · ' + U.esc(x.vinculo.parentesco); }).join(', ') + ')' : '') +
           ', Professora e Gestão. Outras famílias nunca visualizam.</span></div>';
       } else {
         h += '<div class="scope-hint pub">' + U.icon('globe', 'ic-xs') + '<span>Visível para todos os professores, gestão e <b>todos os responsáveis</b> ' +
-          (role === 'gestao' ? 'da escola.' : 'dos alunos do 4º ano B.') + '</span></div>';
+          (role === 'gestao' ? 'da escola.' : 'dos alunos do ' + U.esc(turmaNome) + '.') + '</span></div>';
       }
       h += '</div>';
     } else {
@@ -234,9 +252,10 @@
       autorHtml = 'Postado por: <b>' + U.esc(post.author_name) + '</b> · Professora';
     }
 
+    var turmaPost = post.turma_id && post.turma_id !== 'escola' ? Q.turma(post.turma_id) : null;
     var badgeHtml = isPriv
       ? '<span class="vis-badge vis-priv">' + U.icon('lock', 'ic-xs') + 'Privado (Aluno: ' + U.esc(alvoNome) + ')</span>'
-      : '<span class="vis-badge vis-all">' + U.icon('globe', 'ic-xs') + 'Público (' + (post.turma_id === 'escola' ? 'Escola / Todos' : 'Turma 4º B') + ')</span>';
+      : '<span class="vis-badge vis-all">' + U.icon('globe', 'ic-xs') + 'Público (' + (post.turma_id === 'escola' ? 'Escola / Todos' : 'Turma ' + U.esc(turmaPost ? turmaPost.nome.replace(' ano ', ' ') : (post.turma_id || '4º B'))) + ')</span>';
 
     var h = '<article class="card post-card ' + roleCls + (isPriv ? ' is-priv' : ' is-pub') + '">';
 
@@ -318,7 +337,8 @@
   /* Barra de filtros do feed */
   function renderFiltros(role, viewer, totalVisiveis, ctx) {
     var f = muralUI.filtros[role];
-    var todosPosts = Q.postsVisiveis(viewer, {});
+    var baseFiltro = (ctx && ctx.turmaId) ? { turmaId: ctx.turmaId } : {};
+    var todosPosts = Q.postsVisiveis(viewer, baseFiltro);
     var nPub = todosPosts.filter(function (p) { return p.visibility_scope === 'ALL'; }).length;
     var nPriv = todosPosts.filter(function (p) { return p.visibility_scope === 'STUDENT_SPECIFIC'; }).length;
 
@@ -344,7 +364,7 @@
     if (role !== 'responsavel') {
       h += '<select class="inp mural-sel-sm" data-chg="muralFiltroAluno" aria-label="Filtrar por aluno">' +
         '<option value="todos"' + (f.studentId === 'todos' ? ' selected' : '') + '>Todos os alunos</option>' +
-        opcoesAlunos(role, f.studentId) + '</select>';
+        opcoesAlunos(role, f.studentId, ctx && ctx.turmaId) + '</select>';
     }
     h += '</div>';
     if (totalVisiveis !== todosPosts.length) {
@@ -370,8 +390,10 @@
         muralRmAnexo: function (el) { removerAnexo(role, el.getAttribute('data-id')); },
         muralPublicar: function () {
           var d = muralUI.drafts[role];
+          var turmaAtivaId = role === 'professora' && E.turmaAtiva ? E.turmaAtiva.get('professora') : null;
           var res = E.posts.criar({
             role: role,
+            turma_id: turmaAtivaId,
             texto: d.texto,
             visibility_scope: role === 'responsavel' ? 'STUDENT_SPECIFIC' : d.scope,
             target_student_id: role === 'responsavel' ? null : d.targetStudentId,
@@ -423,8 +445,14 @@
   /* ================= 1. Mural da Professora (#/mural e #/mural/:alunoId) ================= */
   var hProf = handlers('professora');
   V.muralProf = {
-    perfil: 'prof', tab: 'turma',
+    perfil: 'prof', tab: 'mural',
     render: function (alunoId) {
+      var turmaId = E.turmaAtiva ? E.turmaAtiva.get('professora') : '4B';
+      var turmaObj = Q.turma(turmaId);
+      var profObj = turmaObj && turmaObj.prof ? Q.prof(turmaObj.prof) : null;
+      var turmaLabel = turmaObj ? turmaObj.nome : '4º ano B';
+      var profNome = profObj ? profObj.nome : 'Prof.ª Helena Duarte';
+
       if (alunoId !== muralUI.ultimoParamProf) {
         muralUI.ultimoParamProf = alunoId || null;
         if (alunoId && Q.aluno(alunoId)) {
@@ -433,16 +461,18 @@
           muralUI.filtros.professora.scope = 'STUDENT_SPECIFIC';
           muralUI.filtros.professora.studentId = alunoId;
         } else if (!alunoId) {
+          muralUI.drafts.professora.scope = 'ALL';
           muralUI.filtros.professora.scope = 'todos';
           muralUI.filtros.professora.studentId = 'todos';
         }
       }
 
-      var viewer = { role: 'professora', id: 'helena' };
-      var posts = Q.postsVisiveis(viewer, muralUI.filtros.professora);
-      var b = renderComposer('professora');
-      b += '<div class="row-between"><h3 class="sec-title">Feed do mural</h3><span class="muted sm">' + U.plural(posts.length, 'postagem', 'postagens') + '</span></div>';
-      b += renderFiltros('professora', viewer, posts.length);
+      var viewer = { role: 'professora', id: profObj ? profObj.id : 'helena' };
+      var filtroComTurma = Object.assign({}, muralUI.filtros.professora, { turmaId: turmaId });
+      var posts = Q.postsVisiveis(viewer, filtroComTurma);
+      var b = renderComposer('professora', { turmaId: turmaId });
+      b += '<div class="row-between"><h3 class="sec-title">Feed do mural · ' + U.esc(turmaLabel) + '</h3><span class="muted sm">' + U.plural(posts.length, 'postagem', 'postagens') + '</span></div>';
+      b += renderFiltros('professora', viewer, posts.length, { turmaId: turmaId });
 
       if (!posts.length) {
         b += '<p class="empty">Nenhuma postagem encontrada neste filtro.</p>';
@@ -454,14 +484,14 @@
       var alFoco = alunoId ? Q.aluno(alunoId) : null;
       return {
         titulo: alFoco ? 'Mural · ' + U.esc(U.primeiro(alFoco.nome)) : 'Mural da turma',
-        sub: '4º ano B · Prof.ª Helena Duarte',
-        back: alFoco ? '#/aluno/' + alFoco.id : '#/turma',
+        sub: turmaLabel + ' · ' + profNome,
+        back: alFoco ? '#/aluno/' + alFoco.id : null,
         body: b,
         explain: {
           passo: 'Agir',
-          hip: ['Visibilidade controlada', 'a professora escolhe entre postar para a Turma toda ou para um Aluno específico — nunca vazando conteúdo individual para outras famílias.'],
+          hip: ['Visibilidade controlada', 'a professora escolhe entre postar para Todos da turma ou para um Aluno específico — nunca vazando conteúdo individual para outras famílias.'],
           titulo: 'Mural com fotos, vídeos e documentos',
-          texto: 'Ao criar uma postagem, escolha <b>Turma / Todos</b> (público para todas as famílias) ou <b>Aluno específico</b> (privado apenas para os responsáveis daquele aluno, Professora e Gestão). Posts enviados por responsáveis aparecem aqui com <b>nome, parentesco e ID</b> do autor.'
+          texto: 'Ao criar uma postagem, escolha <b>Para Todos</b> (público para todas as famílias da turma) ou <b>Aluno específico</b> (privado apenas para os responsáveis daquele aluno, Professora e Gestão). Posts enviados por responsáveis aparecem aqui com <b>nome, parentesco e ID</b> do autor.'
         }
       };
     },

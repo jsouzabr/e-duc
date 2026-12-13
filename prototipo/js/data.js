@@ -418,28 +418,159 @@ EDUC.SEED = (function () {
 
   minimos4A.forEach(function (m) { var r = m[9]; R(m[0], r[0], 'patricia', r[1], r[2], r[3]); });
 
-  /* ---------------- Fechamentos do 3º trimestre (4º B e 4º A) ---------------- */
+  /* ---------------- Fechamentos por Bimestre (1º, 2º, 3º, 4º Bimestre e Final · 2026) ---------------- */
   var fechamentos = {};
-  ['alice', 'bernardo', 'cecilia', 'isabela', 'laura', 'manuela', 'olivia', 'valentina', 'yasmin'].forEach(function (id) {
-    fechamentos[id] = {
-      status: 'concluido',
-      data: '2026-12-01',
+  function mkFech(alunoId, bim, o) {
+    fechamentos[alunoId] = fechamentos[alunoId] || {};
+    fechamentos[alunoId][bim] = Object.assign({
+      aluno_id: alunoId,
+      bimestre: bim,
+      status: 'pendente',
+      status_code: 'PENDING',
+      data: null,
       sintese: null,
+      observacoes: '',
       devolutiva: null,
-      publicado_por: 'Prof.ª Helena Duarte',
-      publicado_role: 'professora',
+      updated_by: null,
+      updated_role: null,
+      atualizado_em: null,
+      publicado_por: null,
+      publicado_role: null,
       ciencia_por: []
-    };
+    }, o || {});
+  }
+
+  // Todos os alunos do 4º B e 4º A têm 1º, 2º e 3º Bimestres publicados (histórico letivo de 2026)
+  alunos.forEach(function (a) {
+    var profNome = a.turma === '4A' ? 'Prof.ª Patrícia Nunes' : 'Prof.ª Helena Duarte';
+    var prim = a.nome.split(' ')[0];
+    mkFech(a.id, '1', {
+      status: 'concluido', status_code: 'PUBLISHED', data: '2026-04-17',
+      sintese: prim + ' iniciou o ano letivo com boa adaptação à rotina do ' + (a.turma === '4A' ? '4º ano A' : '4º ano B') + ', participando das atividades em grupo e consolidando os combinados de sala.',
+      observacoes: 'Adaptação positiva aos combinados de turma e organização do material escolar.',
+      devolutiva: 'Olá, família de ' + prim + '! No 1º Bimestre acompanhamos uma adaptação tranquila à rotina da turma, com boa participação nas atividades coletivas e avanço consistente nos projetos iniciais de leitura e matemática.',
+      updated_by: profNome, updated_role: 'professora', atualizado_em: '2026-04-17T16:20',
+      publicado_por: profNome, publicado_role: 'professora'
+    });
+    mkFech(a.id, '2', {
+      status: 'concluido', status_code: 'PUBLISHED', data: '2026-06-30',
+      sintese: 'No 2º Bimestre, ' + prim + ' apresentou evolução na autonomia durante as tarefas individuais e manteve vínculo construtivo com os colegas nas propostas em dupla.',
+      observacoes: 'Ganho de autonomia na revisão de cadernos e maior participação oral nas rodas de conversa.',
+      devolutiva: 'Olá, família! Encerramos o 2º Bimestre com avanços importantes na autonomia de ' + prim + ' em sala. Seguimos incentivando a leitura diária em casa e o registro organizado das atividades.',
+      updated_by: profNome, updated_role: 'professora', atualizado_em: '2026-06-30T17:10',
+      publicado_por: profNome, publicado_role: 'professora'
+    });
+    mkFech(a.id, '3', {
+      status: 'concluido', status_code: 'PUBLISHED', data: '2026-10-09',
+      sintese: 'Durante o 3º Bimestre, ' + prim + ' consolidou aprendizagens essenciais em produção textual e resolução de problemas, demonstrando responsabilidade nos projetos bimestrais.',
+      observacoes: 'Consolidação das metas do 3º bimestre; foco na revisão atenta antes da entrega das avaliações.',
+      devolutiva: 'Olá, família! No 3º Bimestre ' + prim + ' demonstrou dedicação nos projetos da turma e boa evolução na interpretação de enunciados. Parabéns pelo acompanhamento contínuo!',
+      updated_by: profNome, updated_role: 'professora', atualizado_em: '2026-10-09T17:45',
+      publicado_por: profNome, publicado_role: 'professora'
+    });
   });
-  fechamentos.mariana = {
-    status: 'concluido',
-    data: '2026-12-02',
-    sintese: null,
-    devolutiva: null,
-    publicado_por: 'Prof.ª Patrícia Moura',
-    publicado_role: 'professora',
+
+  // Personalização rica para Lucas (1º e 2º Bimestres com ciência confirmada; 3º Bimestre publicado aguardando ciência; 4º Bimestre em rascunho)
+  mkFech('lucas', '1', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-04-17',
+    sintese: 'Lucas iniciou o 4º ano B com grande entusiasmo em matemática e ciências. Em língua portuguesa, beneficiou-se de tarefas curtas com prazo definido e apoio visual antes de iniciar a escrita.',
+    observacoes: 'Trabalha muito bem em duplas produtivas; elogio ao esforço eleva o engajamento.',
+    devolutiva: 'Olá, família do Lucas! No 1º Bimestre vimos o Lucas muito curioso em matemática e ciências. Em leitura e escrita, combinamos etapas curtas e desenhos de apoio antes dos textos, estratégia que já trouxe mais segurança.',
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-04-17T16:40',
+    publicado_por: 'Prof.ª Helena Duarte', publicado_role: 'professora',
+    ciencia_por: [
+      { responsavel_id: 'resp_claudia', nome: 'Cláudia Ferreira', parentesco: 'Mãe', quando: '2026-04-18T19:12', bimestre: '1' },
+      { responsavel_id: 'resp_ricardo', nome: 'Ricardo Ferreira', parentesco: 'Pai', quando: '2026-04-19T08:40', bimestre: '1' }
+    ]
+  });
+  mkFech('lucas', '2', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-06-30',
+    sintese: 'No 2º Bimestre, Lucas ganhou fluência na leitura em voz alta em pequenos grupos e avançou na resolução de problemas com multiplicação e frações iniciais.',
+    observacoes: 'Seguiu bem a rotina de revisão com lista de checagem; ótimo espírito colaborativo.',
+    devolutiva: 'Olá, família! O 2º Bimestre foi de grande conquista para o Lucas: ele passou a ler com mais confiança nos pequenos grupos e brilhou nos desafios de matemática. Continuem valorizando cada avanço em casa!',
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-06-30T17:15',
+    publicado_por: 'Prof.ª Helena Duarte', publicado_role: 'professora',
+    ciencia_por: [
+      { responsavel_id: 'resp_claudia', nome: 'Cláudia Ferreira', parentesco: 'Mãe', quando: '2026-07-02T20:05', bimestre: '2' }
+    ]
+  });
+  mkFech('lucas', '3', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-10-09',
+    sintese: 'No 3º Bimestre, Lucas superou a insegurança ao expor resoluções no quadro e atingiu média 8,1 em Língua Portuguesa e 8,9 em Matemática. Demonstra ótima escuta e cooperação em equipe.',
+    observacoes: 'Evolução marcante na autoconfiança em apresentações orais e jogos de frações.',
+    devolutiva: 'Olá, família do Lucas! Fechamos o 3º Bimestre celebrando um salto lindo de confiança: o Lucas foi ao quadro explicar frações para a turma e avançou muito na produção de textos. Estamos orgulhosas!',
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-10-09T18:05',
+    publicado_por: 'Prof.ª Helena Duarte', publicado_role: 'professora',
     ciencia_por: []
-  };
+  });
+  mkFech('lucas', '4', {
+    status: 'revisao', status_code: 'DRAFT', data: null,
+    sintese: null,
+    observacoes: 'Revisar síntese final de leitura e combinados para a transição ao 5º ano.',
+    devolutiva: null,
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-12-03T11:30',
+    publicado_por: null, publicado_role: null,
+    ciencia_por: []
+  });
+
+  // Davi com 4º Bimestre em rascunho (acompanhamento pedagógico)
+  mkFech('davi', '4', {
+    status: 'revisao', status_code: 'DRAFT', data: null,
+    sintese: null,
+    observacoes: 'Reforçar etapas curtas com check em Matemática e Língua Portuguesa antes da publicação.',
+    devolutiva: null,
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-12-03T10:15',
+    publicado_por: null, publicado_role: null,
+    ciencia_por: []
+  });
+
+  // Alunas/alunos com 4º Bimestre já publicado (mantendo métricas do painel da gestão)
+  ['alice', 'bernardo', 'cecilia', 'isabela', 'laura', 'manuela', 'olivia', 'valentina', 'yasmin'].forEach(function (id) {
+    mkFech(id, '4', {
+      status: 'concluido', status_code: 'PUBLISHED', data: '2026-12-01',
+      sintese: null,
+      observacoes: 'Metas do 4º bimestre consolidadas com participação ativa em todas as áreas.',
+      devolutiva: null,
+      updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-12-01T17:00',
+      publicado_por: 'Prof.ª Helena Duarte', publicado_role: 'professora',
+      ciencia_por: []
+    });
+  });
+
+  // Valentina também com Fechamento Final publicado como referência
+  mkFech('valentina', 'FINAL', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-12-02',
+    sintese: 'Valentina conclui o 4º ano B com excelente desempenho global em todas as disciplinas, autonomia consolidada e liderança empática nos trabalhos coletivos.',
+    observacoes: 'Apta para o 5º ano com destaque em leitura crítica e resolução de problemas.',
+    devolutiva: 'Olá, família da Valentina! Encerramos o ano letivo de 2026 com muita alegria pelo percurso brilhante da Valentina. Ela segue para o 5º ano confiante, curiosa e colaborativa!',
+    updated_by: 'Prof.ª Helena Duarte', updated_role: 'professora', atualizado_em: '2026-12-02T16:50',
+    publicado_por: 'Prof.ª Helena Duarte', publicado_role: 'professora',
+    ciencia_por: [
+      { responsavel_id: 'resp_debora', nome: 'Débora Pires', parentesco: 'Mãe', quando: '2026-12-02T19:30', bimestre: 'FINAL' }
+    ]
+  });
+
+  // Mariana (4º A) com 4º Bimestre publicado e ciência confirmada no 1º e 2º Bimestres
+  mkFech('mariana', '1', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-04-17',
+    sintese: 'Mariana demonstrou enorme criatividade em Arte e Ciências. Na escrita, o uso de roteiro visual (começo, meio e fim com desenhos) trouxe maior fluidez.',
+    observacoes: 'Manter banco de palavras ilustrado e valorizar suas ilustrações nas atividades.',
+    devolutiva: 'Olá, família da Mariana! No 1º Bimestre ela encantou a turma com sua criatividade em Arte e avançou muito na produção de textos usando o roteiro visual.',
+    updated_by: 'Prof.ª Patrícia Nunes', updated_role: 'professora', atualizado_em: '2026-04-17T16:10',
+    publicado_por: 'Prof.ª Patrícia Nunes', publicado_role: 'professora',
+    ciencia_por: [
+      { responsavel_id: 'resp_claudia', nome: 'Cláudia Ferreira', parentesco: 'Tia', quando: '2026-04-18T19:18', bimestre: '1' }
+    ]
+  });
+  mkFech('mariana', '4', {
+    status: 'concluido', status_code: 'PUBLISHED', data: '2026-12-02',
+    sintese: null,
+    observacoes: 'Evolução consistente na escrita com apoio visual e ótimo engajamento nas propostas coletivas.',
+    devolutiva: null,
+    updated_by: 'Prof.ª Patrícia Nunes', updated_role: 'professora', atualizado_em: '2026-12-02T17:20',
+    publicado_por: 'Prof.ª Patrícia Nunes', publicado_role: 'professora',
+    ciencia_por: []
+  });
 
   /* ---------------- Dossiês de passagem ---------------- */
   // (a) Preparo da Helena (4º B → 2027): status inicial
@@ -506,27 +637,86 @@ EDUC.SEED = (function () {
     { quando: '2026-11-27T09:31', quem: 'Prof.ª Juliana Prado', perfil: 'Professora', acao: 'Tentou abrir aluno de outra turma — acesso negado', alvo: 'Lucas Ferreira', sensivel: false, negado: true }
   ];
 
-  /* ---------------- Presenças (chamada do 4º B) ----------------
+  /* ---------------- Presenças (chamada do 4º B — janela de 30 dias até 03/12/2026) ----------------
      Chave = data ISO (YYYY-MM-DD). Alunos omitidos ou com s='P' estão presentes.
      Status: 'P' presente · 'F' falta · 'A' atraso · 'J' falta justificada */
   var presencas = {
+    '2026-11-12': {
+      salva: true, hora: '08:05',
+      registros: {
+        valentina: { s: 'F', obs: 'Sem aviso prévio' },
+        rafael: { s: 'F', obs: 'Falta sem justificativa' }
+      }
+    },
+    '2026-11-13': {
+      salva: true, hora: '08:04',
+      registros: {
+        rafael: { s: 'F', obs: 'Falta sem justificativa' },
+        davi: { s: 'A', obs: 'Chegou às 8h12' }
+      }
+    },
+    '2026-11-16': {
+      salva: true, hora: '08:02',
+      registros: {
+        valentina: { s: 'F', obs: 'Sem aviso prévio' },
+        beatriz: { s: 'J', obs: 'Consulta pediátrica (atestado)' }
+      }
+    },
+    '2026-11-18': {
+      salva: true, hora: '08:06',
+      registros: {
+        rafael: { s: 'F', obs: 'Falta sem justificativa' },
+        davi: { s: 'F', obs: 'Sem aviso prévio' }
+      }
+    },
+    '2026-11-23': {
+      salva: true, hora: '08:03',
+      registros: {
+        rafael: { s: 'F', obs: 'Sem aviso prévio' },
+        lucas: { s: 'J', obs: 'Consulta odontológica avisada pela mãe' }
+      }
+    },
+    '2026-11-25': {
+      salva: true, hora: '08:05',
+      registros: {
+        enzo: { s: 'F', obs: 'Sem aviso prévio' },
+        davi: { s: 'F', obs: 'Sem aviso prévio' }
+      }
+    },
+    '2026-11-26': {
+      salva: true, hora: '08:04',
+      registros: {
+        rafael: { s: 'F', obs: 'Falta sem justificativa' }
+      }
+    },
+    '2026-11-27': {
+      salva: true, hora: '08:02',
+      registros: {
+        arthur: { s: 'A', obs: 'Chegou atrasado' }
+      }
+    },
     '2026-11-30': {
       salva: true, hora: '08:04',
       registros: {
         valentina: { s: 'F', obs: 'Sem aviso prévio' },
+        enzo: { s: 'F', obs: 'Sem aviso prévio' },
         arthur: { s: 'A', obs: 'Chegou às 8h15' }
       }
     },
     '2026-12-01': {
       salva: true, hora: '08:06',
       registros: {
+        valentina: { s: 'F', obs: 'Sem justificativa' },
+        arthur: { s: 'F', obs: 'Falta sem aviso' },
         cecilia: { s: 'J', obs: 'Mãe avisou: consulta médica' }
       }
     },
     '2026-12-02': {
       salva: true, hora: '08:03',
       registros: {
-        valentina: { s: 'F', obs: 'Falta sem justificativa' },
+        valentina: { s: 'F', obs: 'Falta sem justificativa (3ª seguida)' },
+        arthur: { s: 'F', obs: 'Falta sem justificativa' },
+        enzo: { s: 'F', obs: 'Falta sem justificativa' },
         mateus: { s: 'A', obs: 'Chegou atrasado (trânsito)' }
       }
     }
@@ -543,7 +733,11 @@ EDUC.SEED = (function () {
     { id: 'resp_renato',  nome: 'Renato Ramos',      email: 'renato.ramos@familia.horizontes.edu.br',     telefone: '(11) 98821-7704', pin: '1234', ativo: true },
     { id: 'resp_simone',  nome: 'Simone Tavares',    email: 'simone.tavares@familia.horizontes.edu.br',   telefone: '(11) 99310-6520', pin: '1234', ativo: true },
     { id: 'resp_paulo',   nome: 'Paulo Lima',        email: 'paulo.lima@familia.horizontes.edu.br',       telefone: '(11) 98115-2240', pin: '1234', ativo: true },
-    { id: 'resp_debora',  nome: 'Débora Pires',      email: 'debora.pires@familia.horizontes.edu.br',     telefone: '(11) 98650-9012', pin: '1234', ativo: true }
+    { id: 'resp_debora',  nome: 'Débora Pires',      email: 'debora.pires@familia.horizontes.edu.br',     telefone: '(11) 98650-9012', pin: '1234', ativo: true },
+    { id: 'resp_leandro', nome: 'Leandro Costa',     email: 'leandro.costa@familia.horizontes.edu.br',    telefone: '(11) 97645-8120', pin: '1234', ativo: true },
+    { id: 'resp_rodrigo', nome: 'Rodrigo Gomes',     email: 'rodrigo.gomes@familia.horizontes.edu.br',    telefone: '(11) 98320-1945', pin: '1234', ativo: true },
+    { id: 'resp_marcos',  nome: 'Marcos Siqueira',   email: 'marcos.siqueira@familia.horizontes.edu.br',  telefone: '(11) 99218-6304', pin: '1234', ativo: true },
+    { id: 'resp_fabio',   nome: 'Fábio Ribeiro',     email: 'fabio.ribeiro@familia.horizontes.edu.br',    telefone: '(11) 98501-4472', pin: '1234', ativo: true }
   ];
 
   /* ---------------- Vínculo N:N Aluno <-> Responsável ----------------
@@ -559,8 +753,42 @@ EDUC.SEED = (function () {
     { id: 'v7',  aluno_id: 'anaclara',  responsavel_id: 'resp_renato',  parentesco: 'Pai',  permissao: 'total',       principal: true },
     { id: 'v8',  aluno_id: 'miguel',    responsavel_id: 'resp_simone',  parentesco: 'Mãe',  permissao: 'total',       principal: true },
     { id: 'v9',  aluno_id: 'beatriz',   responsavel_id: 'resp_paulo',   parentesco: 'Pai',  permissao: 'total',       principal: true },
-    { id: 'v10', aluno_id: 'valentina', responsavel_id: 'resp_debora',  parentesco: 'Mãe',  permissao: 'total',       principal: true }
+    { id: 'v10', aluno_id: 'valentina', responsavel_id: 'resp_debora',  parentesco: 'Mãe',  permissao: 'total',       principal: true },
+    { id: 'v11', aluno_id: 'rafael',    responsavel_id: 'resp_leandro', parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v12', aluno_id: 'arthur',    responsavel_id: 'resp_rodrigo', parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v13', aluno_id: 'davi',      responsavel_id: 'resp_marcos',  parentesco: 'Pai',  permissao: 'total',       principal: true },
+    { id: 'v14', aluno_id: 'enzo',      responsavel_id: 'resp_fabio',   parentesco: 'Pai',  permissao: 'total',       principal: true }
   ];
+
+  /* ---------------- Parâmetros e Tratativas Iniciais de Risco de Evasão ---------------- */
+  var riscoConfig = {
+    faltasSeguidasCritico: 3,
+    faltasSeguidasAtencao: 2,
+    faltasAlternadasSemana: 3,
+    faltas30DiasCritico: 5,
+    freqMinimaCritico: 75,
+    freqAlertaAtencao: 84,
+    disciplinasAbaixoMedia: 2,
+    fechamentosSemCiencia: 2,
+    diasSilenciamentoPadrao: 7
+  };
+
+  var riscoAcoes = [
+    {
+      id: 'ra1',
+      aluno_id: 'valentina',
+      tipo: 'Ligação realizada',
+      data: '2026-12-02',
+      hora: '14:20',
+      atendido_por: 'Débora Pires (Mãe)',
+      observacao: 'Mãe informou virose leve na família; comprometeu-se a enviar atestado médico e confirmar retorno até sexta-feira.',
+      registrado_por: 'Marta Azevedo',
+      registrado_perfil: 'Direção',
+      criado_em: '2026-12-02T14:20'
+    }
+  ];
+
+  var riscoSilenciados = {};
 
   /* ---------------- Interações (Chat, Comunicados e Justificativas com Auditoria) ----------------
      Todo evento originado pela família armazena explicitamente responsavel_id, nome e parentesco. */
@@ -899,6 +1127,9 @@ EDUC.SEED = (function () {
     gradeConfig: gradeConfig,
     subjects: subjects,
     grades: grades,
-    gradeViews: gradeViews
+    gradeViews: gradeViews,
+    riscoConfig: riscoConfig,
+    riscoAcoes: riscoAcoes,
+    riscoSilenciados: riscoSilenciados
   };
 })();
